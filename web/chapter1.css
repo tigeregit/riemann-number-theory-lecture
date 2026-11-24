@@ -53,7 +53,7 @@
 @media (pointer: coarse) { :root { --target-size: 44px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scrollbar-gutter: stable; scroll-padding-top: 5rem; }
+html { scrollbar-gutter: stable; scroll-padding-top: 5rem; overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
@@ -174,7 +174,11 @@ code, pre { font-family: var(--font-mono); }
 .ch1-proof-body { padding: .3rem 1.1rem 1.1rem; border-block-start: 1px solid var(--border); text-align: center; }
 .ch1-proof-body p { margin: .8rem 0; }
 .ch1-proof-body .math.display { margin: .8rem auto; }
-.ch1-accordion { display: grid; gap: .6rem; max-inline-size: var(--readw); margin-inline: auto; }
+.ch1-accordion { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem;
+  max-inline-size: var(--readw); margin-inline: auto; }
+/* 极长的行内公式：单独成行、居中、可横向滚动，绝不撑破页面 */
+.ch1-wide-math { display: block; max-inline-size: 100%; overflow-x: auto; overflow-y: hidden;
+  padding: .35rem .2rem; margin: .6rem auto; text-align: center; }
 
 .ch1-note { max-inline-size: var(--readw); margin: 1.2rem auto; padding: .85rem 1rem;
   border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, var(--surface-2));

@@ -7,8 +7,9 @@
 - 第一编（第 0–5 章）：从欧拉乘积到黎曼猜想的完整思路链。
 - 第二编（第 6–8 章）：Lean 4 形式化证明教程，从「命题即类型」到「如何把百万美元问题写成一行 def」。
 - 附录 A：复分析工具箱；附录 B：习题、提示与部分解答。
-- **交互式网页讲义**（web/index.html）：动画、图片、7 组滑块实验、素数无穷多的七个完整证明、Lean 源码标签页、证明步骤器与 6 道自测题，双击即可离线打开。
-- **第一章独立详解版**（web/chapter1.html）：把第一章所有中间步骤与证明补齐（Bézout、算术基本定理、欧拉乘积尾项估计、Chebyshev、Bertrand、Dirichlet），并给出 `lean/Riemann/Chapter1.lean` 与 `lean/Riemann/Bezout.lean`（引理 1.1 的逐个战术证明）的可编译形式化；文字居中、电脑/iPad/手机适配。
+- **交互式网页讲义**（web/index.html）：动画、图片、7 组滑块实验、素数无穷多的七个完整证明、Lean 源码标签页、证明步骤器与 6 道自测题，双击即可离线打开；新增「独立章节」卡片区。
+- **10 个逐章独立详解页**（web/chapter1.html … web/chapter8.html、web/appendixA.html、web/appendixB.html）：每章都把讲义里被「显然」「计算可得」「证明思路」跳过的中间步骤与证明逐步补齐，给出对应 `lean/Riemann/ChapterN.lean` 的**可编译**形式化、交互实验、符号表与习题；文字居中、电脑/iPad/手机三端适配。第一章另有 `Bezout.lean`（引理 1.1 的逐个战术证明）。
+- 所有详解页共用 `web/chapter1.css` 与 `web/chapter.js`（KaTeX、明暗主题、全书章节导航、Lean 标签页、10 组交互实验、逐战术步骤器）。
 
 版本固定：**Lean 4.36.0 / mathlib v4.36.0**（见 lean/lean-toolchain、lean/lakefile.toml）。
 讲义中所有库名都按该版本逐条核对过。
@@ -31,13 +32,17 @@
     │   ├── lean-toolchain
     │   ├── Riemann.lean          根模块
     │   ├── Main.lean             可执行 demo
-    │   └── Riemann/              9 个示例模块（含 Chapter1.lean、Bezout.lean，见 lean/README.md）
+    │   └── Riemann/              16 个示例模块（含 Chapter1.lean–Chapter8.lean、Bezout.lean，见 lean/README.md）
     ├── web/                   交互式网页讲义（见 web/README.md）
     │   ├── index.html           总讲义入口，双击即可打开
     │   ├── chapter1.html        第一章独立详解版（完整证明 + Lean）
+    │   ├── chapter2.html … chapter8.html   第二至八章独立详解页
+    │   ├── appendixA.html / appendixB.html 两个附录独立详解页
     │   ├── styles.css / app.js  总讲义：布局、主题、动画与交互实验
-    │   ├── chapter1.css/js      第一章：居中排版、三端适配与交互
-    │   ├── data.js              绘图数据 + 9 个真实 Lean 源码（生成）
+    │   ├── chapter1.css         各章共用：居中排版、三端适配
+    │   ├── chapter1.js          第一章专用交互
+    │   ├── chapter.js           后续各章共用：公式、导航、Lean 标签页与实验
+    │   ├── data.js              绘图数据 + 16 个真实 Lean 源码（生成）
     │   ├── assets/              透明背景 PNG 曲线图（生成）
     │   └── vendor/              本地打包的 KaTeX 0.16.11
     └── scripts/
@@ -104,17 +109,18 @@ lake build 会打印 declaration uses 'sorry' 警告，这是**预期行为**。
 
 ## 内容导航（对应章节）
 
-| 章 | 主题 | 对应 Lean 文件 |
-|---|---|---|
-| 0 | 导论、记号、时间表 | — |
-| 1 | 欧拉乘积、素数倒数和发散、π(x) | EulerProduct.lean |
-| 2 | 1859 论文：解析延拓、函数方程、ξ、零点 | ZetaStatements.lean |
-| 3 | 显式公式、Möbius 反演、误差项 | Moebius.lean |
-| 4 | 素数定理、RH 的等价命题、数值验证 | PrimeCounting.lean |
-| 5 | 黎曼的其他工作与遗产 | — |
-| 6 | 为什么形式化、环境搭建、语言速览 | Basic.lean |
-| 7 | 欧几里得定理、有限欧拉乘积、Möbius、π | Euclid.lean 等 |
-| 8 | ζ、函数方程、RiemannHypothesis 的陈述 | ZetaStatements.lean |
+| 章 | 主题 | 对应 Lean 文件 | 独立详解页 |
+|---|---|---|---|
+| 1 | 欧拉乘积、素数倒数和发散、π(x) | Chapter1.lean / Bezout.lean | chapter1.html |
+| 2 | 1859 论文：解析延拓、函数方程、ξ、零点 | Chapter2.lean | chapter2.html |
+| 3 | 显式公式、Möbius 反演、误差项 | Chapter3.lean | chapter3.html |
+| 4 | 素数定理、RH 的等价命题、数值验证 | Chapter4.lean | chapter4.html |
+| 5 | 黎曼的其他工作与遗产 | Chapter5.lean | chapter5.html |
+| 6 | 为什么形式化、环境搭建、语言速览 | Chapter6.lean | chapter6.html |
+| 7 | 欧几里得定理、有限欧拉乘积、Möbius、π | Chapter7.lean | chapter7.html |
+| 8 | ζ、函数方程、RiemannHypothesis 的陈述 | Chapter8.lean | chapter8.html |
+| 附录 A | 复分析工具箱 | — | appendixA.html |
+| 附录 B | 习题、提示与部分解答 | Exercises.lean | appendixB.html |
 
 ## Git
 

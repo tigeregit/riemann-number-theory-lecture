@@ -34,7 +34,14 @@ the workspace root; the InfoView shows the goal state after each tactic.
 | `Riemann/ZetaStatements.lean` | §8 | `riemannZeta`, functional equation, `RiemannHypothesis` |
 | `Riemann/Chapter1.lean` | chapter1.html | Chapter 1 formalised: prime factor lemma, Euclid, geometric sum, one-prime Euler factor, divergence of sum 1/p, Bertrand, general Euler product reference, ZetaEulerProduct statement |
 | `Riemann/Bezout.lean` | chapter1.html §1.1 / §1.8 | Lemma 1.1 (Bezout identity): one-line proof via Nat.gcd_eq_gcd_ab, plus a full from-scratch transcription using Nat.find (well-ordering), Nat.div_add_mod and Nat.dvd_antisymm |
-| `Riemann/Exercises.lean` | §9 | holes (`sorry`) for the reader |
+| `Riemann/Chapter2.lean` | chapter2.html | functional equation stated with its side conditions and proved by a one-line reference to `riemannZeta_one_sub`; `1-(1-s)=s` by `ring`; trivial zeros |
+| `Riemann/Chapter3.lean` | chapter3.html | Möbius inversion: `sum_eq_iff_sum_smul_moebius_eq`, convolution inverse, `native_decide` at n=12 |
+| `Riemann/Chapter4.lean` | chapter4.html | full proof of `3+4cosθ+cos2θ = 2(1+cosθ)² ≥ 0`, PNT statement, `SharpPNT` stated only |
+| `Riemann/Chapter5.lean` | chapter5.html | `t ↦ 1/t` involution, sqrt monotonicity, the Riemann–Siegel main sum as a computable finite sum |
+| `Riemann/Chapter6.lean` | chapter6.html | Curry–Howard warm-ups, `decide`/`omega`/`ring`/`norm_num`, Bézout by reference |
+| `Riemann/Chapter7.lean` | chapter7.html | geometric sum over ℚ and ℂ, `primeCounting_le`, PNT statement, computational checks |
+| `Riemann/Chapter8.lean` | chapter8.html | `RiemannHypothesis` restated, `RH_implies_criticalStrip`, `EulerProductHolds` stated only |
+| `Riemann/Exercises.lean` | §9 / appendixB.html | holes (`sorry`) for the reader |
 
 `Riemann/Exercises.lean` deliberately contains `sorry`: `lake build` succeeds
 but prints warnings. That is expected — a `sorry` is an *unproved* declaration,

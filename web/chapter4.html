@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第四章：零点、素数定理与黎曼猜想。3+4cosθ+cos2θ≥0 的完整推导、Re s=1 无零点的反证、PNT 与 RH 等价命题，附 Lean 4 形式化。">
+<title>第四章 · 零点、素数定理与黎曼猜想</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="4">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§4.1 显式公式</a>
+      <a href="#ch-2">§4.2 三角技巧</a>
+      <a href="#ch-3">§4.3 素数定理</a>
+      <a href="#ch-4">§4.4 推论</a>
+      <a href="#ch-5">§4.5 RH 等价</a>
+      <a href="#ch-6">§4.6 部分结果</a>
+      <a href="#ch-7">§4.7 物理回响</a>
+      <a href="#ch-8">§4.8 推广</a>
+      <a href="#ch-9">§4.9 Lean</a>
+      <a href="#ch-10">§4.10 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第四章 · 独立详解版</p>
+  <h1 id="ch-title">零点、素数定理与黎曼猜想</h1>
+  <p class="ch1-sub">把「ζ 在 Re s=1 上不为零」化成一个三角不等式，再一路推到 π(x)~x/log x</p>
+  <p class="ch1-lead">讲义里这一步被写成一句「经典三角技巧」：3+4cosθ+cos2θ=2(1+cosθ)²≥0。本章把它<strong>逐项拆开</strong>：欧拉乘积取对数、取实部、三个因子在 σ→1⁺ 的阶、反证收尾，每一步都写明用的是分配律、二倍角、配方、夹逼还是分部求和。后面再补上 ψ(x)~x 与 π(x)~x/log x 的互推、Mertens 估计、RH 等价命题表，以及机器里那两行真正被内核检查过的 Lean 恒等式。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-2">从三角不等式开始 ↓</a><a class="ch1-btn" href="#ch-9">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§4.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先摆出整章的因果链，再把超纲名词一次性翻译成你学过的东西。</p></div>
+  <div class="ch1-prose">
+    <p>全章链条（每一步的目的都写在括号里）：</p>
+    <div class="math display" data-tex="\underbrace{\log\zeta=\sum_{p,k}\frac{p^{-ks}}{k}}_{\text{第一章的欧拉乘积}}\ \xrightarrow{\ 3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0\ }\ \zeta(1+\iu t)\ne0\ \xrightarrow{\ \text{Tauberian}\ }\ \psi(x)\sim x\ \xrightarrow{\ \text{分部求和}\ }\ \pit\sim\frac{x}{\log x}\ \xrightarrow{\ \Ree\rho=\tfrac12\ }\ \pit=\Li(x)+\bigO(\sqrt{x}\log x)."></div>
+    <p>本章自己动手证到底的只有四块：<strong>三角恒等式与三个阶估计（§4.2）、反证法、分部求和（§4.3–§4.5）、以及 Lean 里两行多项式恒等式（§4.9）</strong>。其余深工具都只借用结论，且逐处标明可以跳过。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong> 下面每个词都给出「用学过的东西怎么理解」；凡带 <span class="ch1-tag">可跳过</span> 的，你只需承认它的结论，不必会证明。跳过它们不影响本章主线：真正自己证的是 §4.2 与 §4.3–§4.5 的初等推导。</p>
+      <p>· <strong>一致收敛</strong>：高数里「函数项级数能逐项积分 / 逐项求导」的那个条件；类比概率里分布函数列一致趋于极限。本章只在交换 $\sum$ 与取实部时用一次，而各项非负、绝对收敛，用夹逼就够了。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>全纯 / 亚纯 / 留数</strong>：全纯就是复变量可导，亚纯就是允许有极点（类比有理函数的部分分式）；「留数」是洛朗展开里 $(s-s_0)^{-1}$ 的系数，类比多项式因式 $(x-a)^m$ 的重数 $m$。本章只用它把显式公式里「取留数」翻译成「取系数」，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Perron / Mellin 反演</strong>：从级数把系数取回来的积分，类比概率里「由特征函数反推分布」、高数里傅里叶系数 $a_n=\frac1\pi\int f(x)\cos nx\,\dd x$。显式公式整体当作已知输入，主线不需要反演的证明，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Tauberian 定理（Wiener–Ikehara）</strong>：Abel 定理（高数）说「$\sum a_n$ 收敛 $\Rightarrow$ $\lim_{x\to1^-}\sum a_nx^n=S$」是容易的方向；Tauberian 是它的逆命题，需要额外条件（这里 $a_n\ge0$、生成函数在边界附近解析）。类比概率里「特征函数在原点附近的行为决定尾概率」。本章只借用一次：由「无零点」得到 $\psi(x)\sim x$，跳过它的证明不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Hadamard 分解</strong>：把多项式 $P(z)=P(0)\prod_i(1-z/z_i)$（高数 / 线代里按根分解）推广到整函数的无穷乘积；它解释显式公式里零点项 $\sum_\rho x^\rho/\rho$ 从哪来，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Stirling 公式 / $\Gamma$ 的展开</strong>：$n!\approx(n/\ee)^n\sqrt{2\pi n}$，来自高数里的 Laplace 方法（也出现在概率里二项分布的正态近似）。只用于 §4.1 算 $\zeta'(0)/\zeta(0)$ 与 §4.6 的 $N(T)$ 公式，两处都给了初等替代叙述，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>拓扑 / 上同调 / 有限域</strong>：拓扑研究「连续变形下不变的量」（连通性、洞数），类比橡皮膜；有限域就是只含有限个元素的「模 $p$ 的数系」。§4.8 是选读，跳过不影响任何证明。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>群特征 / 二次剩余 / Dirichlet $L$ 函数</strong>：群特征类比线代里的一维表示（把模 $p$ 的乘法群映到单位圆上的数）；二次剩余就是问 $x^2\equiv a \pmod p$ 有没有解；$L(s,\chi)$ 是把 $\zeta$ 的系数乘上这些特征得到的级数。§4.8 只出现名字，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>随机矩阵 / GUE / 对关联</strong>：类比线代里随机实对称矩阵的特征值分布（半圆律），以及概率统计里的经验分布与两点相关函数。§4.7 选读，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>自伴算子 / 谱 / 量子混沌</strong>：实对称矩阵（线代）的特征值必为实数；自伴算子是它的无穷维版本，「谱」就是特征值集合。§4.7 选读，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>区间算术 / Turing 方法</strong>：数值分析里用区间把舍入误差包住，保证「真值一定在区间内」；Turing 方法用来数清一段高度里到底有多少零点。§4.6 只作陈述，跳过不影响主线。<span class="ch1-tag">可跳过</span></p>
+    </div>
+    <p>记号约定：$s=\sigma+\iu t$，$\sigma=\Ree s$、$t=\Imm s$；$p$ 恒表示素数；$\log$ 是自然对数；$\rho=\beta+\iu\gamma$ 表示非平凡零点。第一次出现的记号都在下表给定义。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$\pit$</td><td>不超过 $x$ 的素数个数</td><td>§4.0</td></tr>
+      <tr><td>$\Li(x)$</td><td>$\int_2^x \frac{\dd t}{\log t}$（对数积分）</td><td>§4.3</td></tr>
+      <tr><td>$\Lmb(n)$</td><td>$\log p$ 当 $n=p^k$，否则 $0$（von Mangoldt 函数）</td><td>§4.1</td></tr>
+      <tr><td>$\psi(x)$</td><td>$\sum_{n\le x}\Lmb(n)$；$\psi_0(x)$ 在跳跃点取左右平均</td><td>§4.1</td></tr>
+      <tr><td>$\vartheta(x)$</td><td>$\sum_{p\le x}\log p$（Chebyshev $\theta$）</td><td>§4.3</td></tr>
+      <tr><td>$\rho=\beta+\iu\gamma$</td><td>$\zeta$ 的非平凡零点，$0&lt;\beta&lt;1$</td><td>§4.1</td></tr>
+      <tr><td>$N(T)$</td><td>$\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|$</td><td>§4.6</td></tr>
+      <tr><td>$\kappa$</td><td>临界线上零点所占比例的下界</td><td>§4.6</td></tr>
+      <tr><td>$M(x)$</td><td>$\sum_{n\le x}\mu(n)$（Mertens 函数，$\mu$ 是 Möbius 函数）</td><td>§4.5</td></tr>
+      <tr><td>$\sigma(n)$</td><td>$n$ 的正因子之和（除数函数）</td><td>§4.5</td></tr>
+      <tr><td>$H_n$</td><td>$\sum_{k=1}^n 1/k$（调和数）</td><td>§4.5</td></tr>
+      <tr><td>$\gamma,\ M$</td><td>欧拉常数、Mertens 常数（都是确定的实数）</td><td>§4.4</td></tr>
+      <tr><td>$\theta$</td><td>§4.2 里临时角度 $\theta=kt\log p$（与 $\vartheta$ 无关）</td><td>§4.2</td></tr>
+      <tr><td>$\Xi(t)$</td><td>$\xi(\tfrac12+\iu t)$，黎曼的原始记号</td><td>§4.5</td></tr>
+      <tr><td>$\chi$</td><td>Dirichlet 特征（模 $q$ 的群特征）</td><td>§4.8</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§4.1</p><h2 id="s1">$\psi$ 的显式公式与「素数定理等价于 $\Ree s=1$ 无零点」</h2><p class="ch1-deck">先把素数信息装进 $\psi(x)$，再看零点怎样卡住主项。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定义.</strong> 令 $\Lmb(n)=\log p$ 当 $n=p^k$（$p$ 素数、$k\ge1$），否则 $\Lmb(n)=0$；再令</p>
+    <div class="math display" data-tex="\psi(x)=\sum_{n\le x}\Lmb(n)=\sum_{p^k\le x}\log p."></div>
+    <p>它比 $\pit$ 好用，因为 $-\zeta'/\zeta$ 的极点结构更简单：由第一章的欧拉乘积取对数导数可得 $-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge1}\frac{\Lmb(n)}{n^s}$（$\Ree s&gt;1$）。对它做 <strong>Perron / Mellin 反演</strong> <span class="ch1-tag">可跳过</span>（类比傅里叶级数取系数；把 $\psi$ 的信息从生成函数里取回来，跳过不影响主线，显式公式整体当作已知输入），再用 <strong>Hadamard 分解</strong> <span class="ch1-tag">可跳过</span>（整函数按零点作乘积，类比多项式按根分解，跳过不影响主线）与<strong>留数</strong> <span class="ch1-tag">可跳过</span>（洛朗展开里 $(s-s_0)^{-1}$ 的系数，类比因式重数；跳过不影响主线）逐项取系数，得到讲义里的显式公式：</p>
+    <div class="math display" data-tex="\psi_0(x)=x-\sum_{\rho}\frac{x^{\rho}}{\rho}-\frac{\zeta'(0)}{\zeta(0)}-\frac12\log\!\left(1-x^{-2}\right),\qquad x&gt;1,\ x\ \text{不是素数幂},\qquad \frac{\zeta'(0)}{\zeta(0)}=\log(2\pi)."></div>
+    <p>这里 $\rho$ 跑遍非平凡零点；$\psi_0$ 在跳跃点取左右极限的平均，只是为了避开「等号在哪一侧」的麻烦，不影响渐近。四项各有来处：$x$ 来自 $s=1$ 的极点，$\sum_\rho x^\rho/\rho$ 来自零点，常数项来自 $\Gamma$ 与 $s=0$，最后一项来自平凡零点 $s=-2,-4,\dots$。下面把这句「来自」逐项算出来。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：显式公式四项的来源（留数逐项计算）</summary><div class="ch1-proof-body">
+      <p><strong>第 0 步：反演写成围道积分.</strong> 取 $c&gt;1$，</p>
+      <div class="math display" data-tex="\psi_0(x)=\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\left(-\frac{\zeta'(s)}{\zeta(s)}\right)\frac{x^s}{s}\,\dd s."></div>
+      <p>把积分线向左推，扫过的每个奇点贡献「留数 $\times$ $x^s/s$ 在该点的值」（这就是取留数 = 取系数的全部用法；<span class="ch1-tag">可跳过</span> 的严格化需要一致收敛与围道估计，跳过不影响主线，因为我们只用它的结论清单）。</p>
+      <p><strong>第 1 步：$s=1$ 的极点.</strong> $\zeta(s)=\frac{1}{s-1}+\gamma+\bigO(s-1)$，故 $-\frac{\zeta'}{\zeta}(s)=\frac{1}{s-1}+\bigO(1)$（把 $\log\zeta=-\log(s-1)+\cdots$ 求导，用链式法则）。乘上 $\frac{x^s}{s}$ 在 $s=1$ 处取值 $\frac{x}{1}=x$，得主项 $x$。</p>
+      <p><strong>第 2 步：零点 $\rho$.</strong> 若 $\zeta$ 在 $s=\rho$ 有 $m_\rho$ 阶零点，则 $-\zeta'/\zeta$ 在那里有留数 $-m_\rho$（因为 $\zeta(s)=(s-\rho)^{m_\rho}g(s)$，$\log$ 求导得 $\frac{\zeta'}{\zeta}=\frac{m_\rho}{s-\rho}+\frac{g'}{g}$）。贡献 $-m_\rho\frac{x^\rho}{\rho}$；把重数记进求和，就是 $-\sum_\rho x^\rho/\rho$。</p>
+      <p><strong>第 3 步：$s=0$.</strong> $x^s/s$ 在 $s=0$ 有留数 $1$（写成 $\frac{1}{s}\ee^{s\log x}=\frac1s+\log x+\cdots$），而 $-\zeta'/\zeta(0)=-\log(2\pi)$，故贡献 $-\frac{\zeta'(0)}{\zeta(0)}$。</p>
+      <p><strong>第 4 步：平凡零点 $s=-2k$（$k\ge1$）.</strong> 每个是一阶零点，留数 $-1$，贡献 $-\frac{x^{-2k}}{-2k}=\frac{x^{-2k}}{2k}$。求和：</p>
+      <div class="math display" data-tex="\sum_{k\ge1}\frac{x^{-2k}}{2k}=\frac12\sum_{k\ge1}\frac{u^k}{k}=-\frac12\log(1-u),\qquad u=x^{-2}\in(0,1),"></div>
+      <p>其中用了高数里的对数级数 $-\log(1-u)=\sum_{k\ge1}u^k/k$（$|u|&lt;1$，由几何级数逐项积分得到），并把 $u=x^{-2}$ 代回，得到 $-\frac12\log(1-x^{-2})$。四项相加正是盒子里的公式。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\zeta'(0)/\zeta(0)=\log(2\pi)$（函数方程取对数求导）</summary><div class="ch1-proof-body">
+      <p>这一步讲义里写作「计算可得」。用第二章的课本形式 $\zeta(s)=2^s\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$。两边取对数再对 $s$ 求导（链式法则）：</p>
+      <div class="math display" data-tex="\frac{\zeta'}{\zeta}(s)=\log(2\pi)+\frac{\pi}{2}\cot\!\left(\frac{\pi s}{2}\right)-\frac{\Gamma'(1-s)}{\Gamma(1-s)}-\frac{\zeta'}{\zeta}(1-s)."></div>
+      <p><strong>三条展开（都在 $s\to0$）.</strong> ① $\cot z=\frac1z-\frac z3+\cdots$，取 $z=\pi s/2$ 得 $\frac{\pi}{2}\cot(\pi s/2)=\frac1s+\bigO(s)$。② $\Gamma'(1)/\Gamma(1)=-\gamma$（由 $\Gamma(1+\eps)=1-\gamma\eps+\bigO(\eps^2)$，属于 <strong>Stirling / $\Gamma$ 展开</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：只需这个常数值），故 $-\Gamma'(1-s)/\Gamma(1-s)\to\gamma$。③ 在 $u=1-s\to1$ 处 $\zeta(u)=-\frac1s+\gamma+\bigO(s)$、$\zeta'(u)=-\frac1{s^2}+\bigO(1)$，于是</p>
+      <div class="math display" data-tex="\frac{\zeta'}{\zeta}(1-s)=\frac{-1/s^2+\bigO(1)}{-1/s+\gamma+\bigO(s)}=\frac{1/s}{1-\gamma s+\bigO(s^2)}=\frac1s+\gamma+\bigO(s)."></div>
+      <p><strong>合并.</strong> 两个 $\frac1s$ 与两个 $\gamma$ 恰好抵消：</p>
+      <div class="math display" data-tex="\frac{\zeta'}{\zeta}(s)=\log(2\pi)+\Bigl(\frac1s+\gamma\Bigr)-\Bigl(\frac1s+\gamma\Bigr)+\bigO(s)\ \longrightarrow\ \log(2\pi)."></div>
+      <p>又 $\zeta(0)=-1/2\ne0$（第二章），故 $\zeta'(0)/\zeta(0)=\log(2\pi)$。$\square$</p>
+    </div></details>
+    <p>现在回答标题里那句话。若存在零点 $\rho=1+\iu\gamma_0$（$\gamma_0\ne0$），则 $|x^\rho|=\bigl|x^{1+\iu\gamma_0}\bigr|=x\cdot\bigl|\ee^{\iu\gamma_0\log x}\bigr|=x$，于是 $\bigl|x^\rho/\rho\bigr|=x/|\rho|$ 与主项 $x$ <strong>同阶</strong>；$\psi_0(x)=x-\sum_\rho x^\rho/\rho+\cdots$ 里这一项不会随 $x\to\infty$ 变小，$\psi(x)\sim x$ 就不成立。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：若 $\zeta(1+\iu\gamma_0)=0$ 则 $\psi(x)\sim x$ 不成立</summary><div class="ch1-proof-body">
+      <p>设 $\zeta$ 在 $1+\iu\gamma_0$ 处有 $m\ge1$ 阶零点（$\gamma_0\ne0$）。由显式公式与第 2 步的留数计算，把所有其它零点的影响记作 $R(x)$，可写成</p>
+      <div class="math display" data-tex="\frac{\psi_0(x)}{x}=1-\frac{m}{1+\iu\gamma_0}\,\ee^{\iu\gamma_0\log x}+\frac{R(x)}{x},\qquad \frac{R(x)}{x}\to0\ (x\to\infty)."></div>
+      <p>这里 $\frac{x^\rho}{\rho x}=\frac{x^{\iu\gamma_0}}{\rho}=\frac{\ee^{\iu\gamma_0\log x}}{1+\iu\gamma_0}$，用的只是 $x^{\iu\gamma}=\ee^{\iu\gamma\log x}$（指数与对数互逆）；$R(x)/x\to0$ 是因为其余零点成对配、常数与 $-\frac12\log(1-x^{-2})$ 除以 $x$ 后都趋于 $0$。</p>
+      <p><strong>找两列 $x$ 让振荡项取不同的极限.</strong> 取 $x_n=\ee^{2\pi n/|\gamma_0|}$、$y_n=\ee^{(2n+1)\pi/|\gamma_0|}$（$n\to\infty$，都趋于 $\infty$）。则</p>
+      <div class="math display" data-tex="\ee^{\iu\gamma_0\log x_n}=\ee^{2\pi\iu n}=1,\qquad \ee^{\iu\gamma_0\log y_n}=\ee^{(2n+1)\pi\iu}=-1."></div>
+      <p>若 $\psi(x)\sim x$，则 $\psi_0(x)/x\to1$，从而上面两列都应有 $\frac{m}{1+\iu\gamma_0}\ee^{\iu\gamma_0\log x}\to0$（因为 $R(x)/x\to0$）。但第一列给出 $\frac{m}{1+\iu\gamma_0}\cdot1\ne0$，第二列给出 $-\frac{m}{1+\iu\gamma_0}\ne0$，都非零——矛盾。夹逼地说：一个若收敛到 $1$ 的函数，在两列上被迫收敛到 $1\mp\frac{m}{1+\iu\gamma_0}$，不可能。故 $\psi(x)\sim x$ 不成立。$\square$</p>
+      <p><strong>反方向.</strong> 「$\zeta$ 在 $\Ree s=1$ 上无零点 $\Rightarrow$ $\psi(x)\sim x$」由 <strong>Wiener–Ikehara Tauberian 定理</strong> <span class="ch1-tag">可跳过</span> 给出（类比 Abel 定理的逆命题，需要系数非负这个额外条件）。这一步是本章唯一外借的黑箱，跳过它的证明不影响主线，因为 §4.2 会<strong>完全初等地</strong>证出「$\Ree s=1$ 无零点」本身。合起来就是：素数定理 $\Longleftrightarrow$ $\zeta$ 在 $\Ree s=1$ 上无零点。</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§4.2 · 本章核心</p><h2 id="s2">经典三角技巧的完整证明：$\zeta(1+\iu t)\ne0$</h2><p class="ch1-deck">一个三角不等式，加上三个因子的阶估计，再加反证。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定理（Hadamard 1896；de la Vallée Poussin 1896）.</strong> 对一切实数 $t\ne0$，$\zeta(1+\iu t)\ne0$。</p>
+    <p>整个证明只做三件事：把 $\log\zeta$ 写成素数上的和；用一个非负三角多项式给它定号；令 $\sigma\to1^+$ 看三个因子谁大谁小。</p>
+    <h3>第 1 步：$\log\zeta$ 的实部（完整展开）</h3>
+    <p>对 $\sigma&gt;1$，由欧拉乘积 $\zeta(s)=\prod_p(1-p^{-s})^{-1}$ 取对数。因为 $|p^{-s}|=p^{-\sigma}&lt;1$，可用 $-\log(1-u)=\sum_{k\ge1}u^k/k$（$|u|&lt;1$）：</p>
+    <div class="math display" data-tex="\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}{k},\qquad \Ree s&gt;1."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：欧拉乘积取对数、取实部、三项加权合并</summary><div class="ch1-proof-body">
+      <p><strong>(i) 取对数.</strong> $\log\prod_p(1-p^{-s})^{-1}=-\sum_p\log(1-p^{-s})$；把每个 $-\log(1-u)$ 换成 $\sum_k u^k/k$（$u=p^{-s}$，$|u|=p^{-\sigma}&lt;1$），再用<strong>分配律</strong>把两层求和写开。绝对收敛（$\sum_p\sum_k p^{-k\sigma}/k\le\sum_{n\ge2} n^{-\sigma}&lt;\infty$）保证重排合法——这一步的严格版本要<strong>一致收敛</strong> <span class="ch1-tag">可跳过</span>，而各项为正、夹逼即可，跳过不影响主线。</p>
+      <p><strong>(ii) 取实部.</strong> 写 $p^{-k(\sigma+\iu t)}=\ee^{-k(\sigma+\iu t)\log p}=p^{-k\sigma}\ee^{-\iu kt\log p}$，用 $\ee^{-\iu\theta}=\cos\theta-\iu\sin\theta$（欧拉公式，高数里的复数指数）：</p>
+      <div class="math display" data-tex="\Ree\,\frac{p^{-k(\sigma+\iu t)}}{k}=\frac{p^{-k\sigma}}{k}\cos(kt\log p),\qquad \theta:=kt\log p."></div>
+      <p>当 $t=0$（即第一项 $\log\zeta(\sigma)$）时 $\theta=0$，$\cos0=1$，实部就是 $\frac{p^{-k\sigma}}{k}$。</p>
+      <p><strong>(iii) 三项加权.</strong> 把 $3\cdot\Ree\log\zeta(\sigma)+4\cdot\Ree\log\zeta(\sigma+\iu t)+\Ree\log\zeta(\sigma+2\iu t)$ 逐项相加（分配律、把同一个 $(p,k)$ 的系数提出来）：</p>
+      <div class="math display" data-tex="\Ree\bigl[3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\bigr]=\sum_p\sum_{k\ge1}\frac{p^{-k\sigma}}{k}\Bigl[3+4\cos\theta+\cos2\theta\Bigr],\qquad \theta=kt\log p."></div>
+      <p>注意第三项里角度是 $2\theta$（因为 $s=\sigma+2\iu t$ 时 $\theta'=k(2t)\log p=2\theta$）。$\square$</p>
+    </div></details>
+    <h3>第 2 步：那个非负三角多项式（完整展开）</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$</summary><div class="ch1-proof-body">
+      <p>用<strong>二倍角公式</strong> $\cos2\theta=2\cos^2\theta-1$（由和角公式 $\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$ 取 $\alpha=\beta=\theta$，再用 $\sin^2\theta+\cos^2\theta=1$ 得到）。记 $c=\cos\theta$，代入：</p>
+      <div class="math display" data-tex="3+4c+(2c^2-1)=2c^2+4c+2=2(c^2+2c+1)=2(c+1)^2."></div>
+      <p>最后一步是<strong>配方</strong>（初等代数）。因为实数的平方非负，$(c+1)^2\ge0$，乘以 $2$ 仍 $\ge0$，故 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$。等号在 $c=-1$ 即 $\theta=\pi+2\pi n$ 时取到，最小值为 $0$。$\square$</p>
+      <p><strong>为什么系数是 $3,4,1$.</strong> 它是 $|1+\ee^{\iu\theta}|^4$ 展开后的实部形状：$(1+\ee^{\iu\theta})^2=1+2\ee^{\iu\theta}+\ee^{2\iu\theta}$，模平方给出 $3+4\cos\theta+\cos2\theta$。选这几个系数，正是为了让结果是一个完全平方、从而非负；换成别的系数就未必。</p>
+    </div></details>
+    <p>于是上一步那个双重求和里每个 $[\cdots]\ge0$，系数 $\frac{p^{-k\sigma}}{k}&gt;0$，所以整个和 $\ge0$。再用 $\Ree\log z=\log|z|$（因为 $\exp(\log z)=z\Rightarrow|\exp(\log z)|=\exp(\Ree\log z)=|z|$），并注意 $3\log|u|=\log|u|^3$，取指数（$\exp$ 单调）得</p>
+    <div class="math display" data-tex="\abs{\zeta(\sigma)}^{3}\,\abs{\zeta(\sigma+\iu t)}^{4}\,\abs{\zeta(\sigma+2\iu t)}\ \ge\ 1\qquad(\sigma&gt;1)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：从「实部非负」到三个模的乘积不等式</summary><div class="ch1-proof-body">
+      <p>把第 1 步的等式记为 $S(\sigma,t)=\Ree[3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)]$。由第 2 步 $S(\sigma,t)\ge0$。</p>
+      <p>另一方面 $\Ree\log z=\log|z|$（复数对数 $\log z=\log|z|+\iu\arg z$，取实部即可；这里 $\log\zeta$ 是由绝对收敛级数<strong>定义</strong>的那一支，所以 $\exp(\log\zeta)=\zeta$ 自动成立）。于是</p>
+      <div class="math display" data-tex="S(\sigma,t)=3\log\abs{\zeta(\sigma)}+4\log\abs{\zeta(\sigma+\iu t)}+\log\abs{\zeta(\sigma+2\iu t)}=\log\Bigl(\abs{\zeta(\sigma)}^3\abs{\zeta(\sigma+\iu t)}^4\abs{\zeta(\sigma+2\iu t)}\Bigr)."></div>
+      <p>由 $\exp$ 严格单调递增，$S\ge0\Leftrightarrow\exp(S)\ge1$，即三因子乘积 $\ge1$。$\square$</p>
+    </div></details>
+    <h3>第 3 步：三个因子在 $\sigma\to1^+$ 的阶（完整估计）</h3>
+    <p>反设存在 $t_0\ne0$ 使 $\zeta(1+\iu t_0)=0$。下面在不等式里取 $t=t_0$，令 $\sigma\to1^+$，逐个估计三个因子。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\zeta(\sigma)=\frac{1}{\sigma-1}+\bigO(1)$，故 $\abs{\zeta(\sigma)}^3\sim(\sigma-1)^{-3}$</summary><div class="ch1-proof-body">
+      <p>$\zeta(\sigma)=\sum_{n\ge1}n^{-\sigma}$，各项为正。用高数里的<strong>积分判别法</strong>：$f(u)=u^{-\sigma}$ 单调下降，故</p>
+      <div class="math display" data-tex="\int_1^\infty u^{-\sigma}\dd u\ \le\ \sum_{n\ge1}n^{-\sigma}\ \le\ 1+\int_1^\infty u^{-\sigma}\dd u,"></div>
+      <p>而 $\int_1^\infty u^{-\sigma}\dd u=\Bigl[\frac{u^{1-\sigma}}{1-\sigma}\Bigr]_1^\infty=\frac{1}{\sigma-1}$（$\sigma&gt;1$ 时 $u^{1-\sigma}\to0$）。夹逼得 $\frac1{\sigma-1}\le\zeta(\sigma)\le1+\frac1{\sigma-1}$，即 $(\sigma-1)\zeta(\sigma)\to1$。于是</p>
+      <div class="math display" data-tex="\abs{\zeta(\sigma)}^3=(\sigma-1)^{-3}\bigl(1+\bigO(\sigma-1)\bigr)\ \sim\ (\sigma-1)^{-3}."></div>
+      <p>$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：零点处 $\abs{\zeta(\sigma+\iu t_0)}=\bigO(\sigma-1)$，远处因子有界</summary><div class="ch1-proof-body">
+      <p><strong>(i) 零点处.</strong> 设 $\zeta$ 在 $s_0=1+\iu t_0$ 处为零（$\zeta$ 在此可导——复变量可导即<strong>全纯</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：这里只用「一阶可导」这一个高数事实）。由可导的定义 / 泰勒展开（高数）：</p>
+      <div class="math display" data-tex="\zeta(\sigma+\iu t_0)=\zeta(s_0)+(\sigma-1)\,\zeta'(s_0)+\bigO\bigl((\sigma-1)^2\bigr)=(\sigma-1)\,\zeta'(s_0)+\bigO\bigl((\sigma-1)^2\bigr)."></div>
+      <p>故存在常数 $C$ 与 $\delta&gt;0$，当 $1&lt;\sigma&lt;1+\delta$ 时 $\abs{\zeta(\sigma+\iu t_0)}\le C(\sigma-1)$，四次方得 $\abs{\cdot}^4=\bigO\bigl((\sigma-1)^4\bigr)$。</p>
+      <p><strong>(ii) 第三个因子.</strong> 点 $1+2\iu t_0\ne1$（因 $t_0\ne0$），不是 $\zeta$ 的极点；$\zeta$ 在它附近连续（<strong>亚纯</strong> <span class="ch1-tag">可跳过</span>，只需「在该点有定义且连续」，跳过不影响主线）。由连续性的局部有界性，存在 $C_2,\delta_2&gt;0$ 使 $\abs{\zeta(\sigma+2\iu t_0)}\le C_2$ 对 $1&lt;\sigma&lt;1+\delta_2$ 成立，即 $\bigO(1)$。$\square$</p>
+    </div></details>
+    <h3>第 4 步：反证收尾</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：三因子相乘趋于 $0$，与 $\ge1$ 矛盾</summary><div class="ch1-proof-body">
+      <p>把三步的阶相乘（$\sigma\to1^+$，取 $\sigma&lt;1+\min(\delta,\delta_2)$）：</p>
+      <div class="math display" data-tex="\underbrace{(\sigma-1)^{-3}}_{\text{因子 1}}\cdot\underbrace{(\sigma-1)^{4}}_{\text{因子 2}}\cdot\underbrace{\bigO(1)}_{\text{因子 3}}=\bigO(\sigma-1)\ \longrightarrow\ 0."></div>
+      <p>用 $\eps$ 语言写清楚：对任意 $\eps&gt;0$，存在 $\sigma$ 足够接近 $1$ 使三因子乘积小于 $\eps$；取 $\eps=\tfrac12$ 就有乘积小于 $\tfrac12$。但第 2 步的结论说它对<strong>所有</strong> $\sigma&gt;1$ 都 $\ge1$，矛盾。故反设不成立：$\zeta(1+\iu t)\ne0$ 对一切 $t\ne0$。$\square$</p>
+      <p><strong>逐项核对用了什么.</strong> ① 欧拉乘积 + 对数级数（分配律、逐项求和）；② 欧拉公式与二倍角（三角恒等式）；③ 配方与实数平方非负；④ $\Ree\log z=\log|z|$ 与 $\exp$ 单调；⑤ 积分判别法 + 夹逼；⑥ 可导定义 / 泰勒（高数）；⑦ 连续性局部有界；⑧ 阶相乘取极限 + 反证。全部落在高数、线代、概率统计之内。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>为什么偏偏是 $3,4,1$ 而不是 $1,1,1$.</strong> 若只用 $\Ree[\log\zeta(\sigma)+\log\zeta(\sigma+\iu t)]$，括号里是 $1+\cos\theta$，它在 $\theta=\pi$ 时等于 $0$、但也可能为负，定不了号。把系数取成 $(1+\ee^{\iu\theta})^2$ 模平方的展开系数 $3,4,1$，括号恰好变成 $2(1+\cos\theta)^2$——一个完全平方，永远非负。这就是「三角技巧」的全部秘密。</p></div>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 A · 三角不等式 $3+4\cos\theta+\cos2\theta\ge0$</h3>
+  <div class="ch1-lab" data-lab="trig" aria-labelledby="labA4">
+    <h4 id="labA4">拖动 $\theta$，看两条曲线是否重合、是否恒不越过 $0$</h4>
+    <p class="ch1-labnote">蓝线是 $3+4\cos\theta+\cos2\theta$，红色虚线是 $2(1+\cos\theta)^2$；两条曲线应当完全重合，最小值 $0$ 在 $\theta=\pi$ 取到。这正是 §4.2 里唯一用到的不等式，也是 Lean 里 <code>nonvanishing_trig</code> 要证的东西。</p>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§4.3</p><h2 id="s3">素数定理：从 $\psi(x)\sim x$ 到 $\pit\sim x/\log x$</h2><p class="ch1-deck">证明结构、分部求和的每一步，以及「初等证明」的历史。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定理（PNT）.</strong></p>
+    <div class="math display" data-tex="\pit\sim\frac{x}{\log x}\sim\Li(x)\quad(x\to\infty),\qquad \psi(x)\sim x,\qquad p_n\sim n\log n."></div>
+    <p><strong>证明结构.</strong> ① §4.2 给出 $\zeta$ 在 $\Ree s=1$ 上无零点；由 $\xi(s)=\xi(1-s)$（第二章）知 $\Ree s=0$ 上也没有非平凡零点，于是 $-\zeta'/\zeta(s)-\frac{1}{s-1}$ 在 $\Ree s\ge1$ 的邻域里没有奇点（<strong>解析 / 全纯</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：只需「这个组合在边界上没有爆掉」）。② <strong>Wiener–Ikehara Tauberian 定理</strong> <span class="ch1-tag">可跳过</span>（Abel 定理的逆，类比由特征函数反推分布；跳过不影响主线）由此给出 $\psi(x)\sim x$。③ 分部求和把 $\psi$ 换成 $\pit$（下面完整证明）。Hadamard 与 de la Vallée Poussin 1896 的原始路线是用显式公式加零自由区域直接做估计，等价但更绕。</p>
+    <h3>互推之一：$\Li(x)\sim x/\log x$</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：$\Li(x)=\frac{x}{\log x}+\bigO\!\left(\frac{x}{\log^2x}\right)$</summary><div class="ch1-proof-body">
+      <p>$\Li(x)=\int_2^x\frac{\dd t}{\log t}$。对 $\frac{1}{\log t}$ 与 $1$ 用<strong>分部积分</strong>（$\int u\,\dd v=uv-\int v\,\dd u$，取 $u=1/\log t$、$\dd v=\dd t$、$v=t$、$\dd u=-\frac{\dd t}{t\log^2t}$）：</p>
+      <div class="math display" data-tex="\Li(x)=\Bigl[\frac{t}{\log t}\Bigr]_2^x+\int_2^x\frac{\dd t}{\log^2t}=\frac{x}{\log x}-\frac{2}{\log2}+\int_2^x\frac{\dd t}{\log^2t}."></div>
+      <p>估计余项：把 $[2,x]$ 切成 $[2,\sqrt x]$ 与 $[\sqrt x,x]$。前段 $\le\sqrt x$；后段因 $\log t\ge\frac12\log x$ 有 $\frac{1}{\log^2t}\le\frac{4}{\log^2x}$，故 $\int_{\sqrt x}^x\le\frac{4x}{\log^2x}$。于是 $\int_2^x\frac{\dd t}{\log^2t}=\bigO\!\left(\frac{x}{\log^2x}\right)$（夹逼 + 分段）。除以 $\frac{x}{\log x}$ 得 $\Li(x)/\frac{x}{\log x}=1+\bigO(1/\log x)\to1$。$\square$</p>
+    </div></details>
+    <h3>互推之二：$\psi(x)\sim x\ \Longleftrightarrow\ \pit\sim x/\log x$（分部求和）</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：Abel 分部求和公式与 $\eps$ 分段估计</summary><div class="ch1-proof-body">
+      <p><strong>(i) 先把 $\psi$ 换成 $\vartheta$.</strong> $\psi(x)=\sum_{p^k\le x}\log p=\vartheta(x)+\sum_{k\ge2}\sum_{p\le x^{1/k}}\log p$。第二项每个 $p$ 至多 $\log_2x$ 个 $k$，且 $p\le\sqrt x$，故 $\le\pi(\sqrt x)\log x\cdot\log_2x=\bigO(\sqrt x\log^2x)$。于是 $\psi(x)=\vartheta(x)+\bigO(\sqrt x\log^2x)$，$\psi(x)\sim x$ 等价于 $\vartheta(x)\sim x$。</p>
+      <p><strong>(ii) 分部求和（Abel summation）.</strong> 设 $A(t)=\sum_{n\le t}a_n$，则对连续可微 $f$（高数里的分部积分 / Stieltjes 形式）：</p>
+      <div class="math display" data-tex="\sum_{n\le x}a_nf(n)=A(x)f(x)-\int_1^x A(t)f'(t)\,\dd t."></div>
+      <p>取 $a_n=\log p$ 当 $n=p$ 为素数、否则 $0$（则 $A(t)=\vartheta(t)$），$f(t)=1/\log t$（$f'(t)=-1/(t\log^2t)$），得</p>
+      <div class="math display" data-tex="\pit=\sum_{p\le x}\frac{\log p}{\log p}=\frac{\vartheta(x)}{\log x}+\int_2^x\frac{\vartheta(t)}{t\log^2t}\,\dd t."></div>
+      <p>左边 $\sum_{p\le x}1=\pit$；当 $\vartheta(t)=t$ 时右端正是 $\Li(x)$ 加常数（见上面分部积分），这解释了为什么 $\Li$ 比 $x/\log x$ 贴合得多。</p>
+      <p><strong>(iii) 代入 $\vartheta(t)=t+o(t)$.</strong> 对任意 $\eps&gt;0$，取 $T$ 使 $t\ge T$ 时 $|\vartheta(t)-t|\le\eps t$。把积分切成 $[2,T]$（有界，除以 $x/\log x$ 后 $\to0$）与 $[T,x]$：</p>
+      <div class="math display" data-tex="\int_T^x\frac{\vartheta(t)}{t\log^2t}\dd t=\int_T^x\frac{\dd t}{\log^2t}+\bigO\!\left(\eps\int_T^x\frac{\dd t}{\log^2t}\right)=\bigO\!\left(\frac{x}{\log^2x}\right),"></div>
+      <p>其中用 $\frac{\vartheta(t)}{t\log^2t}=\frac{1}{\log^2t}+\frac{\vartheta(t)-t}{t\log^2t}$ 与 $|\vartheta(t)-t|\le\eps t$ 夹逼。又由上面的分段估计 $\int_T^x\frac{\dd t}{\log^2t}=\bigO(x/\log^2x)=o(x/\log x)$。于是</p>
+      <div class="math display" data-tex="\pit=\frac{x+o(x)}{\log x}+o\!\left(\frac{x}{\log x}\right)=\frac{x}{\log x}\bigl(1+o(1)\bigr)."></div>
+      <p><strong>(iv) 反方向.</strong> 设 $\pit\sim x/\log x$。上界：$\vartheta(x)=\sum_{p\le x}\log p\le\pit\log x\sim x$（每个 $\log p\le\log x$）。下界：对任意 $0&lt;\eps&lt;1$，只保留 $p\in(x^{1-\eps},x]$ 的项，每个 $\log p\ge(1-\eps)\log x$，故</p>
+      <div class="math display" data-tex="\vartheta(x)\ge(1-\eps)\log x\bigl[\pit-\pi(x^{1-\eps})\bigr]\sim(1-\eps)\log x\cdot\frac{x}{\log x}=(1-\eps)x,"></div>
+      <p>其中 $\pi(x^{1-\eps})=\bigO(x^{1-\eps}/\log x)=o(x/\log x)$。令 $\eps\to0$ 夹逼得 $\vartheta(x)\sim x$，从而 $\psi(x)\sim x$。$\square$</p>
+    </div></details>
+    <h3>推论：$p_n\sim n\log n$</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：第 $n$ 个素数的渐近</summary><div class="ch1-proof-body">
+      <p>由定义 $\pi(p_n)=n$，代入 PNT 得 $n=\pi(p_n)\sim\frac{p_n}{\log p_n}$，即 $\frac{p_n}{n\log p_n}\to1$。两边取对数（$\log$ 单调，高数）：$\log p_n=\log n+\log\log p_n+\bigO(1)$。因 $\frac{\log\log p_n}{\log p_n}\to0$，夹逼得 $\log p_n\sim\log n$。代回 $p_n\sim n\log p_n\sim n\log n$。$\square$</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>「不用复分析」的证明，1949.</strong> Erdős 与 Selberg 给出 PNT 的<strong>初等</strong>证明（只用实变量与组合恒等式，最著名的是 Selberg 对称公式 $\sum_{n\le x}\Lmb(n)\log n+\sum_{uv\le x}\Lmb(u)\Lmb(v)=2x\log x+\bigO(x)$），一度轰动。但「初等」不等于「简单」，更不等于「更好」：黎曼的框架额外给出误差项、零点分布与整个 $L$ 函数体系，这些是初等证明看不到的。本章保留复分析路线，正因为 §4.5 要用它读 RH 的等价命题。</p></div>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 B · $\pit$、$\Li(x)$ 与 $x/\log x$</h3>
+  <div class="ch1-lab" data-lab="pnt-error" aria-labelledby="labB4">
+    <h4 id="labB4">拖动 $x$，看三条曲线的差距，以及 $\Li(x)-\pit$ 怎样增长</h4>
+    <p class="ch1-labnote">蓝线是 $\pit$，红色虚线是 $\Li(x)$，绿色虚线是 $x/\log x$。$x\le10^5$ 的数据来自仓库 <code>data.js</code>；$\Li(x)$ 比 $x/\log x$ 贴合得多，正对应上面证明里的 $\bigO(x/\log^2x)$ 余项。</p>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§4.4</p><h2 id="s4">推论：Mertens 估计与 $\prod_{p\le x}(1-1/p)$</h2><p class="ch1-deck">PNT 配上分部求和，把「$\sum 1/p=\infty$」精确成 $\log\log x$。</p></div>
+  <div class="ch1-prose">
+    <p>由 PNT 配上 Mertens 估计可得（$\gamma$ 是欧拉常数、$M$ 是 Mertens 常数）：</p>
+    <div class="math display" data-tex="\sum_{p\le x}\frac1p=\log\log x+M+\bigO\!\left(\frac1{\log x}\right),\qquad \prod_{p\le x}\left(1-\frac1p\right)\sim\frac{\ee^{-\gamma}}{\log x}."></div>
+    <p>它们与第一章的 $\sum_p1/p=\infty$ 相呼应，但精确得多：$\log\log x$ 增长极慢（$x=10^{100}$ 时才约 $5.4$），这解释了为什么数值上「素数倒数之和」看起来像收敛。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\sum_{p\le x}1/p=\log\log x+M+\bigO(1/\log x)$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：分部求和.</strong> 取 $a_n=1$ 当 $n$ 为素数、否则 $0$（$A(t)=\pit$），$f(t)=1/t$（$f'(t)=-1/t^2$）：</p>
+      <div class="math display" data-tex="\sum_{p\le x}\frac1p=\frac{\pit}{x}+\int_2^x\frac{\pit}{t^2}\,\dd t."></div>
+      <p><strong>第 2 步：代入 PNT 的带余项形式.</strong> 由 §4.3 的 $\pit=\Li(x)+\bigO(x/\log^2x)=\frac{x}{\log x}+\bigO\!\left(\frac{x}{\log^2x}\right)$，得 $\frac{\pit}{x}=\bigO(1/\log x)$，且</p>
+      <div class="math display" data-tex="\int_2^x\frac{\pit}{t^2}\dd t=\int_2^x\frac{\dd t}{t\log t}+\bigO\!\left(\int_2^x\frac{\dd t}{t\log^2t}\right)."></div>
+      <p>主积分换元 $u=\log t$：$\int_2^x\frac{\dd t}{t\log t}=\int_{\log2}^{\log x}\frac{\dd u}{u}=\log\log x-\log\log2$。误差积分收敛：$\int_2^x\frac{\dd t}{t\log^2t}=\Bigl[-\frac1{\log t}\Bigr]_2^x=\frac1{\log2}-\frac1{\log x}=\bigO(1)$，且尾部给出 $\bigO(1/\log x)$。</p>
+      <p><strong>第 3 步：合并常数.</strong> 把所有有界量（$-\log\log2$、收敛的误差积分极限等）收进一个常数 $M$：</p>
+      <div class="math display" data-tex="\sum_{p\le x}\frac1p=\log\log x+M+\bigO\!\left(\frac1{\log x}\right).\qquad\square"></div>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\prod_{p\le x}(1-1/p)\sim\ee^{-\gamma}/\log x$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：取对数，拆成主项与收敛尾巴.</strong> 对 $0&lt;u&lt;1$ 有 $\log(1-u)=-u-\frac{u^2}{2}-\frac{u^3}{3}-\cdots$（高数里 $-\log(1-u)$ 的泰勒级数，$|u|&lt;1$）。取 $u=1/p\le1/2$：</p>
+      <div class="math display" data-tex="\log\prod_{p\le x}\left(1-\frac1p\right)=\sum_{p\le x}\log\!\left(1-\frac1p\right)=-\sum_{p\le x}\frac1p-\sum_{k\ge2}\sum_{p\le x}\frac{1}{k\,p^k}."></div>
+      <p><strong>第 2 步：尾巴收敛到常数.</strong> 对 $k\ge2$，$\sum_p p^{-k}\le\sum_{n\ge2}n^{-k}\le\int_1^\infty t^{-k}\dd t=\frac{1}{k-1}$（积分判别法 / 比较判别法），故 $\sum_{k\ge2}\sum_p\frac{1}{kp^k}\le\sum_{k\ge2}\frac{1}{k(k-1)}=1&lt;\infty$（望远镜级数）。于是当 $x\to\infty$ 时第二项趋于一个有限常数 $C$，且截断误差 $\bigO(x^{-1})$（剩余 $p&gt;x$ 的项被 $\sum_{n&gt;x}n^{-2}$ 控制）。</p>
+      <p><strong>第 3 步：代入 Mertens 估计并取指数.</strong> 由上一证明 $-\sum_{p\le x}1/p=-\log\log x-M+\bigO(1/\log x)$，故</p>
+      <div class="math display" data-tex="\log\prod_{p\le x}\left(1-\frac1p\right)=-\log\log x-(M+C)+\bigO\!\left(\frac1{\log x}\right)."></div>
+      <p>取指数：$\prod_{p\le x}(1-1/p)=\frac{\ee^{-(M+C)}}{\log x}\bigl(1+\bigO(1/\log x)\bigr)$。Mertens 定理把常数识别为 $\ee^{-\gamma}$（$\gamma$ 是欧拉常数；这一步用到 $\sum_{n\le x}1/n=\log x+\gamma+\bigO(1/x)$，由积分判别法可得）。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§4.5</p><h2 id="s5">黎曼猜想的等价命题</h2><p class="ch1-deck">RH 不只是「一个关于零点的猜想」，它同时是误差项、算术函数与不等式。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定理（von Koch 1901）.</strong> $\mathrm{RH}\iff\pit=\Li(x)+\bigO(\sqrt{x}\log x)$。</p>
+    <p>下表列出若干等价形式；表中 $\Xi(t)=\xi(\tfrac12+\iu t)$ 是黎曼的原始记号（第二章），$M(x)=\sum_{n\le x}\mu(n)$，$\sigma(n)=\sum_{d\mid n}d$，$H_n=\sum_{k\le n}1/k$。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="RH 等价命题表">
+    <table class="ch1-table"><thead><tr><th>等价命题</th><th>说明 / 出处</th></tr></thead><tbody>
+      <tr><td>$\Ree\rho=\tfrac12$ 对所有非平凡零点</td><td>原始形式，Riemann 1859</td></tr>
+      <tr><td>$\pit=\Li(x)+\bigO(\sqrt{x}\log x)$</td><td>von Koch 1901，最直观</td></tr>
+      <tr><td>$\psi(x)=x+\bigO(\sqrt{x}\log^2x)$</td><td>与上式等价（下面完整证明）</td></tr>
+      <tr><td>$M(x)=\sum_{n\le x}\mu(n)=\bigO(x^{1/2+\eps})$ 对一切 $\eps&gt;0$</td><td>Mertens 函数的增长</td></tr>
+      <tr><td>$\sigma(n)&lt;\ee^{\gamma}n\log\log n$（$n&gt;5040$）</td><td>Robin 1984，只涉及除数函数</td></tr>
+      <tr><td>$H_n$ 型不等式（Lagarias 2002）</td><td>只涉及调和数与 $\sigma(n)$</td></tr>
+      <tr><td>$\Xi(t)$ 的全部零点为实数</td><td>黎曼原始记号，$s=\tfrac12+\iu t$</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <p>注意 $\sigma(n)&lt;\ee^{\gamma}n\log\log n$ 这类命题里<strong>一个零点都没出现</strong>：RH 竟然等价于一个只含初等算术函数的不等式。这正是它难的地方——你没法只靠「数零点」绕过它。</p>
+    <h3>为什么 RH 给出 $\bigO(\sqrt{x}\log x)$（完整推导）</h3>
+    <p>先从零点计数得到一个小引理（$N(T)$ 的定义见 §4.0 表；Riemann–von Mangoldt 公式 $N(T)=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)$ 的证明要 <strong>Stirling 公式与辐角原理（留数）</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：下面只用到它的弱形式 $N(T)\le C\,T\log T$）。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\sum_{|\gamma|\le T}\frac{1}{|\rho|}=\bigO(\log^2T)$（分组 + 分部求和）</summary><div class="ch1-proof-body">
+      <p>把零点按 $|\gamma|$ 落在区间 $[n,n+1)$ 分组（$n=1,2,\dots,\lfloor T\rfloor$）。该组内零点个数 $\le N(n+1)-N(n)$，且每个 $1/|\rho|\le1/n$（因 $|\rho|\ge|\gamma|\ge n$）。故</p>
+      <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac{1}{|\rho|}\le\sum_{n=1}^{\lfloor T\rfloor}\frac{N(n+1)-N(n)}{n}."></div>
+      <p>用<strong>分部求和</strong>（Abel，与 §4.3 同一个公式）把差分换成 $N$ 本身（记 $\Delta N(n)=N(n+1)-N(n)$）：</p>
+      <div class="math display" data-tex="\sum_{n=1}^{K}\frac{\Delta N(n)}{n}=\frac{N(K+1)}{K}+\sum_{n=2}^{K}N(n)\left(\frac1{n-1}-\frac1n\right)\le\frac{N(K+1)}{K}+\sum_{n=2}^{K}\frac{N(n)}{n(n-1)}."></div>
+      <p>代入 $N(t)\le C t\log t$（$t\ge2$）：第一项 $\le C\log K$；级数项 $\sum_{n\le K}\frac{C n\log n}{n(n-1)}\le2C\sum_{n\le K}\frac{\log n}{n}$。再用积分比较（高数）：$\sum_{n\le K}\frac{\log n}{n}\le\int_1^K\frac{\log t}{t}\dd t+\bigO(1)=\frac12\log^2K+\bigO(1)$。合起来是 $\bigO(\log^2T)$。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：RH $\Rightarrow$ $\psi(x)=x+\bigO(\sqrt{x}\log^2x)$ $\Rightarrow$ $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：截断显式公式.</strong> 把 §4.1 的 $\psi_0(x)=x-\sum_\rho x^\rho/\rho-\cdots$ 里零点按 $|\gamma|\le T$ 截断；标准的截断估计（<strong>Perron 反演的余项</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：只承认余项是 $\bigO(x\log^2x/T)$）给出</p>
+      <div class="math display" data-tex="\psi(x)=x-\sum_{|\gamma|\le T}\frac{x^\rho}{\rho}+\bigO\!\left(\frac{x\log^2x}{T}\right)+\bigO(\log x)."></div>
+      <p><strong>第 2 步：用 RH 估计零点求和.</strong> RH 说 $\Ree\rho=\tfrac12$，故 $|x^\rho|=x^{\Ree\rho}=\sqrt{x}$。于是</p>
+      <div class="math display" data-tex="\Bigl|\sum_{|\gamma|\le T}\frac{x^\rho}{\rho}\Bigr|\le\sqrt{x}\sum_{|\gamma|\le T}\frac{1}{|\rho|}=\bigO\!\left(\sqrt{x}\log^2T\right),"></div>
+      <p>最后一步正是上面的引理。取 $T=x$：截断余项 $\bigO(\log^2x)$ 被吸收，得 $\psi(x)=x+\bigO(\sqrt{x}\log^2x)$。</p>
+      <p><strong>第 3 步：分部求和换成 $\pit$.</strong> 由 §4.3 (ii) 的分部求和公式 $\pit=\frac{\vartheta(x)}{\log x}+\int_2^x\frac{\vartheta(t)}{t\log^2t}\dd t$，以及 $\Li(x)=\frac{x}{\log x}+\int_2^x\frac{\dd t}{\log^2t}+\text{常数}$（§4.3 分部积分），两式相减：</p>
+      <div class="math display" data-tex="\pit-\Li(x)=\frac{\psi(x)-x}{\log x}+\int_2^x\frac{\psi(t)-t}{t\log^2t}\,\dd t+\bigO(1)."></div>
+      <p>代入 $|\psi(t)-t|\le C\sqrt t\log^2t$：第一项 $\le C\sqrt{x}\log x$；积分项用 $\frac{\sqrt t\log^2t}{t\log^2t}=\frac{1}{\sqrt t}$，得 $\int_2^x\frac{\dd t}{\sqrt t}=\bigO(\sqrt x)$。故 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$。$\square$</p>
+      <p><strong>反方向（结构）.</strong> 若 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$，则显式公式里不能出现 $\Ree\rho=\beta&gt;\tfrac12$ 的零点：那样的项 $x^\beta$ 会产生幅度 $x^\beta/\beta$ 的振荡（同 §4.1 两列夹逼的论证），超过 $\sqrt{x}\log x$。故所有 $\Ree\rho\le\tfrac12$；再由 $\xi(s)=\xi(1-s)$ 与共轭对称性（第二章四元组），只能 $\Ree\rho=\tfrac12$。这一步的严格化需要零点计数与显式公式的收敛控制，标 <span class="ch1-tag">可跳过</span>，跳过不影响主线。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>一个「差点成立」的教训.</strong> 1885 年 Stieltjes 声称证明了更强的 <em>Mertens 猜想</em> $|M(x)|&lt;\sqrt{x}$，它蕴含 RH。1985 年 Odlyzko 与 te Riele 用大规模计算否定了它。注意：这<strong>不</strong>否定 RH——RH 对应的只是 $M(x)=\bigO(x^{1/2+\eps})$（见上表），比 $|M(x)|&lt;\sqrt{x}$ 弱得多。教训是：数值上亿万个样本都成立，也不能代替证明（概率统计里「样本频率逼近概率」是极限定理，不是对所有 $n$ 的恒等式）。</p></div>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§4.6</p><h2 id="s6">部分结果与数值证据</h2><p class="ch1-deck">一个半世纪，临界线上的比例从「无穷多个」推进到 $5/12$。</p></div>
+  <div class="ch1-prose">
+    <p>记 $N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|$，$N_0(T)$ 为其中落在临界线 $\Ree\rho=\tfrac12$ 上的个数，$\kappa$ 指比例下界。已证的结果：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="临界线上零点比例的历史进展">
+    <table class="ch1-table"><thead><tr><th>年份</th><th>关于临界线上零点的结果</th></tr></thead><tbody>
+      <tr><td>1914</td><td>Hardy：$N_0(T)\to\infty$，临界线上有无穷多个零点</td></tr>
+      <tr><td>1921</td><td>Hardy–Littlewood：$N_0(T)\gg T$</td></tr>
+      <tr><td>1942</td><td>Selberg：$\kappa&gt;0$，即正比例零点在临界线上</td></tr>
+      <tr><td>1974</td><td>Levinson：$\kappa&gt;1/3$（且这些零点多为单零点）</td></tr>
+      <tr><td>1989</td><td>Conrey：$\kappa&gt;2/5=40\%$</td></tr>
+      <tr><td>2020</td><td>Pratt–Robles–Zaharescu–Zeindler：$\kappa&gt;5/12\approx41.7\%$</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <p>数值方面，Platt 与 Trudgian（2021）结合<strong>严格区间算术与 Turing 方法</strong> <span class="ch1-tag">可跳过</span>（类比数值分析里用区间把舍入误差包住；跳过不影响主线，它只是「数零点」的工具）证明：所有满足 $|\Imm\rho|\le3\times10^{12}$ 的非平凡零点都有 $\Ree\rho=1/2$，即前约 $1.2\times10^{13}$ 个零点全部在临界线上。更高处还有大量随机抽样验证，吻合得很好。这些证据强烈支持 RH，但仍是<strong>有限</strong>的。</p>
+    <p>零点为什么越来越密，由 Riemann–von Mangoldt 公式描述：</p>
+    <div class="math display" data-tex="N(T)=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T),\qquad N(T)\sim\frac{T\log T}{2\pi}."></div>
+    <p>它的证明要<strong>辐角原理（留数）与 Stirling 公式</strong> <span class="ch1-tag">可跳过</span>：类比「多项式的零点个数由次数决定」，整函数的零点个数由增长阶决定；Stirling 就是 $n!\approx(n/\ee)^n\sqrt{2\pi n}$（高数 Laplace 方法）。跳过它不影响主线——§4.5 只用到弱形式 $N(T)\le CT\log T$。</p>
+    <figure class="ch1-figure">
+      <img src="assets/prime-density.png" alt="0 到 100000 范围内三条曲线：蓝色为 π(x)，红色虚线为 Li(x)（与蓝线几乎重合），绿色虚线为 x/log x（明显偏低）" loading="lazy">
+      <figcaption>$\pit$、$\Li(x)$ 与 $x/\log x$ 在 $x\le10^5$ 的比较（与实验 B 同一组数据）。$\Li(x)$ 与 $\pit$ 几乎重合，而 $x/\log x$ 系统性偏低——这正是 §4.3 里 $\bigO(x/\log^2x)$ 余项的可视化；§4.5 的 RH 误差项 $\bigO(\sqrt x\log x)$ 则是把这条差距压到更小的条件。</figcaption>
+    </figure>
+    <ul class="ch1-timeline">
+      <li><strong>1859</strong> 黎曼六页论文：显式公式与那个「顺便一提」的猜想（第二章）</li>
+      <li><strong>1896</strong> Hadamard、de la Vallée Poussin：$\Ree s=1$ 无零点 $\Rightarrow$ 素数定理（本章 §4.2）</li>
+      <li><strong>1900</strong> 希尔伯特把 RH 列入第 8 问题（同批还有哥德巴赫猜想）；传说他说五百年后醒来第一句要问「RH 被证明了吗」</li>
+      <li><strong>1901</strong> von Koch：$\mathrm{RH}\iff\pit=\Li(x)+\bigO(\sqrt x\log x)$</li>
+      <li><strong>1949</strong> Erdős–Selberg：PNT 的初等证明（§4.3）</li>
+      <li><strong>1985</strong> Odlyzko–te Riele 否定 Mertens 猜想（§4.5 的教训）</li>
+      <li><strong>2000</strong> 克雷数学研究所把 RH 列为七个千禧年大奖难题之一，悬赏一百万美元</li>
+      <li><strong>2021</strong> Platt–Trudgian：$|\Imm\rho|\le3\times10^{12}$ 的零点全在临界线上</li>
+    </ul>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 C · 零点计数 $N(T)$ 与光滑近似</h3>
+  <div class="ch1-lab" data-lab="zero-count" aria-labelledby="labC4">
+    <h4 id="labC4">拖动 $T$，看前 14 个零点的阶梯与 Riemann–von Mangoldt 曲线</h4>
+    <p class="ch1-labnote">蓝线是 $N(T)$ 的阶梯（数据来自 <code>data.js</code> 的前 14 个非平凡零点），红色虚线是 $\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}$。零点越高越密，光滑曲线是对这种密度的主项近似；§4.5 的引理只需要它给出的 $N(T)\le CT\log T$。</p>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§4.7 · 选读</p><h2 id="s7">物理里的回响</h2><p class="ch1-deck">素数分布的涨落，看起来像重原子核能级的涨落。整节都可跳过。</p></div>
+  <div class="ch1-prose">
+    <p>这一节不进入本章主线，纯属「黎曼的思想后来长成了什么」。所有超出范围的名词都当场标注，跳过不影响任何结论。</p>
+    <h3>Hilbert–Pólya 猜想</h3>
+    <p>若存在某个<strong>自伴算子</strong> <span class="ch1-tag">可跳过</span>（哈密顿量 $H$；类比线代里实对称矩阵——特征值必为实数，无穷维版本就是自伴算子），使 $\tfrac12+\iu\gamma_n$ 是它的<strong>谱</strong> <span class="ch1-tag">可跳过</span>（特征值集合），则 $\gamma_n$ 自动为实数，RH 得证。这把 RH 变成一个「谱问题」。跳过它不影响主线：本章的证明从没用过算子。</p>
+    <h3>Montgomery 1973 与随机矩阵</h3>
+    <p>Montgomery 计算了零点在对数尺度下的<strong>对关联</strong> <span class="ch1-tag">可跳过</span>（两点相关函数，类比概率统计里样本的经验相关；跳过不影响主线），归一化的两点关联趋于</p>
+    <div class="math display" data-tex="1-\left(\frac{\sin\pi u}{\pi u}\right)^2."></div>
+    <p>Dyson 立刻指出，这正是<strong>随机矩阵</strong> <span class="ch1-tag">可跳过</span> 理论中 GUE（高斯酉系综）本征值的对关联（类比线代里随机实对称矩阵的特征值分布、概率里的经验分布；跳过不影响主线）。1980 年代 Odlyzko 对高度约 $10^{20}$ 附近的零点做大规模数值，统计与 GUE 预测吻合到惊人精度。Berry–Keating 等用<strong>量子混沌</strong> <span class="ch1-tag">可跳过</span>、$H=xp$ 型哈密顿量寻找那个自伴算子，至今未成功；跳过这些名词不影响主线。</p>
+    <div class="ch1-note"><p><strong>给理工科学生的一句话.</strong> 素数分布的涨落，看起来像重原子核能级的涨落：一边是 $\zeta$ 的零点，一边是随机矩阵 / 自伴算子的谱，中间由 $1-(\sin\pi u/\pi u)^2$ 这条曲线连起来。这也许暗示 RH 不仅是数论命题，还是某个「还没找到的算子」的谱性质。但请记住 §4.6 的教训：数值吻合再好，也不是证明。</p></div>
+  </div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§4.8</p><h2 id="s8">推广：GRH、Weil 与 Deligne</h2><p class="ch1-deck">黎曼的模式被反复复制；这一节也全部标可跳过。</p></div>
+  <div class="ch1-prose">
+    <p><strong>GRH（广义黎曼猜想）.</strong> 把 $\zeta$ 换成 Dirichlet $L(s,\chi)$、Dedekind zeta、自守 $L$ 函数，猜测所有非平凡零点仍在 $\Ree s=1/2$。这里 $\chi$ 是<strong>群特征</strong> <span class="ch1-tag">可跳过</span>（类比线代里一维表示：把模 $q$ 的乘法群映到单位圆上的数），最具体的例子是<strong>二次剩余</strong> <span class="ch1-tag">可跳过</span>：勒让德符号 $\chi(n)=\left(\frac np\right)$ 取 $\pm1$，取决于 $x^2\equiv n\pmod p$ 有没有解。大量「条件性结果」以 GRH 为前提；跳过这些名词不影响主线。</p>
+    <p><strong>有限域上的 RH.</strong> Weil 对函数域 / 代数曲线证明了相应命题，Deligne 1974 年证明 Weil 猜想（有限域上 RH 的高维类比）。这里要<strong>拓扑 / $\ell$ 进上同调</strong> <span class="ch1-tag">可跳过</span>（类比「橡皮膜上连续变形不变的量」，如连通性、洞数），并提示了 Langlands 纲领的方向。这是「RH 型定理」最辉煌的成功：在有限域上，猜想变成了定理。跳过它不影响主线。</p>
+    <p><strong>其它等价对象.</strong> Selberg zeta 函数、Ruelle zeta、图谱（「图上的黎曼猜想」）等，都有类似的「零点–谱」结构（<strong>自伴算子 / 谱</strong> <span class="ch1-tag">可跳过</span>，见 §4.7，跳过不影响主线）。它们说明黎曼 1859 年那套「把计数问题变成零点问题」的做法，是一整个模板。</p>
+  </div>
+</section>
+
+<section id="ch-9" class="ch1-section" tabindex="-1" aria-labelledby="s9">
+  <div class="ch1-head"><p class="ch1-kicker">§4.9</p><h2 id="s9">本章的 Lean 形式化</h2><p class="ch1-deck">机器真正检查过的，是 §4.2 那条三角恒等式与它的非负性。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」摆清楚。本章的 <code>Chapter4.lean</code> 只形式化了三角不等式（这是整条无零点论证里唯一的不等式），素数定理则直接引用 mathlib 已证的定理；RH 与误差项只精确陈述、不给证明项。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第四章数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2$</td><td><code>nonvanishing_trig</code></td><td>本文件证明（<code>rw</code> + <code>ring</code>）</td></tr>
+      <tr><td>$3+4\cos\theta+\cos2\theta\ge0$</td><td><code>nonvanishing_trig_nonneg</code></td><td>本文件证明（<code>nlinarith</code>）</td></tr>
+      <tr><td>$\cos2\theta=2\cos^2\theta-1$</td><td><code>Real.cos_two_mul</code></td><td>mathlib 已证</td></tr>
+      <tr><td>实数的平方非负</td><td><code>sq_nonneg</code></td><td>mathlib 已证</td></tr>
+      <tr><td>$\pit\sim x/\log x$</td><td><code>Nat.isEquivalent_primeCounting</code></td><td>mathlib 已证（WeakPNT.lean），本文件引用</td></tr>
+      <tr><td>$\mathrm{RH}\Rightarrow\pit=\Li+\bigO(\sqrt x\log x)$</td><td><code>SharpPNT : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+      <tr><td>RH 本身</td><td><code>RiemannHypothesis</code>（<code>zeta</code> 标签）</td><td>mathlib 定义，<strong>未证明</strong></td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>逐句讲解：两条真实证明</h3>
+    <p>下面这段就是 <code>Chapter4.lean</code> 的原文，逐句对照 §4.2 的手算。</p>
+    <div class="ch1-code"><pre><code>theorem nonvanishing_trig (θ : ℝ) :
+    3 + 4 * Real.cos θ + Real.cos (2 * θ) = 2 * (1 + Real.cos θ) ^ 2 := by
+  rw [Real.cos_two_mul]
+  ring
+
+theorem nonvanishing_trig_nonneg (θ : ℝ) :
+    0 ≤ 3 + 4 * Real.cos θ + Real.cos (2 * θ) := by
+  rw [nonvanishing_trig]
+  nlinarith [sq_nonneg (1 + Real.cos θ)]</code></pre></div>
+    <p><strong>第一句 <code>theorem nonvanishing_trig (θ : ℝ) : ... := by</code>：</strong> 声明一个命题——对任意实数 $\theta$，左边那个三角式等于右边那个完全平方。<code>:= by</code> 进入战术模式，下面两行就是「证明」。</p>
+    <p><strong><code>rw [Real.cos_two_mul]</code>：</strong> 把 $\cos(2\theta)$ 改写成 $2\cos^2\theta-1$。这正是 §4.2 第 2 步里用的<strong>二倍角公式</strong>；机器不「相信」我们记得，它去 mathlib 里调这条已证定理。<code>rw</code> 就是纸面上的「把……代入」。</p>
+    <p><strong><code>ring</code>：</strong> 剩下的目标是 $3+4c+(2c^2-1)=2(1+c)^2$ 这样的<strong>多项式恒等式</strong>（这里 $c=\cos\theta$ 被当成一个不定元）。<code>ring</code> 按分配律把两边展开、合并同类项，和我们在 §4.2 里写的 $2c^2+4c+2=2(c+1)^2$ 完全是同一件事。注意它<strong>不需要</strong>知道 $\cos$ 是什么，只用到加法和乘法的环律。</p>
+    <p><strong>第二条 <code>nonvanishing_trig_nonneg</code>：</strong> 目标是不等式 $0\le3+4\cos\theta+\cos2\theta$。<code>rw [nonvanishing_trig]</code> 把左端整体换成刚证过的 $2(1+\cos\theta)^2$，目标变成 $0\le2(1+\cos\theta)^2$。</p>
+    <p><strong><code>nlinarith [sq_nonneg (1 + Real.cos θ)]</code>：</strong> <code>sq_nonneg x</code> 是库定理 $0\le x^2$（实数平方非负，§4.2 配方后用的那一步）；<code>nlinarith</code> 是「非线性算术」战术，把 $0\le(1+\cos\theta)^2$ 乘以正数 $2$ 就得到目标。整条链没有 <code>sorry</code>、没有 <code>axiom</code>，内核逐项检查通过。</p>
+    <h3>素数定理与误差项：陈述与引用的分界</h3>
+    <div class="ch1-code"><pre><code>#check Nat.isEquivalent_primeCounting
+#check RiemannHypothesis
+
+theorem prime_number_theorem :
+    (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x : ℝ =&gt; x / Real.log x) :=
+  Nat.isEquivalent_primeCounting
+
+def SharpPNT : Prop :=
+  ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
+    |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x</code></pre></div>
+    <p>逐句看：<code>~[atTop]</code> 是 <code>IsEquivalent</code>，即 $f(x)/g(x)\to1$（§4.3 的 $\sim$）；<code>⌊x⌋₊</code> 把实数向下取整成自然数；<code>π</code> 是 <code>Nat.primeCounting</code>；末行的 <code>:= Nat.isEquivalent_primeCounting</code> 是<strong>引用</strong> mathlib 在 WeakPNT.lean 里已证的 PNT——本项目没有重证它，也没有把它说成自己的功劳。</p>
+    <p><code>SharpPNT</code> 把 §4.5 的 RH 误差项精确写成一个 <code>Prop</code>：存在常数 $C$，使误差 $\le C\sqrt{x}\log x$。它只有<strong>陈述</strong>，没有 <code>:= by ...</code> 的证明项。这是形式化里最要紧的诚实：把「引用库定理」说成「我们证明了」、或给开问题塞一个 <code>axiom</code>，都是不允许的。</p>
+    <p>标签页里另外两个文件也对应本章：<code>pc</code>（PrimeCounting.lean）里有 <code>#check Nat.isEquivalent_primeCounting</code> 与 $\pi(n)\le n$；<code>zeta</code>（ZetaStatements.lean）里有 <code>#check RiemannHypothesis</code> 与「RH 蕴含临界带版本」的已证方向。</p>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch4,pc,zeta" aria-label="本章 Lean 源码"></div>
+  <div class="ch1-prose">
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> §4.2 的<strong>整条</strong>无零点定理（欧拉乘积取对数、三个阶估计、反证）并没有在 Lean 里重证：机器里只有那条三角恒等式与它的非负性。这仍是「局部形式化」——把论证里最硬的一块代数交给内核，其余留在纸面。把它说成「素数定理已被本项目形式化证明」是不对的；本章只做到了「三角不等式被内核检查过、PNT 被精确引用」。</p></div>
+  </div>
+</section>
+
+<section id="ch-10" class="ch1-section" tabindex="-1" aria-labelledby="s10">
+  <div class="ch1-head"><p class="ch1-kicker">§4.10</p><h2 id="s10">小结与习题</h2><p class="ch1-deck">把整章压成一张表，再留几道能自己动手验的题。</p></div>
+  <div class="ch1-prose">
+    <p>本章的输出可以压缩成三行：</p>
+    <div class="math display" data-tex="\text{素数定理}=\text{显式公式}+\zeta\ \text{在}\ \Ree s=1\ \text{无零点}+\text{Tauberian}\ \Longrightarrow\ \psi(x)\sim x\ \Longrightarrow\ \pit\sim\frac{x}{\log x}."></div>
+    <div class="math display" data-tex="\mathrm{RH}\iff \Ree\rho=\tfrac12\iff\pit=\Li(x)+\bigO(\sqrt{x}\log x)."></div>
+    <p>外加 $\zeta(1+\iu t)\ne0$ 的全部证明只依赖 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$、三个阶估计与反证；以及 §4.9 里两行被内核检查过的 Lean 恒等式。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第四章结论一览">
+      <table class="ch1-table"><thead><tr><th>结论 / 工具</th><th>做了什么</th><th>证明状态</th></tr></thead><tbody>
+        <tr><td>显式公式 $\psi_0(x)$</td><td>把素数信息拆成主项 $x$ + 零点项 + 常数</td><td>逐项留数，本章完整推导（反演标可跳过）</td></tr>
+        <tr><td>三角不等式</td><td>$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$</td><td>本章完整证明 + Lean 内核检查</td></tr>
+        <tr><td>$\zeta(1+\iu t)\ne0$</td><td>三个因子阶估计 + 反证</td><td>本章完整证明</td></tr>
+        <tr><td>Wiener–Ikehara</td><td>无零点 $\Rightarrow$ $\psi(x)\sim x$</td><td>借用黑箱（标可跳过）</td></tr>
+        <tr><td>分部求和</td><td>$\psi(x)\sim x\iff\pit\sim x/\log x$、Mertens 估计</td><td>本章完整证明</td></tr>
+        <tr><td>RH 等价命题</td><td>$\pit=\Li+\bigO(\sqrt x\log x)$ 等</td><td>正向完整推导，反向给结构</td></tr>
+        <tr><td>部分结果与数值</td><td>比例 $\kappa&gt;5/12$，验证到 $10^{13}$ 量级</td><td>陈述 + 实验 C</td></tr>
+      </tbody></table>
+    </div>
+    <p>一个半世纪以来，比例从「无穷多个」推进到 $5/12$，数值验证到 $10^{13}$ 量级，但证明仍缺席。下一章把镜头拉远，看黎曼在数论之外的工作，以及这些思想后来长成了什么。</p>
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof"><summary>习题 1 · 补全三角恒等式与最小值</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 用二倍角 $\cos2\theta=2\cos^2\theta-1$，记 $c=\cos\theta$ 得 $2c^2+4c+2=2(c+1)^2$；实数平方非负，等号在 $c=-1$（$\theta=\pi$）取到。对应 §4.2 第 2 步与实验 A。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 为什么 $\Ree\bigl(p^{-k(\sigma+\iu t)}\bigr)=p^{-k\sigma}\cos(kt\log p)$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $p^{-k(\sigma+\iu t)}=\ee^{-k\sigma\log p}\cdot\ee^{-\iu kt\log p}=p^{-k\sigma}(\cos\theta-\iu\sin\theta)$，$\theta=kt\log p$；取实部即得。再用 $-\log(1-u)=\sum u^k/k$ 与分配律合并三个 $\log\zeta$。对应 §4.2 第 1 步。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 用积分判别法证 $\zeta(\sigma)=\frac{1}{\sigma-1}+\bigO(1)$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $u^{-\sigma}$ 单调下降给出 $\int_1^\infty u^{-\sigma}\dd u\le\sum_{n\ge1}n^{-\sigma}\le1+\int_1^\infty u^{-\sigma}\dd u$，而 $\int_1^\infty u^{-\sigma}\dd u=\frac1{\sigma-1}$；夹逼得 $(\sigma-1)\zeta(\sigma)\to1$，故立方为 $(\sigma-1)^{-3}$ 量级。对应 §4.2 第 3 步。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 把反证法的三个阶相乘，说明为什么趋于 $0$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $(\sigma-1)^{-3}\cdot\bigO((\sigma-1)^4)\cdot\bigO(1)=\bigO(\sigma-1)\to0$；但不等式要求乘积对所有 $\sigma&gt;1$ 都 $\ge1$，取 $\sigma$ 足够接近 $1$ 即矛盾。别忘了 $\zeta(\sigma+2\iu t_0)$ 有界是因为 $1+2\iu t_0\ne1$。对应 §4.2 第 4 步。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 由 $\vartheta(x)\sim x$ 用分部求和证 $\pit\sim x/\log x$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $\pit=\frac{\vartheta(x)}{\log x}+\int_2^x\frac{\vartheta(t)}{t\log^2t}\dd t$；把 $\vartheta(t)=t+\bigO(\eps t)$ 代入，主项 $\int\frac{\dd t}{\log^2t}=\bigO(x/\log^2x)$（按 $[2,\sqrt x]$、$[\sqrt x,x]$ 分段夹逼），除以 $x/\log x$ 后是 $o(1)$。对应 §4.3。</p></div></details>
+      <details class="ch1-proof"><summary>习题 6 · 为什么否定 Mertens 猜想不否定 RH？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $|M(x)|&lt;\sqrt x$ 是比 $M(x)=\bigO(x^{1/2+\eps})$ 强得多的命题；否定了强命题，弱命题（RH 的等价形式之一）仍可能成立。类比：否证「所有 $n$ 都有 $a_n&lt;1$」并不否证「$a_n$ 有界」。对应 §4.5 的教训与 §4.6 的时间线。</p></div></details>
+      <details class="ch1-proof"><summary>习题 7 · Lean 里 <code>ring</code> 与 <code>nlinarith</code> 各对应手算的哪一步？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> <code>rw [Real.cos_two_mul]</code> 对应二倍角公式；<code>ring</code> 对应把 $2c^2+4c+2$ 配方成 $2(c+1)^2$ 的多项式展开（只用环律，不需要 $\cos$ 的性质）；<code>nlinarith [sq_nonneg (1 + Real.cos θ)]</code> 对应「实数平方非负，乘以 $2$ 仍非负」。对应 §4.9。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

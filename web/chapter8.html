@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第八章：把黎曼写进 Lean。逐条读懂 mathlib 的 #check、函数方程的完整类型、RiemannHypothesis 的一行 def、临界带等价版本的真证明，以及「精确陈述」与「假装证明」的边界。">
+<title>第八章 · 把黎曼写进 Lean：陈述、边界与诚实</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="8">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§8.1 库里有什么</a>
+      <a href="#ch-2">§8.2 函数方程</a>
+      <a href="#ch-3">§8.3 一行 def</a>
+      <a href="#ch-4">§8.4 等价版本</a>
+      <a href="#ch-5">§8.5 陈述的伦理</a>
+      <a href="#ch-6">§8.6 练习题</a>
+      <a href="#ch-7">§8.7 Lean</a>
+      <a href="#ch-8">§8.8 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第八章 · 独立详解版</p>
+  <h1 id="ch-title">把黎曼写进 Lean：陈述、边界与诚实</h1>
+  <p class="ch1-sub">从 <code>#check</code> 到一行 <code>def</code>：把百万美元难题写成能被机器检查的类型</p>
+  <p class="ch1-lead">前七章把素数变成零点，又把零点变成类型。这一章不再推新的数学公式，而是把第一编里那些「显然收敛」「计算可得」的东西放进一台会较真的机器：逐条读 mathlib 的 <code>#check</code> 输出，把函数方程连同它躲不掉的附加条件抄成类型，把黎曼猜想写成一行 <code>def</code>，再<strong>真的证明</strong>它的一个等价版本。更要紧的是学会分清：哪一步是库里已经证完的，哪一步只是被精确陈述出来、还欠着一个证明项。讲义里一句「参考 mathlib」跳过的地方，这里全部展开。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从 #check 开始 ↓</a><a class="ch1-btn" href="#ch-7">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§8.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先把「要证什么」和「只借来用一下的名词」分开。</p></div>
+  <div class="ch1-prose">
+    <p>全章链条（每一步的目的都写在括号里）：</p>
+    <div class="math display" data-tex="\text{库里的}\ \zeta\ \xrightarrow{\ \text{查类型}\ }\ \text{精确类型}\ \xrightarrow{\ \texttt{def}\ }\ \text{RiemannHypothesis : Prop}\ \xrightarrow{\ \texttt{apply}\ }\ \text{临界带版本}\ \xrightarrow{\ \text{诚实}\ }\ \text{只陈述、不假装证明}."></div>
+    <p>本章真正用到的只有：<strong>复数 $s=\sigma+\iu t$ 与实部 $\Ree s$、级数收敛的比较判别、不等式的传递、以及「若 $A$ 则 $B$」这种最普通的逻辑</strong>——都在高数、线代、概率统计里出现过。Lean 的命令本章从零讲起，读代码只需要会看「名字 : 类型」这一行。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong> 下面这些词在前几章或文献里出现过，本章只当作背景名词引用，<strong>跳过它们完全不影响本章主线</strong>——主线是「把一句话写成类型，再检查这个类型里有没有证明项」。</p>
+      <p>· <strong>一致收敛</strong>（§8.1）：高数里「函数项级数一致收敛」，意思是余项能被一个与变量无关的数列压住；类比概率里「分布函数列对一切 $x$ 一致地收敛」。<span class="ch1-tag">可跳过</span> 需要的收敛性 §8.1 当场证一遍。</p>
+      <p>· <strong>全纯 / 亚纯 / 留数</strong>（§8.2）：全纯 = 复变量可导，就是把高数的导数搬过去；亚纯 = 允许 $1/(s-a)$ 这种个别点发散，像有理函数；留数 = 部分分式里 $1/(s-a)$ 的系数。<span class="ch1-tag">可跳过</span> 本章只用「$\Gamma$ 在 $0,-1,-2,\dots$ 发散」这一句话。</p>
+      <p>· <strong>Perron / Mellin 反演</strong>（§8.1、§8.4）：「从变换把系数取回来」；类比概率里由特征函数反推分布，或由 $\sum_{n\ge0}x^n=1/(1-x)$ 读出系数全是 $1$。<span class="ch1-tag">可跳过</span> 这里只出现在「库里怎么构造 $\zeta$」的背景说明中。</p>
+      <p>· <strong>解析延拓 / $\Gamma$ 的极点</strong>（§8.1、§8.2）：类比 $\sum_{n\ge0}x^n=1/(1-x)$ 原本只在 $|x|&lt;1$ 成立，但右边在 $x=2$ 也有值 $-1$；我们说<strong>那个函数</strong>被延拓了，不说级数和是 $-1$。$\Gamma$ 在 $0,-1,\dots$ 发散就像 $1/x$ 在 $x=0$ 发散。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>拓扑 / 无穷和 <code>∑'</code>（tsum）</strong>（§8.1）：拓扑就是高数里开集、邻域、极限那套语言；<code>∑'</code> 是把「级数求和」搬到一般拓扑空间，不收敛时 mathlib 约定取 $0$。<span class="ch1-tag">可跳过</span> 只需记住这个 $0$ 约定。</p>
+      <p>· <strong>复数幂 cpow</strong>（§8.1）：$a^s=\ee^{s\log a}$，就是高数里指数与对数的换底公式；<span class="ch1-tag">可跳过</span> 只有 §8.2 化简 $(2\pi)^{-s}$ 时用一次。</p>
+      <p>· <strong>Hurwitz zeta / Mellin 变换</strong>（§8.1）：$\zeta$ 的另一种构造路线；类比同一个概率分布既能由密度函数给出、也能由特征函数给出。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>群特征 / 二次剩余</strong>（§8.6）：群特征类比线代里把向量投影到特征方向（一个只取 $\pm1$ 的符号函数）；二次剩余类比模 $7$ 的平方数集合 $\{1,2,4\}$。<span class="ch1-tag">可跳过</span> 只在前几章习题的背景里露面。</p>
+      <p>· <strong>Stirling 公式</strong>（§8.6）：$\log(N!)\approx N\log N-N$，类比概率里用正态近似估计大阶乘。<span class="ch1-tag">可跳过</span> 只影响误差项的大小。</p>
+      <p>· <strong>Hadamard 分解 / 整函数的阶</strong>（§8.2）：把多项式按根分解 $P(z)=P(0)\prod_i(1-z/z_i)$ 推广到无穷个根。<span class="ch1-tag">可跳过</span> 本项目没有重新证明它，§8.2 会如实标注。</p>
+      <p>· <strong>随机矩阵 / 自伴算子</strong>（§8.8）：自伴算子就是线代里的实对称矩阵（特征值全为实数）；随机矩阵是元素为随机变量的矩阵，类比概率里的样本协方差阵。<span class="ch1-tag">可跳过</span> 只在「往哪里走」里提一句。</p>
+      <p>· <strong>Tauberian 定理</strong>（§8.8）：由「级数和的渐近」反推「系数的渐近」，类比概率里由拉普拉斯变换在 $0$ 附近的性态反推分布尾部。<span class="ch1-tag">可跳过</span></p>
+      <p><strong>关于 Lean 术语.</strong> <code>#check</code>、<code>def</code>、<code>Prop</code>、战术（tactic）、可信内核、<code>sorry</code>、<code>axiom</code> 不是先修课内容，本章 §8.1、§8.5 从零解释，属于主线，不列入「可跳过」清单；你只要会读「名字 : 类型」就够了。</p>
+      <p>另外，$s=\sigma+\iu t$ 里 $\sigma=\Ree s$、$t=\Imm s$；本章第一次出现的记号都在下面表里给定义。</p>
+    </div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$\zeta(s)$、<code>riemannZeta</code></td><td>$\sum_{n\ge1}n^{-s}$（$\Ree s&gt;1$）；库里是延拓到整个 $\C$ 的函数</td><td>§8.0</td></tr>
+      <tr><td>$s.re$、$\Ree s$</td><td>复数 $s$ 的实部；$s=\sigma+\iu t$ 时 $\sigma=s.re$</td><td>§8.0</td></tr>
+      <tr><td><code>Prop</code></td><td>Lean 里「命题」的类型；<code>P : Prop</code> 表示 $P$ 是一句话</td><td>§8.0</td></tr>
+      <tr><td><code>#check</code></td><td>打印一个名字的类型，不改动任何东西</td><td>§8.1</td></tr>
+      <tr><td><code>∑'</code>、<code>∏'</code></td><td>tsum / tprod：拓扑意义下的无穷和与无穷乘积</td><td>§8.1</td></tr>
+      <tr><td><code>RiemannHypothesis</code></td><td>mathlib 定义的黎曼猜想命题（<code>Prop</code>）</td><td>§8.1</td></tr>
+      <tr><td><code>Complex.Gamma</code>、<code>↑Real.pi</code></td><td>$\Gamma$ 函数；把实数 $\pi$ 强制转成复数</td><td>§8.2</td></tr>
+      <tr><td><code>RH_CriticalStrip</code></td><td>「临界带内零点都在临界线上」的命题</td><td>§8.4</td></tr>
+      <tr><td><code>EulerProductHolds</code></td><td>欧拉乘积推广到复数 $s$ 的命题（只陈述）</td><td>§8.5</td></tr>
+      <tr><td><code>sorry</code>、<code>axiom</code></td><td>显式写下的「欠条」与「当作公理」</td><td>§8.5</td></tr>
+      <tr><td>$\rho$、$N(T)$</td><td>非平凡零点；$0&lt;\Imm\rho\le T$ 的零点个数</td><td>§8.4</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§8.1</p><h2 id="s1">mathlib 里已经有什么</h2><p class="ch1-deck">四条 <code>#check</code> 的真实输出，逐条读，一个字都不放过。</p></div>
+  <div class="ch1-prose">
+    <p><code>#check 名字</code> 的意思是「问机器：这个名字是什么类型」，它不改变任何东西，只把类型打印在 <code>--</code> 后面。在 mathlib v4.36.0 里问四个名字：</p>
+    <div class="ch1-code"><pre><code>#check riemannZeta
+-- riemannZeta (a : ℂ) : ℂ
+
+#check completedRiemannZeta₀_one_sub
+-- completedRiemannZeta₀_one_sub (s : ℂ) :
+--     completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s
+
+#check zeta_eq_tsum_one_div_nat_cpow
+-- zeta_eq_tsum_one_div_nat_cpow {s : ℂ} (hs : 1 &lt; s.re) :
+--     riemannZeta s = ∑' n : ℕ, 1 / (n : ℂ) ^ s
+
+#check RiemannHypothesis
+-- RiemannHypothesis : Prop</code></pre></div>
+    <h3>逐条读</h3>
+    <p><strong>①</strong> <code>riemannZeta (a : ℂ) : ℂ</code>：一个从复数到复数的函数。注意它<strong>不是</strong>用 $\sum n^{-s}$ 定义的——那个级数在 $\Ree s\le1$ 发散。库里用 Hurwitz zeta / Mellin 变换 <span class="ch1-tag">可跳过</span>（见 §8.0，跳过不影响主线）另起炉灶构造，先得到一个处处有定义的函数。</p>
+    <p><strong>②</strong> <code>zeta_eq_tsum_one_div_nat_cpow</code>：这才是「延拓后的函数 = 欧拉级数」这条桥。它带一个前提 <code>hs : 1 &lt; s.re</code>，也就是 $\Ree s&gt;1$；结论里的 <code>∑'</code> 是 tsum（拓扑无穷和，<span class="ch1-tag">可跳过</span>），<code>(n : ℂ) ^ s</code> 是复数幂 cpow（<span class="ch1-tag">可跳过</span>）。纸面上「显然收敛」的东西，类型里必须写清楚适用范围。</p>
+    <p><strong>③</strong> <code>completedRiemannZeta₀_one_sub (s : ℂ) : completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s</code>：这就是第二章证过的函数方程 $\Lambda_0(1-s)=\Lambda_0(s)$。下标 $0$ 表示「去掉极点后的整函数」，细节属于全纯 / 亚纯 <span class="ch1-tag">可跳过</span>，本章只把它当作一条已证的等式引用。</p>
+    <p><strong>④</strong> <code>RiemannHypothesis : Prop</code>：一个<strong>命题</strong>，不是一份带证明的数据。库里没有任何 <code>theorem RH_proof : RiemannHypothesis</code>；它只是被<strong>陈述</strong>出来了。这一条是整章的靶子。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="四条 #check 的类型与作用">
+      <table class="ch1-table"><thead><tr><th>名字</th><th>类型里的关键信息</th><th>对应第一编</th></tr></thead><tbody>
+        <tr><td><code>riemannZeta</code></td><td>$\C\to\C$，无附加条件</td><td>解析延拓后的 $\zeta$（第二章定理 2.3）</td></tr>
+        <tr><td><code>zeta_eq_tsum_one_div_nat_cpow</code></td><td>需要 $1&lt;\Ree s$</td><td>$\zeta(s)=\sum n^{-s}$（第一章）</td></tr>
+        <tr><td><code>completedRiemannZeta₀_one_sub</code></td><td>对所有 $s:\C$ 成立</td><td>$\Lambda_0(1-s)=\Lambda_0(s)$（第二章）</td></tr>
+        <tr><td><code>RiemannHypothesis</code></td><td>只是 <code>Prop</code></td><td>猜想本身，未证明</td></tr>
+      </tbody></table>
+    </div>
+    <h3>桥为什么只在 $\Ree s&gt;1$ 成立（把「显然收敛」补完）</h3>
+    <p>讲义写「$\sum n^{-s}$ 显然绝对收敛」就跳过了。这里用高数的比较判别、积分判别和夹逼，把它一步步写出来。记 $\sigma=\Ree s$。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\sum_{n\ge1}\bigl|n^{-s}\bigr|$ 在 $\sigma&gt;1$ 收敛、在 $\sigma\le1$ 发散</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把模长算出来（共轭 + 指数律）.</strong> 由 $n^{-s}=\ee^{-s\log n}$，且 $\overline{s}=\sigma-\iu t$，</p>
+      <div class="math display" data-tex="\bigl|n^{-s}\bigr|=\bigl|\ee^{-s\log n}\bigr|=\ee^{-\sigma\log n}=n^{-\sigma}."></div>
+      <p>这里只用了 $\bigl|\ee^{z}\bigr|=\ee^{\Ree z}$（高数里 $\ee^{\iu\theta}$ 模长为 $1$）与 $\overline{\ee^{z}}=\ee^{\bar z}$（共轭）。于是问题变成判断正项级数 $\sum n^{-\sigma}$。</p>
+      <p><strong>第 2 步：$\sigma&gt;1$ 时收敛（积分判别 + 夹逼）.</strong> 对每个整数 $n\ge2$ 与 $x\in[n-1,n]$ 有 $x^{-\sigma}\ge n^{-\sigma}$（因为 $x\le n$ 且指数 $-\sigma&lt;0$ 时函数递减），两边在 $[n-1,n]$ 上积分得 $n^{-\sigma}\le\int_{n-1}^{n}x^{-\sigma}\dd x$。把 $n=2,\dots,N$ 加起来：</p>
+      <div class="math display" data-tex="\sum_{n=2}^{N}n^{-\sigma}\le\int_{1}^{N}x^{-\sigma}\dd x=\frac{N^{1-\sigma}-1}{1-\sigma}=\frac{1-N^{1-\sigma}}{\sigma-1}\le\frac{1}{\sigma-1}."></div>
+      <p>用的是幂函数积分 $\int x^{-\sigma}\dd x=\frac{x^{1-\sigma}}{1-\sigma}$（高数）与夹逼 $0&lt;N^{1-\sigma}\le1$。于是部分和</p>
+      <div class="math display" data-tex="S_N=\sum_{n=1}^{N}\bigl|n^{-s}\bigr|=1+\sum_{n=2}^{N}n^{-\sigma}\le 1+\frac{1}{\sigma-1}."></div>
+      <p>$S_N$ 单调递增（每一项都非负）又有上界，由高数里「单调有界数列必收敛」，$\sum\bigl|n^{-s}\bigr|$ 收敛。绝对收敛的级数可以任意重排，所以 <code>∑'</code> 的值就是普通级数的和。</p>
+      <p><strong>第 3 步：$\sigma\le1$ 时发散（反向夹逼）.</strong> 在 $x\in[n,n+1]$ 上 $x^{-1}\le n^{-1}$，故 $\frac1n\ge\int_{n}^{n+1}\frac{\dd x}{x}$，求和得</p>
+      <div class="math display" data-tex="\sum_{n=1}^{N}\frac1n\ge\int_{1}^{N+1}\frac{\dd x}{x}=\log(N+1)\xrightarrow[N\to\infty]{}\infty."></div>
+      <p>而 $\sigma\le1$ 时 $n^{-\sigma}\ge n^{-1}$，由比较判别同样发散。$\square$</p>
+      <p><strong>结论.</strong> 桥 <code>zeta_eq_tsum_one_div_nat_cpow</code> 的前提 $1&lt;\Ree s$ 正好卡在收敛与发散的分界上，一个字都不能省。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>riemannZeta</code> 不能直接拿级数当定义</summary><div class="ch1-proof-body">
+      <p><strong>反证.</strong> 假设库里定义 <code>riemannZeta s := ∑' n : ℕ, 1 / (n : ℂ) ^ s</code> 对所有 $s:\C$ 成立。</p>
+      <p><strong>第 1 步：代入 $s=0$.</strong> 由复数幂的定义（<span class="ch1-tag">可跳过</span>），$(n:\C)^0=1$，故每一项都是 $1$，部分和 $\sum_{n&lt;N}1=N\to\infty$，级数不收敛。</p>
+      <p><strong>第 2 步：tsum 的约定.</strong> mathlib 规定：当族不可和时 <code>∑'</code> 取 $0$（这是拓扑 <span class="ch1-tag">可跳过</span> 带来的一个约定，见 §8.0）。于是按假设应有 $\texttt{riemannZeta}\ 0=0$。</p>
+      <p><strong>第 3 步：与库里的已知值矛盾.</strong> <code>#check riemannZeta_zero</code> 给出 <code>riemannZeta 0 = -1 / 2</code>，即 $\zeta(0)=-\tfrac12$。而 $0\ne-\tfrac12$（有理数相等的最基本判别，夹逼：$-1/2&lt;0$），矛盾。</p>
+      <div class="math display" data-tex="\bigl(\texttt{riemannZeta}\ 0=0\bigr)\ \wedge\ \bigl(\texttt{riemannZeta}\ 0=-\tfrac12\bigr)\ \Longrightarrow\ \bot."></div>
+      <p>故定义不能是这个级数；库里改用 Hurwitz zeta / Mellin 变换（<span class="ch1-tag">可跳过</span>）先造出全平面上的函数，再用 <code>zeta_eq_tsum_one_div_nat_cpow</code> 把 $\Ree s&gt;1$ 那一块接回去。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§8.2 · 纸面与机器</p><h2 id="s2">函数方程：纸面与机器</h2><p class="ch1-deck">把课本里那一行公式，逐字翻译成带附加条件的类型。</p></div>
+  <div class="ch1-prose">
+    <p>第一编写成（第二章 §2.4 末尾）：</p>
+    <div class="math display" data-tex="\zeta(1-s)=2\,(2\pi)^{-s}\cos\!\left(\frac{\pi s}{2}\right)\Gamma(s)\,\zeta(s)."></div>
+    <p>mathlib 的 <code>riemannZeta_one_sub</code> 是（真实类型，逐字抄）：</p>
+    <div class="ch1-code"><pre><code>theorem riemannZeta_one_sub {s : ℂ} (hs : ∀ n : ℕ, s ≠ -n) (hs' : s ≠ 1) :
+    riemannZeta (1 - s) =
+      2 * (2 * ↑Real.pi) ^ (-s) * Complex.Gamma s
+        * Complex.cos (↑Real.pi * s / 2) * riemannZeta s</code></pre></div>
+    <p>对照一下，两件很有教育意义的事：<strong>①</strong> 纸面常省略「避开 $\Gamma$ 的极点」与 $s\ne1$，机器逼我们写成 <code>hs : ∀ n : ℕ, s ≠ -n</code> 与 <code>hs' : s ≠ 1</code>；<strong>②</strong> 纸面写 $\pi$，机器写 <code>↑Real.pi</code> 或 <code>(Real.pi : ℂ)</code>（把实数 $\pi$ 强制转成复数），纸面写 $\Gamma(s)$，机器写 <code>Complex.Gamma s</code>。这类强制转换在纸面上被省略，在类型里躲不掉。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="函数方程纸面与机器逐项对照">
+      <table class="ch1-table"><thead><tr><th>纸面</th><th>机器</th><th>为什么不能省</th></tr></thead><tbody>
+        <tr><td>$\zeta(1-s)$</td><td><code>riemannZeta (1 - s)</code></td><td>函数名带命名空间，减法要写出 <code>1 - s</code></td></tr>
+        <tr><td>$2(2\pi)^{-s}$</td><td><code>2 * (2 * ↑Real.pi) ^ (-s)</code></td><td>$\pi$ 是实数，必须 <code>↑</code> 进 $\C$；幂是 cpow</td></tr>
+        <tr><td>$\cos(\pi s/2)$</td><td><code>Complex.cos (↑Real.pi * s / 2)</code></td><td>复余弦，不是实余弦</td></tr>
+        <tr><td>$\Gamma(s)$</td><td><code>Complex.Gamma s</code></td><td>$\Gamma$ 在 $0,-1,-2,\dots$ 有极点</td></tr>
+        <tr><td>$\zeta(s)$</td><td><code>riemannZeta s</code></td><td>$s=1$ 是极点</td></tr>
+        <tr><td>（未写）</td><td><code>hs : ∀ n : ℕ, s ≠ -n</code></td><td>排除 $\Gamma$ 的全部极点</td></tr>
+        <tr><td>（未写）</td><td><code>hs' : s ≠ 1</code></td><td>排除 $\zeta$ 的极点</td></tr>
+      </tbody></table>
+    </div>
+    <details class="ch1-proof" open><summary>展开完整证明：$2(2\pi)^{-s}=2^{1-s}\pi^{-s}$（指数律 + 对数加法 + 分配律）</summary><div class="ch1-proof-body">
+      <p>课本另一种写法是 $\zeta(1-s)=2^{s}\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(s)$ 的变形，常把系数写成 $2^{1-s}\pi^{-s}$。这里把两种写法化到同一个式子，只用高数的指数与对数。</p>
+      <p><strong>第 1 步：复数幂的定义.</strong> 对正实数 $a&gt;0$，$a^{-s}=\ee^{-s\log a}$（cpow 在正实底数上的分支，<span class="ch1-tag">可跳过</span>）。</p>
+      <p><strong>第 2 步：同底数幂相乘 = 指数相加.</strong> 由 $\log2+\log\pi=\log(2\pi)$（对数加法，高数）与 $\ee^{u}\ee^{v}=\ee^{u+v}$（指数律）：</p>
+      <div class="math display" data-tex="2^{-s}\pi^{-s}=\ee^{-s\log2}\,\ee^{-s\log\pi}=\ee^{-s(\log2+\log\pi)}=\ee^{-s\log(2\pi)}=(2\pi)^{-s}."></div>
+      <p><strong>第 3 步：把最前面的 $2$ 收进指数（分配律）.</strong> $2=2^{1}$，再用 $2^{1}\cdot2^{-s}=2^{1-s}$（指数相加 $1+(-s)=1-s$）：</p>
+      <div class="math display" data-tex="2\,(2\pi)^{-s}=2^{1}\cdot2^{-s}\pi^{-s}=2^{1-s}\pi^{-s}."></div>
+      <p>四步全是「$\log(ab)=\log a+\log b$、$\ee^{u+v}=\ee^u\ee^v$、$a^{m}a^{n}=a^{m+n}$」这三条高数恒等式，没有新工具。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\Gamma$ 的极点为什么在 $0,-1,-2,\dots$（分部积分 + 换元 + 归纳）</summary><div class="ch1-proof-body">
+      <p>§8.2 里 <code>hs : ∀ n : ℕ, s ≠ -n</code> 要避开 <code>Complex.Gamma</code> 的极点，讲义只写了一句「$\Gamma$ 在 $0,-1,\dots$ 有极点」。这里把它补完。定义 $\Gamma(s)=\int_0^\infty \ee^{-t}t^{s-1}\dd t$（$\Ree s&gt;0$）。</p>
+      <p><strong>第 1 步：分部积分得递推.</strong> 取 $u=t^{s}$、$\dd v=\ee^{-t}\dd t$，则 $\dd u=s\,t^{s-1}\dd t$、$v=-\ee^{-t}$：</p>
+      <div class="math display" data-tex="\Gamma(s+1)=\int_0^\infty \ee^{-t}t^{s}\dd t=\Bigl[-\ee^{-t}t^{s}\Bigr]_{0}^{\infty}+s\int_0^\infty \ee^{-t}t^{s-1}\dd t=s\,\Gamma(s)."></div>
+      <p>边界项在 $\infty$ 处因指数衰减趋于 $0$，在 $0$ 处因 $\Ree s&gt;0$ 趋于 $0$（夹逼）。这就是第二章用过的分部积分，一步没跳。</p>
+      <p><strong>第 2 步：换元算出 $\Gamma(1)$，再倒用递推.</strong> 令 $u=-t$（换元），$\dd t=-\dd u$：</p>
+      <div class="math display" data-tex="\Gamma(1)=\int_0^\infty \ee^{-t}\dd t=\int_{-\infty}^{0}\ee^{u}\dd u=1."></div>
+      <p>把递推倒写成 $\Gamma(s)=\Gamma(s+1)/s$。令 $s\to0$，分子 $\Gamma(1)=1\ne0$，分母趋于 $0$，故 $\Gamma$ 在 $s=0$ 发散——这是一个极点（类比 $1/x$ 在 $0$ 处）。</p>
+      <p><strong>第 3 步：归纳铺到所有负整数.</strong> 对整数 $m\ge1$ 反复用 $\Gamma(s)=\Gamma(s+1)/s$：</p>
+      <div class="math display" data-tex="\Gamma(-m)=\frac{\Gamma(-m+1)}{-m}=\frac{\Gamma(-m+2)}{(-m)(-m+1)}=\cdots=\frac{\Gamma(0)}{(-m)(-m+1)\cdots(-1)}."></div>
+      <p>分母是有限个非零整数，不影响；而 $\Gamma(0)$ 已是极点，除以非零数仍是极点。对 $m=1,2,3,\dots$ 归纳，得极点点列恰为 $\{-1,-2,-3,\dots\}$，加上 $s=0$ 就是 $\{0,-1,-2,\dots\}$。</p>
+      <p><strong>对照.</strong> 这正是 <code>∀ n : ℕ, s ≠ -n</code> 排除的集合；而 §8.3 里 <code>¬ ∃ n, s = -2 * (n + 1)</code> 排除的是 $-2,-4,-6,\dots$（$\zeta$ 的平凡零点），两串点不同，别混淆。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：附加条件 <code>hs</code> 与 <code>hs'</code> 为什么删不掉（反证 + 夹逼 + 归纳）</summary><div class="ch1-proof-body">
+      <p><strong>(i) $s\ne1$ 不能省.</strong> 右端含 <code>riemannZeta s</code>。若 $s=1$，则它是 $\zeta(1)$。由 §8.1 第 3 步的反向夹逼，调和级数满足</p>
+      <div class="math display" data-tex="\sum_{n=1}^{N}\frac1n\ge\log(N+1)\xrightarrow[N\to\infty]{}\infty,"></div>
+      <p>即 $\zeta(1)$ 发散，不是 $\C$ 里的数；等式右端无意义。故必须有 <code>hs' : s ≠ 1</code>。</p>
+      <p><strong>(ii) $s\ne0,-1,-2,\dots$ 不能省.</strong> 当 $s=0$ 时左端是 <code>riemannZeta (1 - 0) = riemannZeta 1</code>，又回到 (i) 的发散；当 $s=-n$（$n\ge1$）时 <code>Complex.Gamma s</code> 落在 $\Gamma$ 的极点上（类比 $1/x$ 在 $0$ 处；严格说法属于亚纯 / 留数 <span class="ch1-tag">可跳过</span>，见 §8.0）。用归纳看 <code>∀ n : ℕ, s ≠ -n</code> 覆盖的点：</p>
+      <div class="math display" data-tex="n=0:\ s\ne0;\quad n=1:\ s\ne-1;\quad n=2:\ s\ne-2;\quad\dots\quad\Longrightarrow\ s\notin\{0,-1,-2,\dots\}."></div>
+      <p>从 $n$ 到 $n+1$ 只是把 $-n$ 换成 $-(n+1)$（分配律 $-n-1$），没有别的内容。这正是纸面上「避开 $\Gamma$ 的极点」被省略掉的那一串点。</p>
+      <p><strong>(iii) 形式化逼我们说完整.</strong> 假设删掉 <code>hs</code> 后定理仍对所有 $s$ 成立，取 $s=0$ 就得到 (i) 的发散值参与乘法，矛盾；取 $s=-1$ 则 <code>Complex.Gamma (-1)</code> 无有限值，矛盾。故条件不可删。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$1-(1-s)=s$ 与 $s(s-1)=(1-s)(-s)$（去括号 + 分配律）</summary><div class="ch1-proof-body">
+      <p>这两条是第二章 $\xi(s)=\xi(1-s)$ 的代数核心，也是 <code>ring</code> 战术做的事。一步步展开：</p>
+      <p><strong>①</strong> 去括号：$1-(1-s)=1-1+s=0+s=s$（减法是加相反数，合并常数）。</p>
+      <p><strong>②</strong> 展开右边：$(1-s)(-s)=1\cdot(-s)-s\cdot(-s)=-s+s^{2}=s^{2}-s$；展开左边：$s(s-1)=s^{2}-s$。两者相等。</p>
+      <div class="math display" data-tex="1-(1-s)=s,\qquad (1-s)(-s)=-s+s^2=s^2-s=s(s-1)."></div>
+      <p>所以 $s\mapsto1-s$ 是对合（作用两次回到原处），而 $s(s-1)$ 在这个映射下不变。Lean 里写成</p>
+      <div class="ch1-code"><pre><code>theorem one_sub_one_sub (s : ℂ) : 1 - (1 - s) = s := by ring</code></pre></div>
+      <p><code>ring</code> 把括号展开成多项式并用合并同类项，与上面的手算完全一样，没有 <code>sorry</code>、没有 <code>axiom</code>。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：课本两种形状的等价（三角恒等式 + 反射公式）</summary><div class="ch1-proof-body">
+      <p>课本还常写 $\zeta(s)=2^{s}\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$。把 $s$ 换成 $1-s$，正弦用诱导公式（三角恒等式，高数）：</p>
+      <div class="math display" data-tex="\sin\!\left(\frac{\pi(1-s)}{2}\right)=\sin\!\left(\frac\pi2-\frac{\pi s}{2}\right)=\cos\!\left(\frac{\pi s}{2}\right)."></div>
+      <p>再把 $\Gamma$ 的反射公式（<span class="ch1-tag">可跳过</span>，见 §8.0；由第二章 §2.2 的分部积分与留数可证，本项目不重新证）代进去：</p>
+      <div class="math display" data-tex="\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin(\pi z)},\qquad \Gamma(s)\sin\!\left(\frac{\pi s}{2}\right)=2^{1-s}\pi^{s}\,\frac{1}{\Gamma(1-s)}\ \text{（倍元公式）}."></div>
+      <p>两边整理后正好得到 $2(2\pi)^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$（用 §8.2 刚才证明的 $2(2\pi)^{-s}=2^{1-s}\pi^{-s}$，逐项代入）。这一步只用到三角恒等式、指数律与代入，反射/倍元公式属于标「可跳过」的背景，跳过它不影响本章主线——本章只把函数方程<strong>陈述</strong>成类型，并不重新证明它。$\square$</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 上面这些「等价形状」的推导里，反射公式、倍元公式、亚纯延拓都属于复变函数课的内容（已标可跳过），本项目 <code>Chapter2.lean</code> 的做法是：把课本形式连同附加条件写成一个 <code>Prop</code>，然后 <code>exact riemannZeta_one_sub hs hs'</code> 一行引用库定理——<strong>引用，不是重证</strong>。把引用说成证明，是形式化里最容易犯的不诚实。</p></div>
+    <figure class="ch1-figure">
+      <img src="assets/zeta-real.png" alt="实轴上 ζ(s) 的图像：s=1 处一阶极点，s=-2、-4 处平凡零点，s=0 处取值 -1/2" loading="lazy">
+      <figcaption>实轴上的 $\zeta(s)$。$s=1$ 是极点（所以 <code>hs' : s ≠ 1</code> 不能省）；$-2,-4,\dots$ 是平凡零点（所以 <code>hs : ∀ n, s ≠ -n</code> 里 $n\ge1$ 那串点要避开）；$\zeta(0)=-1/2$ 是 <code>riemannZeta_zero</code> 给出的值。</figcaption>
+    </figure>
+  </div>
+  <h3 class="ch1-subhead">动手实验 A · 函数方程的左右对称性</h3>
+  <div class="ch1-lab" data-lab="lambda-symmetry" aria-labelledby="labE8">
+    <h4 id="labE8">拖动 $s\in(0,1)$，比较 $\Lambda_0(s)$ 与 $\Lambda_0(1-s)$</h4>
+    <p class="ch1-labnote">$\Lambda_0(u)=\pi^{-u/2}\Gamma(u/2)\zeta(u)$。§8.1 第 ③ 条库定理 <code>completedRiemannZeta₀_one_sub</code> 说它关于 $u=1/2$ 左右对称；两个红色标记应当等高，差值约为 $0$。这条对称性只依赖函数方程，与黎曼猜想是否为真无关。</p>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§8.3 · 本章核心</p><h2 id="s3">把黎曼猜想写成一行 <code>def</code></h2><p class="ch1-deck">逐字抄 mathlib 的定义，再逐行读：它究竟说了什么。</p></div>
+  <div class="ch1-prose">
+    <p>mathlib 的原文（<code>Mathlib/NumberTheory/LSeries/RiemannZeta.lean</code>）是：</p>
+    <div class="ch1-code"><pre><code>/-- A formal statement of the **Riemann hypothesis** - constructing a term
+of this type is worth a million dollars. -/
+@[wikidata Q205966]
+def RiemannHypothesis : Prop :=
+  ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))
+    (_ : s ≠ 1), s.re = 1 / 2</code></pre></div>
+    <p>读法：对任意复数 $s$，若 $\zeta(s)=0$、且 $s$ <strong>不是</strong>平凡零点 $-2,-4,-6,\dots$、且 $s\ne1$（极点），则 $\Ree s=1/2$。四个 <code>(_ : ...)</code> 是四个前提，最后一个 $s.re=1/2$ 是结论。</p>
+    <div class="ch1-note"><p><strong>库作者的幽默不是玩笑.</strong> 那句 <code>constructing a term of this type is worth a million dollars</code> 是真的：克雷数学所为 RH 的证明悬赏一百万美元。而 Lean 里「构造一个该类型的<strong>项</strong>」恰恰就是「给出一个<strong>证明</strong>」——命题即类型：要证 $P$，就要造出类型 $P$ 的一个元素。数学、逻辑与奖金在这里合成了一句话。本项目当然不提供这个项。</p></div>
+    <p>请注意 <code>RiemannHypothesis</code> 是一个 <code>Prop</code>，<strong>不是</strong>带证明的数据：<code>#check RiemannHypothesis</code> 打印 <code>RiemannHypothesis : Prop</code>。mathlib 里没有任何 <code>theorem RH_proof : RiemannHypothesis</code>——它只是被陈述出来了。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：把四个 binder 读成函数类型（全称消去 + 蕴含消去 + 归纳）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：<code>∀</code> 读作「函数」.</strong> <code>∀ (s : ℂ), \ldots</code> 是一个依赖函数类型：给它一个 $s:\C$，它返回一个「后面那句话的证明」。这条规则叫<strong>全称消去</strong>（把 $\forall$ 特化到某个 $s$），在 Lean 里就是函数应用 $h\ s$。</p>
+      <p><strong>第 2 步：<code>(_ : A)</code> 读作「若 $A$」.</strong> 下划线参数 <code>(_ : riemannZeta s = 0)</code> 的类型是 <code>riemannZeta s = 0 → \ldots</code>，也就是蕴含。给它一个证明 $h_z$，由<strong>蕴含消去</strong>（Modus Ponens）得到后件的证明。</p>
+      <p><strong>第 3 步：四个前提依次拆开（归纳）.</strong> 对 binder 个数做归纳：0 个 binder 时类型就是结论；每多一个 binder 就在前面加一次「函数应用 / 蕴含消去」。于是</p>
+      <div class="math display" data-tex="\texttt{RiemannHypothesis}\ \simeq\ \Pi_{s:\C}\,\bigl(\zeta(s)=0\bigr)\to\bigl(\neg\exists n\in\N,\ s=-2(n+1)\bigr)\to(s\ne1)\to\bigl(\Ree s=\tfrac12\bigr)."></div>
+      <p>即：一个类型 $\texttt{RiemannHypothesis}$ 的<strong>项</strong>是一个四元函数 $f\bigl(s,\,h_z,\,h_{\text{triv}},\,h_1\bigr)$，输出一个 $\Ree s=1/2$ 的证明。</p>
+      <p><strong>第 4 步：为什么「造项 = 证明」（反证 + 矛盾律）.</strong> 设 $P=\texttt{RiemannHypothesis}$。若 $P$ 为假（存在反例零点 $s_0$ 使 $\Ree s_0\ne1/2$），却仍有一个项 $t:P$，那么把 $t$ 应用到 $s_0$ 与三个前提上，会得到一个 $\Ree s_0=1/2$ 的证明，与「$\Ree s_0\ne1/2$」矛盾（矛盾律）。故假命题不可能有项。反过来，只要造出项，内核检查通过，命题即告成立。$\square$</p>
+      <div class="math display" data-tex="h:\texttt{RiemannHypothesis},\ s:\C,\ h_z:\zeta(s)=0,\ h_t:\neg\exists n,\ s=-2(n+1),\ h_1:s\ne1\ \Longrightarrow\ h\ s\ h_z\ h_t\ h_1\ :\ \Ree s=\tfrac12."></div>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\{-2(n+1):n\in\N\}=\{-2,-4,-6,\dots\}$（双射 + 归纳 + 代入）</summary><div class="ch1-proof-body">
+      <p>这就是代码里 <code>¬ ∃ n : ℕ, s = -2 * (n + 1)</code> 排除的那串点。分三步。</p>
+      <p><strong>第 1 步：$n\mapsto n+1$ 是 $\N$ 到 $\{1,2,3,\dots\}$ 的双射.</strong> 用归纳：$n=0$ 给 $1$；若 $n\mapsto k$ 已覆盖到 $k=n+1$，则 $n+1\mapsto k+1$ 接上。既满又单（若 $n+1=m+1$ 则 $n=m$，两边减 $1$）。</p>
+      <p><strong>第 2 步：代入并去括号（分配律）.</strong></p>
+      <div class="math display" data-tex="-2\,(n+1)=-2n-2,\qquad n=0,1,2,\dots\ \Longrightarrow\ -2,\ -4,\ -6,\dots."></div>
+      <p>故</p>
+      <div class="math display" data-tex="\bigl\{-2(n+1):n\in\N\bigr\}=\{-2,-4,-6,\dots\}."></div>
+      <p><strong>第 3 步：为什么还要单独写 $s\ne1$.</strong> $s=1$ 时 $\zeta$ 是极点而不是零点（§8.2 的反证），不在上面这串点里，所以 <code>¬ ∃ n, s=-2(n+1)</code> 管不到它，必须另加 <code>(_ : s ≠ 1)</code> 把它排除。$\square$</p>
+    </div></details>
+    <ul class="ch1-timeline">
+      <li><strong>1859</strong> 黎曼六页论文：把零点位置写成「很可能都在线上」的一句附注</li>
+      <li><strong>1900</strong> Hilbert 把 RH 列入 23 问题</li>
+      <li><strong>2000</strong> 克雷数学所设百万美元悬赏</li>
+      <li><strong>2010s</strong> mathlib 以 Hurwitz zeta / Mellin 变换形式化 $\zeta$ 与函数方程</li>
+      <li><strong>v4.36.0</strong> 库里出现 <code>def RiemannHypothesis : Prop</code>——只陈述，未证明</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§8.4 · 真证明</p><h2 id="s4">推导一个等价版本</h2><p class="ch1-deck">证明 <code>RiemannHypothesis ⇒ RH_CriticalStrip</code>，两个分支一步步拆开。</p></div>
+  <div class="ch1-prose">
+    <p>教科书常说「临界带 $0&lt;\Ree s&lt;1$ 内的零点都在临界线 $\Ree s=1/2$ 上」。把它写成类型（<code>lean/Riemann/ZetaStatements.lean</code>，逐字抄）：</p>
+    <div class="ch1-code"><pre><code>def RH_CriticalStrip : Prop :=
+  ∀ s : ℂ, riemannZeta s = 0 → 0 &lt; s.re → s.re &lt; 1 → s.re = 1 / 2
+
+theorem RH_implies_criticalStrip (h : RiemannHypothesis) : RH_CriticalStrip := by
+  intro s hz hpos hlt
+  apply h s hz
+  · rintro ⟨n, hn⟩
+    rw [hn] at hpos
+    norm_num at hpos
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    nlinarith
+  · intro hs1
+    rw [hs1] at hlt
+    norm_num at hlt</code></pre></div>
+    <p>注意证明里 <code>apply h s hz</code> 之后冒出<strong>两个</strong>子目标，正对应 §8.3 里读出来的 <code>h</code> 的后两个前提。下面把每一步用到的东西写全。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：<code>RH_implies_criticalStrip</code>（分支 + 归纳 + 不等式传递 + 矛盾）</summary><div class="ch1-proof-body">
+      <p><strong>目标.</strong> 已知 $h:\texttt{RiemannHypothesis}$、$s:\C$、$h_z:\zeta(s)=0$、$h_{pos}:0&lt;\Ree s$、$h_{lt}:\Ree s&lt;1$，要证 $\Ree s=1/2$。</p>
+      <p><strong>第 1 步：<code>intro</code> 拆开四个 binder（全称消去 + 蕴含消去，§8.3 第 1–3 步）.</strong> 于是上下文变成上面五行，目标变成 $s.re=1/2$。</p>
+      <p><strong>第 2 步：<code>apply h s hz</code>（函数应用 + 蕴含消去）.</strong> 由 §8.3 的结论，$h\ s\ h_z\ h_t\ h_1$ 会给出 $\Ree s=1/2$。还差两个参数：</p>
+      <div class="math display" data-tex="\text{待证①}\ \neg\exists n:\N,\ s=-2(n+1);\qquad \text{待证②}\ s\ne1."></div>
+      <p><strong>分支 ①：平凡零点.</strong> 用 <code>rintro ⟨n, hn⟩</code> 取反设：存在 $n:\N$ 使 $s=-2(n+1)$。代入 $h_{pos}$：</p>
+      <div class="math display" data-tex="\Ree\bigl(-2(n+1)\bigr)=-2(n+1)=-2n-2."></div>
+      <p>这里用 $\Ree$ 的线性（复数的实部是线代里的线性映射）与分配律。由 $n\ge0$（归纳：$(n:\R)\ge0$，Lean 里 <code>Nat.cast_nonneg n</code>）得</p>
+      <div class="math display" data-tex="0\le (n:\R)\ \Longrightarrow\ -2n-2\le -2 &lt; 0."></div>
+      <p>而 $h_{pos}$ 说 $0&lt;-2n-2$，与 $-2n-2&lt;0$ 由<strong>不等式的传递</strong>得到 $0&lt;0$，矛盾（<code>nlinarith</code> 就是把这几步线性不等式一次性合并；<code>norm_num</code> 只负责把 $-2(n+1)$ 化简成 $-2n-2$）。故分支 ① 由反证关闭。</p>
+      <p><strong>分支 ②：$s=1$.</strong> 反设 $h_1:s=1$，代入 $h_{lt}$：</p>
+      <div class="math display" data-tex="\Ree(1)=1,\qquad h_{lt}:\ 1 &lt; 1."></div>
+      <p>$1&lt;1$ 为假（<code>norm_num</code> 判假，就是「任何数不小于自身」这条序的基本性质），矛盾。故 $s\ne1$ 得证。</p>
+      <p><strong>第 3 步：合并.</strong> 两个前提都补上，$h\ s\ h_z\ (\cdot)\ (\cdot)$ 给出 $\Ree s=1/2$。整段证明没有 <code>sorry</code>、没有 <code>axiom</code>，只用代入、归纳、线性不等式与矛盾律。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：反方向为什么难（三角不等式 + 夹逼 + 导数 + 函数方程）</summary><div class="ch1-proof-body">
+      <p>反方向 $\texttt{RH\_CriticalStrip}\Rightarrow\texttt{RiemannHypothesis}$ 需要：任何非平凡零点都满足 $0&lt;\Ree s&lt;1$。先看哪一半是几行就能证完的，哪一半真的难。</p>
+      <p><strong>(a) $\Ree s&gt;1$ 时 $\zeta(s)\ne0$（能证）.</strong> 由第一章欧拉乘积 $\zeta(s)=\prod_p(1-p^{-s})^{-1}$（无穷乘积的严格收敛属于一致收敛 <span class="ch1-tag">可跳过</span>，见 §8.0）。记有限部分积 $P_N=\prod_{p\le N}(1-p^{-s})$。对每个素数 $p\ge2$，$|p^{-s}|=p^{-\sigma}&lt;1$（§8.1 第 1 步），由三角不等式 $|1-z|\ge1-|z|$ 得每个因子非零；有限个非零复数相乘仍非零（对因子个数归纳，$\C$ 无零因子）。</p>
+      <p>还要证明极限不塌成 $0$。用高数里 $-\log(1-x)\le2x$（$0\le x\le\tfrac12$）：令 $g(x)=2x+\log(1-x)$，$g(0)=0$，$g'(x)=2-\frac{1}{1-x}=\frac{1-2x}{1-x}\ge0$（导数判号 + 单调性），故 $g(x)\ge0$。于是</p>
+      <div class="math display" data-tex="\log|P_N|=\sum_{p\le N}\log\bigl|1-p^{-s}\bigr|\ \ge\ -\sum_{p\le N}2p^{-\sigma}\ \ge\ -2\zeta(\sigma),"></div>
+      <p>即 $|P_N|\ge\ee^{-2\zeta(\sigma)}&gt;0$（夹逼 + 指数单调）。取极限得 $\zeta(s)\ne0$。</p>
+      <p><strong>(b) $\Ree s&lt;0$ 的零点只有平凡零点（能证，借函数方程）.</strong> 用 §8.2 课本形状 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$。此时 $\Ree(1-s)&gt;1$，由 (a) 得 $\zeta(1-s)\ne0$；$\Gamma$ 只有极点没有零点（<span class="ch1-tag">可跳过</span>）；$2^s,\pi^{s-1}$ 永不为零。故零点只能来自 $\sin(\pi s/2)=0$，由三角恒等式得</p>
+      <div class="math display" data-tex="\sin\!\left(\frac{\pi s}{2}\right)=0\ \Longleftrightarrow\ \frac{\pi s}{2}=k\pi\ \Longleftrightarrow\ s=2k\in\Z,"></div>
+      <p>配合 $\Ree s&lt;0$ 得 $s=-2,-4,\dots$（对 $k$ 归纳），正是 §8.3 排除的平凡零点。</p>
+      <p><strong>(c) 卡住的一步.</strong> 剩下 $0\le\Ree s\le1$ 的两条边界，特别是 $\Ree s=1$ 上无零点，是 Hadamard / de la Vallée Poussin 1896 的深定理（第四章给完整证明），要用 Tauberian 定理 <span class="ch1-tag">可跳过</span> 或三角多项式估计，不是几行战术能完成的。所以文件里<strong>只证明了一个方向</strong>，并在注释里说清楚。<strong>知道哪一步欠着，比假装证完更重要。</strong> $\square$</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>这就是「诚实」的具体样子.</strong> 上面 (a)(b) 是真证明，(c) 明说欠着。<code>ZetaStatements.lean</code> 的注释写着 converse needs the deep fact that all non-trivial zeros lie in $0&lt;\Ree s&lt;1$；它没有把这个洞藏进 <code>sorry</code>，也没有用 <code>axiom</code> 把结论钉死。</p></div>
+    <script type="application/json" id="step-data">
+[
+ {"lines":["theorem RH_implies_criticalStrip (h : RiemannHypothesis) :","    RH_CriticalStrip := by","  intro s hz hpos hlt"],"active":2,"goal":"⊢ s.re = 1 / 2","ctx":"h : RiemannHypothesis\ns : ℂ\nhz : riemannZeta s = 0\nhpos : 0 < s.re\nhlt : s.re < 1"},
+ {"lines":["  apply h s hz"],"active":0,"goal":"⊢ ¬ ∃ n : ℕ, s = -2 * (n + 1)   以及   ⊢ s ≠ 1","ctx":"h : RiemannHypothesis\ns : ℂ\nhz : riemannZeta s = 0"},
+ {"lines":["  · rintro ⟨n, hn⟩"],"active":0,"goal":"⊢ False","ctx":"n : ℕ\nhn : s = -2 * (n + 1)\nhpos : 0 < s.re"},
+ {"lines":["    rw [hn] at hpos"],"active":0,"goal":"⊢ False","ctx":"hpos : 0 < (-2 * (n + 1)).re"},
+ {"lines":["    norm_num at hpos"],"active":0,"goal":"⊢ False","ctx":"hpos : 0 < -2 * (n : ℝ) - 2"},
+ {"lines":["    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n"],"active":0,"goal":"⊢ False","ctx":"hn0 : 0 ≤ (n : ℝ)\nhpos : 0 < -2 * (n : ℝ) - 2"},
+ {"lines":["    nlinarith"],"active":0,"goal":"✓ 第一支完成（-2n-2 ≤ -2 与 0 < -2n-2 矛盾）","ctx":"nlinarith 合并线性不等式，反证关闭"},
+ {"lines":["  · intro hs1","    rw [hs1] at hlt","    norm_num at hlt"],"active":2,"goal":"✓ 没有剩余目标（证明完成）","ctx":"hs1 : s = 1 代入得 hlt : 1 < 1，norm_num 判假"}
+]
+</script>
+    <h3 class="ch1-subhead">交互 · 逐战术拆解 <code>RH_implies_criticalStrip</code></h3>
+    <div class="ch1-lab" aria-labelledby="stepTitle">
+      <h4 id="stepTitle">按「下一步」观察目标状态（goal state）怎样被消掉</h4>
+      <div class="ch1-stepper">
+        <div class="ch1-step-code"><pre id="ch-step-src"></pre></div>
+        <div class="ch1-step-state" aria-live="polite">
+          <div class="ch1-state-label">当前目标</div><pre id="ch-step-goal"></pre>
+          <div class="ch1-state-label">上下文</div><pre id="ch-step-ctx"></pre>
+        </div>
+      </div>
+      <div class="ch1-step-buttons">
+        <button type="button" class="ch1-btn small" id="ch-step-prev" disabled>← 上一步</button>
+        <span id="ch-step-count">1 / 8</span>
+        <button type="button" class="ch1-btn small primary" id="ch-step-next">下一步 →</button>
+      </div>
+    </div>
+  </div>
+  <h3 class="ch1-subhead">动手实验 B · 数一数零点</h3>
+  <div class="ch1-lab" data-lab="zero-count" aria-labelledby="labF8">
+    <h4 id="labF8">拖动高度上限 $T$，看前 14 个非平凡零点与 Riemann–von Mangoldt 曲线</h4>
+    <p class="ch1-labnote">$N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|$ 是临界带里的零点计数（基数写法见 §8.0）。阶梯线是实际数出的零点，虚线是 $\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}$。§8.4 的反方向难在「证明所有非平凡零点都落在 $0&lt;\Ree s&lt;1$」，而这张图只负责让你看见这些零点的高度分布。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§8.5 · 形式化的伦理</p><h2 id="s5">如何「陈述」一个还没证明的东西</h2><p class="ch1-deck">def / axiom / theorem+sorry 三种做法，一张表看清信任边界。</p></div>
+  <div class="ch1-prose">
+    <p>形式化一个开放问题时，正确姿势是：<strong>精确陈述，留空证明，而且不偷偷引入公理</strong>。练习文件里给出一个例子：</p>
+    <div class="ch1-code"><pre><code>def EulerProductHolds : Prop :=
+  ∀ s : ℂ, 1 &lt; Complex.re s →
+    riemannZeta s = ∏' p : { p : ℕ // p.Prime },
+                       1 / (1 - (p : ℂ) ^ (-s))</code></pre></div>
+    <p>它把第一章的欧拉乘积推广到复数 $s$，用无穷乘积 <code>∏'</code> 表达；类型正确，但本项目没有给出证明（§8.6 第 4 题只要求<strong>陈述</strong>）。为什么不用有限乘积？因为素数有无穷多个，$\prod_{p\le P}$ 只是近似，要写成极限；而收敛性本身是个正经定理（一致收敛 <span class="ch1-tag">可跳过</span>）。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="三种陈述做法对照">
+      <table class="ch1-table"><thead><tr><th>做法</th><th>代码</th><th>评价</th></tr></thead><tbody>
+        <tr><td>只定义命题</td><td><code>def P : Prop := ...</code></td><td>正确：只把一句话写清楚，没有声称它成立</td></tr>
+        <tr><td>当成公理</td><td><code>axiom h : P</code></td><td>危险：把猜想当公理，后续所有「证明」都不可信</td></tr>
+        <tr><td>带洞的定理</td><td><code>theorem t : P := by sorry</code></td><td>自欺：看起来是定理，其实有洞</td></tr>
+        <tr><td>引用库定理</td><td><code>exact riemannZeta_one_sub hs hs'</code></td><td>正确：前提写全，证明项来自库</td></tr>
+      </tbody></table>
+    </div>
+    <div class="ch1-note"><p><strong>形式化的伦理.</strong> <code>sorry</code> 与 <code>axiom</code> 本身不是坏事——它们是显式声明的「欠条」，<code>lake build</code> 会打印警告，谁都看得见。坏事是把欠条藏起来，或者用 <code>axiom</code> 让一个假命题看起来被证明了。Lean 的价值之一，就是让欠条<strong>无处可藏</strong>。</p></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>axiom h : P</code> 会污染一切（反证 + 矛盾律 + 爆炸律）</summary><div class="ch1-proof-body">
+      <p>设 $P$ 是一个<strong>假</strong>命题（例如 $0=1$），却引入 <code>axiom h : P</code>。看它能干什么。</p>
+      <p><strong>第 1 步：拿到假命题的「证明」.</strong> 公理 $h$ 直接是类型 $P$ 的项，于是机器上 $P$ 有项，看起来「成立」。</p>
+      <p><strong>第 2 步：造出矛盾.</strong> 因为 $P$ 假，我们另有一个 $\neg P$ 的证明（对 $0=1$ 就是 <code>norm_num</code>）。把 $h:P$ 与 $\neg P$（即 $P\to\bot$）用<strong>蕴含消去</strong>拼起来，得到 $\bot$（False）的项：</p>
+      <div class="math display" data-tex="h:P,\ \neg P:\ P\to\bot\ \Longrightarrow\ (\neg P)\ h\ :\ \bot."></div>
+      <p><strong>第 3 步：爆炸律（ex falso）.</strong> 从 $\bot$ 可以推出<strong>任意</strong>命题 $Q$（Lean 里 <code>False.elim</code>）。于是对任何 $Q$，我们都能造出类型 $Q$ 的项：</p>
+      <div class="math display" data-tex="\bot\ \Longrightarrow\ Q\quad(\text{对一切 }Q:\texttt{Prop})."></div>
+      <p><strong>第 4 步：结论.</strong> 系统里从此什么都能「证明」，包括 $\texttt{RiemannHypothesis}$ 与其否定。可信内核检查的是「项的类型对不对」，它管不着公理是否为真；一旦放进假公理，整套证明失去意义。所以开放问题只能用 <code>def</code> 陈述，不能用 <code>axiom</code> 假装已证。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：<code>eulerProductHolds_at_two</code> 的一行证明（全称消去 + 代入 + norm_num）</summary><div class="ch1-proof-body">
+      <p>「只陈述」并非空话：从一个命题可以<strong>推出</strong>具体例子。看 <code>Chapter8.lean</code> 里的定理：</p>
+      <div class="ch1-code"><pre><code>theorem eulerProductHolds_at_two (h : EulerProductHolds) :
+    riemannZeta (2 : ℂ) = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-(2 : ℂ)))⁻¹ := by
+  exact h 2 (by norm_num)</code></pre></div>
+      <p><strong>第 1 步：拆 <code>h</code> 的类型.</strong> $h:\forall s:\C,\ 1&lt;\Ree s\to E(s)$，其中 $E(s)$ 是 $\zeta(s)=\prod'_p(1-p^{-s})^{-1}$。这是 §8.3 那种「函数 + 蕴含」结构。</p>
+      <p><strong>第 2 步：全称消去，代入 $s=2$.</strong> $h\ 2$ 的类型是 $1&lt;\Ree 2\to E(2)$。</p>
+      <p><strong>第 3 步：补前提.</strong> $\Ree 2=2$，而 $1&lt;2$ 由 <code>norm_num</code> 判定（就是整数比较 $2-1=1&gt;0$，夹逼）。于是 <code>by norm_num</code> 给出这个前提的项。</p>
+      <p><strong>第 4 步：蕴含消去.</strong> $h\ 2\ (\texttt{by norm\_num})$ 的类型正是 $E(2)$，与 <code>exact</code> 要求的目标逐字相同。</p>
+      <div class="math display" data-tex="h\ 2\ (\texttt{by norm\_num})\ :\ \zeta(2)=\prod_{p}\bigl(1-p^{-2}\bigr)^{-1}."></div>
+      <p>注意：这里证明的是「若欧拉乘积成立，则 $s=2$ 处这条等式成立」，<strong>不是</strong>证明欧拉乘积本身。前提 $h$ 仍是欠着的（只陈述）。把条件命题的证明说成原命题的证明，就是本节要防的另一种不诚实。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§8.6</p><h2 id="s6">练习题与 <code>Exercises.lean</code> 的 <code>sorry</code></h2><p class="ch1-deck">六个 <code>sorry</code> 是六个洞；把其中两个当场补上，看看洞里到底是什么。</p></div>
+  <div class="ch1-prose">
+    <p>练习文件故意留了洞。Lean 接受带 <code>sorry</code> 的文件（只打印警告），但那些声明<strong>没有被证明</strong>；把 <code>sorry</code> 换成真证明就是题目。</p>
+    <div class="ch1-code"><pre><code>-- 练习 1（容易）：π n ≤ n，提示见 PrimeCounting.primeCounting_le
+example (n : ℕ) : π n ≤ n := by
+  sorry
+
+-- 练习 2（容易）：12 的因子上 μ 之和为 0
+example : (∑ d ∈ Nat.divisors 12, (μ d : ℤ)) = 0 := by
+  sorry
+
+-- 练习 3（中等）：复数上的几何级数
+example (x : ℂ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n := by
+  sorry
+
+-- 练习 4（中等）：只陈述，不证明（欧拉乘积）
+def EulerProductHolds : Prop :=
+  ∀ s : ℂ, 1 &lt; Complex.re s →
+    riemannZeta s = ∏' p : { p : ℕ // p.Prime }, 1 / (1 - (p : ℂ) ^ (-s))
+
+-- 练习 5（难）：只陈述 RH 蕴含的强误差项
+def SharpPNT : Prop :=
+  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+
+-- 练习 6（容易）：逻辑热身，RH 是 Prop 不是 Type
+example : Prop := RiemannHypothesis</code></pre></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="六道练习题与所需工具">
+      <table class="ch1-table"><thead><tr><th>题</th><th>要证 / 要陈述</th><th>用到的工具</th><th>难度</th></tr></thead><tbody>
+        <tr><td>1</td><td>$\pit(n)\le n$</td><td>计数、夹逼</td><td>容易</td></tr>
+        <tr><td>2</td><td>$\sum_{d\mid12}\mu(d)=0$</td><td>卷积逆（第七章）、枚举因子</td><td>容易</td></tr>
+        <tr><td>3</td><td>几何级数恒等式</td><td>归纳、分配律（本页补证）</td><td>中等</td></tr>
+        <tr><td>4</td><td>欧拉乘积（复数 $s$）</td><td>只陈述，见 §8.5</td><td>中等</td></tr>
+        <tr><td>5</td><td>RH 蕴含的误差项</td><td>只陈述，Tauberian / 显式公式 <span class="ch1-tag">可跳过</span></td><td>难</td></tr>
+        <tr><td>6</td><td><code>Prop</code> 与 <code>Type</code> 之别</td><td>类型层次，§8.3</td><td>容易</td></tr>
+      </tbody></table>
+    </div>
+    <details class="ch1-proof" open><summary>展开完整证明：练习 3 的几何级数（归纳 + 分配律）</summary><div class="ch1-proof-body">
+      <p>要证对一切 $x:\C$、$n:\N$，$S_n(x)(1-x)=1-x^n$，其中 $S_n=\sum_{k=0}^{n-1}x^{k}$。对 $n$ 归纳。</p>
+      <p><strong>基例 $n=0$.</strong> $S_0=0$（空和），右边 $1-x^{0}=0$，等式 $0=0$（<code>simp</code>）。</p>
+      <p><strong>归纳步.</strong> 设对 $n$ 成立。由 $S_{n+1}=S_n+x^{n}$（把和拆成前 $n$ 项加最后一项），用<strong>分配律</strong>展开：</p>
+      <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^{n})(1-x)=S_n(1-x)+x^{n}(1-x)."></div>
+      <p>代入归纳假设 $S_n(1-x)=1-x^{n}$，再用一次分配律 $x^{n}(1-x)=x^{n}-x^{n+1}$：</p>
+      <div class="math display" data-tex="=1-x^{n}+x^{n}-x^{n+1}=1-x^{n+1}."></div>
+      <p>中间 $-x^n+x^n=0$ 是加法逆元。故对 $n+1$ 成立，归纳完成。$\square$</p>
+      <p>Lean 里 <code>ring</code> 在 $\C$ 上同样有效（第七章 <code>EulerProduct.lean</code> 里那条有限乘积证明可以照搬），所以这题的洞其实只差一个 <code>induction n</code> 加 <code>ring</code>。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：练习 1 的 $\pi(n)\le n$（计数 + 夹逼）</summary><div class="ch1-proof-body">
+      <p>$\pi(n)$ 是不超过 $n$ 的素数个数。素数集合是 $\{2,3,\dots,n\}$ 的子集，而集合的元素个数不超过母集：</p>
+      <div class="math display" data-tex="\bigl|\{p\le n:\ p\ \text{是素数}\}\bigr|\le\bigl|\{1,2,\dots,n\}\bigr|=n."></div>
+      <p>严格说法用<strong>单射 + 夹逼</strong>：把第 $k$ 个素数映到它自身（作为 $\{1,\dots,n\}$ 里的元素），这是单射；单射不能把 $m$ 个元素塞进少于 $m$ 个位置，故 $\pi(n)\le n$。也可直接用数学归纳：$n=0$ 时两边为 $0$；从 $n$ 到 $n+1$ 时左边最多加 $1$（当 $n+1$ 是素数），右边恰加 $1$，不等式保持。$\square$</p>
+      <p>（库里已有 <code>PrimeCounting.primeCounting_le</code>，做这题时可以直接 <code>exact</code> 它；那是<strong>引用</strong>，不是把洞藏起来。）</p>
+    </div></details>
+    <p>做完全部六题后，<code>lake build</code> 不再打印 <code>sorry</code> 警告，就是通关标志。第 4、5 题只要求<strong>陈述</strong>：写出类型正确、且把附加条件写全的 <code>Prop</code>，不要求给出证明项——这正是 §8.5 的练习。</p>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§8.7</p><h2 id="s7">本章的 Lean 形式化</h2><p class="ch1-deck"><code>Chapter8.lean</code>：照抄一遍定义、引用一个真证明、再给一行具体结论。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚：</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第八章数学与 Lean 对照表">
+      <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+        <tr><td>$\zeta$ 已延拓到 $\C$</td><td><code>riemannZeta : ℂ → ℂ</code></td><td>mathlib 定义</td></tr>
+        <tr><td>$\Ree s&gt;1$ 时等于欧拉级数</td><td><code>zeta_eq_tsum_one_div_nat_cpow</code></td><td>mathlib 已证</td></tr>
+        <tr><td>$\Lambda_0(1-s)=\Lambda_0(s)$</td><td><code>completedRiemannZeta₀_one_sub</code></td><td>mathlib 已证</td></tr>
+        <tr><td>函数方程课本形式</td><td><code>riemannZeta_one_sub</code></td><td>mathlib 已证（带 <code>hs</code>、<code>hs'</code>）</td></tr>
+        <tr><td>黎曼猜想</td><td><code>RiemannHypothesis : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+        <tr><td>照抄一遍便于对照</td><td><code>RiemannHypothesisAgain</code></td><td>本文件 <code>def</code></td></tr>
+        <tr><td>RH ⇒ 临界带版本</td><td><code>RH_implies_criticalStrip_again</code></td><td>本文件引用 <code>ZetaStatements.lean</code> 真证明</td></tr>
+        <tr><td>欧拉乘积（复数 $s$）</td><td><code>EulerProductHolds : Prop</code></td><td>精确陈述，无证明项</td></tr>
+        <tr><td>陈述的具体推论</td><td><code>eulerProductHolds_at_two</code></td><td>本文件一行真证明</td></tr>
+      </tbody></table>
+    </div>
+    <h3>逐句讲解 <code>Chapter8.lean</code></h3>
+    <div class="ch1-code"><pre><code>import Mathlib
+import Riemann.ZetaStatements
+
+/-!
+# 第八章：把黎曼猜想写成一行 def，以及「陈述」的伦理（网页 §8.3、§8.5）
+
+mathlib 直接定义了 RiemannHypothesis : Prop。本文件照抄一遍便于对照，
+引用本项目 ZetaStatements.lean 里已证的「RH 蕴含临界带版本」，
+并把欧拉乘积推广到复数 s 的命题精确陈述出来——但没有给出证明项。
+-/
+
+open scoped BigOperators
+
+namespace Riemann.Chapter8
+
+#check RiemannHypothesis
+#check riemannZeta_one_sub
+#check Riemann.RH_CriticalStrip
+#check Riemann.RH_implies_criticalStrip
+
+/-- 网页 §8.3：mathlib 的定义（照抄，便于逐字对照）。
+    「构造一个这个类型的项值一百万美元」——本项目当然不提供。 -/
+def RiemannHypothesisAgain : Prop :=
+  ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))
+    (_ : s ≠ 1), s.re = 1 / 2
+
+/-- 本项目 ZetaStatements.lean 里已证的一个方向（真证明，引用）。 -/
+theorem RH_implies_criticalStrip_again (h : RiemannHypothesis) :
+    Riemann.RH_CriticalStrip :=
+  Riemann.RH_implies_criticalStrip h
+
+/-- 网页 §8.5：欧拉乘积推广到复数 s 的精确陈述（只陈述，不证明）。
+    注意用 ∏'（tsum/tprod）而不是有限乘积 ∏。 -/
+def EulerProductHolds : Prop :=
+  ∀ s : ℂ, 1 &lt; Complex.re s →
+    riemannZeta s = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹
+
+/-- 「陈述」并非空话：从它可以推出 s = 2 处的一条具体等式（真证明）。 -/
+theorem eulerProductHolds_at_two (h : EulerProductHolds) :
+    riemannZeta (2 : ℂ) = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-(2 : ℂ)))⁻¹ := by
+  exact h 2 (by norm_num)
+
+end Riemann.Chapter8</code></pre></div>
+    <p>一句一句读：<strong>①</strong> 开头两行 <code>import</code> 把 mathlib 与本项目 <code>ZetaStatements.lean</code> 拉进来，所以后面能直接用 <code>Riemann.RH_implies_criticalStrip</code>；<strong>②</strong> 四条 <code>#check</code> 只是把 §8.1、§8.4 讲过的类型再核对一遍，不产生新声明；<strong>③</strong> <code>RiemannHypothesisAgain</code> 把库定义逐字抄一遍（<code>Again</code> 只是换个名字，避免与库里的同名定义冲突），它是 <code>Prop</code>，<strong>没有证明项</strong>；<strong>④</strong> <code>RH_implies_criticalStrip_again</code> 是<strong>引用</strong>：右边直接是 §8.4 那个真证明，属于「库/项目里已证」而非「本章重证」；<strong>⑤</strong> <code>EulerProductHolds</code> 用 <code>∏'</code> 而不是有限 <code>∏</code>，把「所有素数」这个无穷对象写进类型，是 §8.5 的精确陈述；<strong>⑥</strong> <code>eulerProductHolds_at_two</code> 的 <code>exact h 2 (by norm_num)</code> 是 §8.5 补过的一行真证明。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：照抄的 <code>RiemannHypothesisAgain</code> 与库定义等价（α-等价 + 逐项对照）</summary><div class="ch1-proof-body">
+      <p>两个定义逐字相同，只差绑定变量的名字与定义名。要说明它们是同一个命题，只需做<strong>逐项对照</strong>（相当于逻辑里的 α-等价：改名不影响含义）。</p>
+      <div class="math display" data-tex="\texttt{RiemannHypothesis}\ \equiv\ \Pi_{s:\C}(\zeta(s)=0)\to(\neg\exists n,\ s=-2(n+1))\to(s\ne1)\to(\Ree s=\tfrac12)\ \equiv\ \texttt{RiemannHypothesisAgain}."></div>
+      <p><strong>第 1 步：量词.</strong> 两者都是 <code>∀ (s : ℂ)</code>，第一个 binder 相同。</p>
+      <p><strong>第 2 步：四个前提.</strong> <code>(_ : riemannZeta s = 0)</code>、<code>(_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))</code>、<code>(_ : s ≠ 1)</code> 逐项一致；下划线只是「这个前提的名字不用」，不影响类型。</p>
+      <p><strong>第 3 步：结论.</strong> 都是 <code>s.re = 1 / 2</code>。</p>
+      <p><strong>第 4 步：归纳收尾.</strong> 对 binder 序列做归纳（§8.3 第 3 步），序列相同则整个 $\Pi$ 类型相同。故两者定义的是同一个 <code>Prop</code>；改名 <code>Again</code> 没有偷偷改变命题内容。<strong>也正因为如此，<code>RiemannHypothesisAgain</code> 同样没有证明项</strong>——它只是把百万美元难题又抄了一遍。$\square$</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>诚实的边界（再说一次）.</strong> 本项目<strong>没有</strong>重新证明解析延拓、Hadamard 分解、$\Ree s=1$ 上无零点；这些在 mathlib 里以别的方式（Hurwitz zeta / Mellin 变换 <span class="ch1-tag">可跳过</span>）构造或留在第四章。本章做的是：精确 <code>def</code> + 引用已证定理 + 把没证的部分明明白白留空。把「引用库定理」说成「我们证明了」，是把欠条藏起来。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch8,zeta,ex,ch2" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§8.8</p><h2 id="s8">第二编总结 · 小结与习题</h2><p class="ch1-deck">把「素数 → 零点 → 类型」这条线收口，再留四道题给你自己动手。</p></div>
+  <div class="ch1-prose">
+    <p>第二编的输出可以压缩成两行：</p>
+    <div class="math display" data-tex="\text{第一编：}\ \pi(x)\ \xrightarrow{\ \text{欧拉乘积}\ }\ \zeta(s)\ \xrightarrow{\ \text{函数方程}\ }\ \rho;\qquad \text{第二编：}\ \rho\ \xrightarrow{\ \texttt{def}\ }\ \texttt{RiemannHypothesis : Prop}."></div>
+    <div class="math display" data-tex="\texttt{def}\ (\text{只陈述})\ \ne\ \texttt{theorem}\ (\text{有证明项})\ \ne\ \texttt{axiom}\ (\text{把猜想钉成公理})."></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第二编各章收获">
+      <table class="ch1-table"><thead><tr><th>你学到的</th><th>对应章节</th></tr></thead><tbody>
+        <tr><td>命题即类型、可信内核、信任清单</td><td>第六章</td></tr>
+        <tr><td>欧几里得定理的逐战术拆解</td><td>第七章 §7.1</td></tr>
+        <tr><td>有限欧拉乘积 = 唯一分解 + 计算</td><td>第七章 §7.2</td></tr>
+        <tr><td>Möbius 反演 = 卷积逆</td><td>第七章 §7.3</td></tr>
+        <tr><td>$\pi$、单调性、素数定理的<strong>陈述</strong></td><td>第七章 §7.4</td></tr>
+        <tr><td>$\zeta$、函数方程、RH 的形式化</td><td>第八章（本章）</td></tr>
+      </tbody></table>
+    </div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第八章结论一览">
+      <table class="ch1-table"><thead><tr><th>结论</th><th>内容</th><th>证明状态</th></tr></thead><tbody>
+        <tr><td>桥的范围</td><td>$\zeta(s)=\sum n^{-s}$ 只在 $\Ree s&gt;1$ 成立</td><td>§8.1 夹逼 + 积分判别完整证明</td></tr>
+        <tr><td>函数方程的类型</td><td><code>hs : ∀ n, s ≠ -n</code>、<code>hs' : s ≠ 1</code> 不可省</td><td>§8.2 反证 + 归纳完整证明</td></tr>
+        <tr><td>RH 的陈述</td><td>一行 <code>def</code>，四个前提，结论 $\Ree s=1/2$</td><td>只陈述，未证明</td></tr>
+        <tr><td>一个方向</td><td>$\texttt{RH}\Rightarrow\texttt{RH\_CriticalStrip}$</td><td>§8.4 真证明（norm_num / nlinarith）</td></tr>
+        <tr><td>反方向</td><td>需要「$\Ree s=1$ 上无零点」</td><td>如实标出欠着，第四章</td></tr>
+        <tr><td>陈述的伦理</td><td><code>def</code> / <code>axiom</code> / <code>sorry</code> 对照</td><td>§8.5 爆炸律完整证明</td></tr>
+      </tbody></table>
+    </div>
+    <p>最后一句留给黎曼：第一编里他把素数变成零点，第二编里我们把零点变成类型。这两件事共享同一个信念——<strong>把模糊的东西放进精确的语言里，它才会真正被理解</strong>。往哪里走：用 <code>loogle.lean-lang.org</code>、<code>leansearch.net</code> 按类型查库；读 <code>Mathlib/NumberTheory/LSeries/RiemannZeta.lean</code>、<code>WeakPNT.lean</code>；教材看 <em>Mathematics in Lean</em> 与 <em>Theorem Proving in Lean 4</em>。进阶题是把第一章的有限欧拉乘积证明推广成 <code>EulerProductHolds</code> 的真证明（需要 Dirichlet 级数与收敛性的大量基础设施，Tauberian 定理 <span class="ch1-tag">可跳过</span>），或给练习第 5 题补上「RH ⇒ 误差项」的陈述。</p>
+    <h3 class="ch1-subhead">习题（展开看提示）</h3>
+  </div>
+  <section class="ch1-accordion" aria-label="本章习题">
+    <details class="ch1-proof" open><summary>习题 1 · 把 <code>#check riemannZeta</code> 的类型逐字解释一遍</summary><div class="ch1-proof-body"><p><strong>提示.</strong> <code>riemannZeta (a : ℂ) : ℂ</code>：名字后括号里是参数及类型，冒号后是返回类型。它是一个 $\C\to\C$ 的函数，且<strong>没有</strong>附加条件——因为它已经是延拓后的函数。再对照 <code>zeta_eq_tsum_one_div_nat_cpow</code> 的 <code>hs : 1 &lt; s.re</code>，想想为什么后者必须带条件、前者不必。</p></div></details>
+    <details class="ch1-proof" open><summary>习题 2 · 补出 <code>one_sub_one_sub</code> 的手算证明</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 去括号 $1-(1-s)=1-1+s=s$（减法即加相反数），再由分配律 $(1-s)(-s)=-s+s^2=s(s-1)$。Lean 里一行 <code>by ring</code> 就是把这两步自动化；对照 §8.2 的完整证明块，说明 <code>ring</code> 用到了哪几条运算律。</p></div></details>
+    <details class="ch1-proof" open><summary>习题 3 · 为什么 <code>RH_implies_criticalStrip</code> 的 <code>apply h s hz</code> 会冒出两个子目标？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 由 §8.3 的类型读出 $h\ s\ h_z\ h_t\ h_1$ 需要四个参数；已给 $s$ 与 $h_z$，还差 <code>¬ ∃ n, s = -2*(n+1)</code> 与 <code>s ≠ 1</code> 两个前提。第一支用 <code>norm_num</code> 化简 $-2(n+1)$ 后与 $h_{pos}:0&lt;\Ree s$ 矛盾，第二支把 $s=1$ 代入 $h_{lt}:\Ree s&lt;1$ 得 $1&lt;1$ 矛盾。对应 §8.4 的步骤器。</p></div></details>
+    <details class="ch1-proof" open><summary>习题 4 · 说明 <code>axiom h : P</code> 与 <code>theorem t : P := by sorry</code> 的区别与共同危险</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 两者都让 $P$ 看起来「有项」：<code>axiom</code> 直接宣告存在，<code>sorry</code> 是内核接受的占位符。共同危险：若 $P$ 假，由 §8.5 的爆炸律 $\bot\Rightarrow Q$ 可推出任意命题；区别只在 <code>sorry</code> 会被 <code>lake build</code> 警告、<code>axiom</code> 不会。正确做法见 §8.5 对照表：只用 <code>def P : Prop</code> 陈述。</p></div></details>
+    <details class="ch1-proof" open><summary>习题 5 · 验证 <code>eulerProductHolds_at_two</code> 证明的是「条件命题」而非「欧拉乘积」</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 目标类型是 $h:\texttt{EulerProductHolds}\to E(2)$，证明项 <code>h 2 (by norm_num)</code> 用的是全称消去 + 蕴含消去（§8.5 四步）。逐字写出 $E(2)$ 并指出：这里没有构造 <code>EulerProductHolds</code> 的项，所以欧拉乘积本身仍欠着。再想想 <code>norm_num</code> 凭什么判定 $1&lt;\Ree 2$。</p></div></details>
+  </section>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

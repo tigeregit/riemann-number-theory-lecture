@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第三章：把 ζ 的零点翻译成素数计数公式。J 函数、对数导数、Perron 反演、显式公式四项来源、Möbius 反演的完整证明，附 Lean 4 形式化。">
+<title>第三章 · 显式公式：零点怎样「谱分解」素数</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="3">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§3.1 J 函数</a>
+      <a href="#ch-2">§3.2 对数导数</a>
+      <a href="#ch-3">§3.3 反演</a>
+      <a href="#ch-4">§3.4 显式公式</a>
+      <a href="#ch-5">§3.5 Möbius</a>
+      <a href="#ch-6">§3.6 误差与 RH</a>
+      <a href="#ch-7">§3.7 Lean</a>
+      <a href="#ch-8">§3.8 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第三章 · 独立详解版</p>
+  <h1 id="ch-title">显式公式：零点怎样「谱分解」素数</h1>
+  <p class="ch1-sub">把 $\zeta$ 的零点表翻译成 $J(x)$ 与 $\pit$ 的精确公式：主项、零点波、常数与平凡零点</p>
+  <p class="ch1-lead">前两章把素数装进了 $\zeta(s)$，又给 $\zeta$ 画好了全平面图。这一章把图上的<strong>零点</strong>还原成素数计数函数：讲义里被「显然」「计算可得」「证明思路」跳过的每一步，这里都用换元、分部积分、换序、二项式定理、共轭、夹逼逐步写开。全章真正要动手证的只有离散的二重求和换序——那一步不靠复分析，有限和重排就够了。最后给出能由 Lean 内核检查的形式化版本。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从 J 函数开始 ↓</a><a class="ch1-btn" href="#ch-7">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§3.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先把「零点 → 素数」这条链条摆出来，再把超出高数 / 线代 / 概率统计的词逐个翻译成学过的东西。</p></div>
+  <div class="ch1-prose">
+    <p>上一章得到一张「零点表」：$\xi$ 的零点就是 $\zeta$ 的非平凡零点 $\rho$。这一章要把它翻译成素数计数函数。全章链条（每一步的目的写在括号里）：</p>
+    <div class="math display" data-tex="\prod_p\left(1-p^{-s}\right)^{-1}\ \xrightarrow{\ \log\ }\ \log\zeta(s)\ \xrightarrow{\ \text{Hadamard}\ }\ \sum_{\rho}\ \xrightarrow{\ \text{Perron}\ }\ J_0(x)\ \xrightarrow{\ \text{Mobius}\ }\ \pit."></div>
+    <p>读法：欧拉乘积把素数装进 $\zeta$；取对数变成加性对象；再把 $\log\zeta$ 的奇点换成零点清单；反演把「频域」的清单变回阶梯函数 $J_0$；最后一步把 $J_0$ 变回 $\pit$。本章真正<strong>从头证明</strong>的是第 1、2 步（$\log\zeta$ 的级数展开与对数导数）、第 4 步（反演公式的结构）和第 5 步（Möbius 反演）；第 3 步的 Hadamard 乘积在第二章已陈述，这里只借用它。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong> 下面每个词都给出「用学过的东西怎么理解」；标「可跳过」的，跳过不影响本章主线。</p>
+      <p>· <strong>Perron / Mellin 反演</strong>（§3.3）：把「频域」的 $\log\zeta(s)$ 变回「时域」的阶梯函数。类比概率统计里的<strong>特征函数反演</strong>（由分布的特征函数还原分布函数），或高数里拉普拉斯变换的逆变换；这里只是把积分核换成了 $\frac{x^s}{s}$。<span class="ch1-tag">可跳过</span> 本章把它写成一条可以直接验算的初等积分恒等式，跳过围道推导不影响主线。</p>
+      <p>· <strong>对数积分 $\Li(x)$</strong>（§3.4）：就是一个反常积分 $\int_0^x\frac{\dd t}{\log t}$（$t=1$ 处取主值）。用高数的变上限积分与分部积分就能处理，$\Li(x)\sim x/\log x$ 当场证。<span class="ch1-tag">可跳过</span> 记号陌生而已，跳过不影响主线：主项只用到它的渐近式。</p>
+      <p>· <strong>Möbius 函数与 Möbius 反演</strong>（§3.5）：$\mu(n)$ 只取 $0,\pm1$；反演就是把 $\sum_{d\mid k}\mu(d)=[k=1]$ 代进二重求和。类比<strong>容斥原理</strong>，或线代里上三角矩阵求逆（卷积 $\mu*1=\varepsilon$ 就是求逆）。<span class="ch1-tag">可跳过</span> 跳过不影响主线：§3.5 只用有限和换序与二项式定理从头证。</p>
+      <p>· <strong>留数 / 围道闭合 / 全纯 / 亚纯 / 一致收敛</strong>（§3.2、§3.3、§3.4）：复变函数课的内容。类比高数里「奇点分类」「含参变量积分求导」「函数项级数逐项求导」；只需承认「把围道扫过的奇点贡献加起来」这一步。<span class="ch1-tag">可跳过</span> 跳过不影响主线：所有结论都另有初等（离散或实积分）的验算。</p>
+      <p>· <strong>Hadamard 乘积 / 整函数分解</strong>（§3.4）：把多项式按根分解推广到整函数。类比线代里 $P(z)=P(0)\prod_i(1-z/z_i)$ 由特征值（根）决定。<span class="ch1-tag">可跳过</span> 第二章已陈述，本章只借用「取对数导数后零点变成极点」这一句。</p>
+      <p>· <strong>主值积分（Cauchy 主值）/ Dirichlet 级数 / Dirichlet 卷积</strong>：主值类比高数里「对称挖去奇点再取极限」；Dirichlet 级数 $\sum a_n n^{-s}$ 类比幂级数 $\sum a_n x^n$（换 $x=n^{-s}$）；Dirichlet 卷积类比多项式乘法（系数卷积）。<span class="ch1-tag">可跳过</span> 跳过不影响主线，这里只在记号层面使用。</p>
+      <p>· <strong>本章用不到、但全书后面会出现的名词</strong>（都给出类比，跳过不影响主线）：<strong>拓扑</strong>——类比高数里的「邻域 / 开区间」；<strong>群特征</strong>——类比 $\ee^{2\pi\iu kx}$ 这类正交函数；<strong>二次剩余</strong>——类比模运算里的平方数；<strong>Stirling 公式</strong>——类比概率统计里的 $n!\approx(n/\ee)^n\sqrt{2\pi n}$；<strong>Hadamard 分解</strong>（严格形式）——见上一条；<strong>随机矩阵</strong>——类比线代里随机实对称矩阵的特征值分布；<strong>Tauberian 定理</strong>——类比「级数收敛推出部分和渐近」的逆命题；<strong>自伴算子</strong>——类比实对称矩阵 $A=A^{\mathsf T}$。<span class="ch1-tag">可跳过</span></p>
+      <p>记号约定：$s=\sigma+\iu t$，$\sigma=\Ree s$、$t=\Imm s$；$\rho=\beta+\iu\gamma$ 是 $\zeta$ 的非平凡零点，$\beta=\Ree\rho$、$\gamma=\Imm\rho$。本章第一次出现的记号都在下面表里给定义。</p>
+    </div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$\pit$</td><td>不超过 $x$ 的素数个数</td><td>§3.1</td></tr>
+      <tr><td>$J(x)$</td><td>$\sum_{n\ge1}\frac1n\,\pi\!\left(x^{1/n}\right)=\sum_{p^m\le x}\frac1m$（加权计数）</td><td>§3.1</td></tr>
+      <tr><td>$J_0(x)$</td><td>$\tfrac12(J(x+0)+J(x-0))$，跳点取左右极限平均</td><td>§3.1</td></tr>
+      <tr><td>$\Lmb(n)$</td><td>$\log p$（若 $n=p^m$），否则 $0$；von Mangoldt 函数</td><td>§3.2</td></tr>
+      <tr><td>$\mu(n)$</td><td>Möbius 函数，见 §3.5 定义</td><td>§3.5</td></tr>
+      <tr><td>$\Li(x)$</td><td>对数积分 $\int_0^x\frac{\dd t}{\log t}$（主值）</td><td>§3.4</td></tr>
+      <tr><td>$\rho=\beta+\iu\gamma$</td><td>$\zeta$ 的非平凡零点</td><td>§3.4</td></tr>
+      <tr><td>$c$</td><td>反演积分线的实部，$\Ree s=c&gt;1$</td><td>§3.3</td></tr>
+      <tr><td>$N(T)$</td><td>$\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|$，零点计数</td><td>§3.6</td></tr>
+      <tr><td>$R(x)$</td><td>$\sum_{n\ge1}\frac{\mu(n)}{n}\Li\!\left(x^{1/n}\right)$，Riemann $R$ 函数</td><td>§3.5</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§3.1</p><h2 id="s1">为什么不直接对 $\pit$ 反演</h2><p class="ch1-deck">把阶梯函数换成有干净 Dirichlet 级数的加权计数函数 $J(x)$，并完整证明它的两种写法。</p></div>
+  <div class="ch1-prose">
+    <p>$\pit$ 在每个素数处跳 $1$，是个阶梯函数；直接对这种函数做「取系数」的积分反演，跳点会给出一半的贡献，Dirichlet 级数也不干净。黎曼改用一个<strong>加权</strong>计数函数（他记为 $f(x)$，今日常记 $J(x)$ 或 $\Pi(x)$）：</p>
+    <div class="math display" data-tex="J(x)=\sum_{n=1}^{\infty}\frac1n\,\pi\!\left(x^{1/n}\right)=\sum_{p^m\le x}\frac1m,\qquad J_0(x)=\tfrac12(J(x+0)+J(x-0))."></div>
+    <p>第二个等号不是「显然」的，下面把它逐步写开。$J$ 在 $x=p^m$ 处跳 $\frac1m$：比如 $x=4=2^2$ 时多出一项 $\frac12$，$x=8=2^3$ 时多出 $\frac13$，$x=9=3^2$ 时多出 $\frac12$。$J_0$ 在跳点取左右极限平均，是傅里叶型反演的标准约定（<span class="ch1-tag">可跳过</span> 主值 / 跳点约定，跳过不影响主线：把 $x$ 取成非素数幂就完全用不到它）。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$J(x)=\sum_{p^m\le x}\frac1m$（有限和换序与重标号）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把 $\pi$ 写成对素数的求和.</strong> 按定义 $\pi\!\left(x^{1/n}\right)=\sum_{p\le x^{1/n}}1$，这里 $p$ 跑遍不超过 $x^{1/n}$ 的素数。于是</p>
+      <div class="math display" data-tex="J(x)=\sum_{n\ge1}\frac1n\sum_{p\le x^{1/n}}1."></div>
+      <p><strong>第 2 步：说明这是有限和.</strong> 对固定的 $x&gt;1$，当 $n&gt;\frac{\log x}{\log 2}$ 时 $x^{1/n}&lt;2$，而最小素数幂是 $2=2^1$，故 $\pi\!\left(x^{1/n}\right)=0$。所以真正有贡献的 $n$ 只有有限多个，下面的换序只是<strong>有限和的加法交换律</strong>，不需要任何收敛性讨论。</p>
+      <p><strong>第 3 步：交换两个求和（分配律）.</strong> 把「先对 $n$、再对满足 $p\le x^{1/n}$ 的 $p$」改成「先对素数 $p$、再对满足条件的 $n$」：</p>
+      <div class="math display" data-tex="J(x)=\sum_{p}\sum_{n\ge1:\ p\le x^{1/n}}\frac1n."></div>
+      <p><strong>第 4 步：把条件翻译成素数幂.</strong> $p\le x^{1/n}\iff p^n\le x$（两边取 $n$ 次幂，用幂函数单调性）。把哑变量 $n$ 改名为 $m$，满足条件的 $m$ 正是使 $p^m\le x$ 的那些正整数，权重是 $\frac1m$。于是</p>
+      <div class="math display" data-tex="J(x)=\sum_{p}\sum_{m\ge1:\ p^m\le x}\frac1m=\sum_{p^m\le x}\frac1m.\qquad\square"></div>
+      <p>每一步用的都是：素数个数的定义、幂的单调性、有限和重标号（加法交换律 / 结合律）。没有新工具。</p>
+    </div></details>
+    <p>现在看它和 $\zeta$ 的关系。由第一章的欧拉乘积取对数（下一节会完整展开）：</p>
+    <div class="math display" data-tex="\log\zeta(s)=\sum_p\sum_{m\ge1}\frac{1}{m}p^{-ms}=\sum_{n\ge2}\frac{\Lmb(n)}{\log n}\,n^{-s}\qquad(\Ree s&gt;1)."></div>
+    <p>讲义说「$\log\zeta(s)$ 恰好是 $J$ 的 Dirichlet 级数」，准确说法是下面这条 <strong>Mellin–Stieltjes 恒等式</strong>；它正是 §3.3 要反演的对象。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\log\zeta(s)=s\int_1^{\infty}J(x)\,x^{-s-1}\dd x$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：幂函数积分.</strong> 对 $\Ree s&gt;0$，由 $\int_a^\infty x^{-s-1}\dd x=\frac{a^{-s}}{s}$（幂函数积分 + $\lim_{x\to\infty}x^{-s}=0$）：</p>
+      <div class="math display" data-tex="\int_{p^m}^{\infty}x^{-s-1}\dd x=\frac{(p^m)^{-s}}{s}=\frac{p^{-ms}}{s}."></div>
+      <p>用到 $(p^m)^{-s}=p^{-ms}$（幂的运算法则）。</p>
+      <p><strong>第 2 步：把 $J(x)=\sum_{p^m\le x}\frac1m$ 代入并换序.</strong> 因为 $J(x)$ 是阶梯函数、每段为常数，分段积分再求和即可（有限区间上绝对收敛）：</p>
+      <div class="math display" data-tex="\int_1^{\infty}J(x)x^{-s-1}\dd x=\sum_{p}\sum_{m\ge1}\frac1m\int_{p^m}^{\infty}x^{-s-1}\dd x=\sum_p\sum_{m\ge1}\frac1m\cdot\frac{p^{-ms}}{s}."></div>
+      <p><strong>第 3 步：两边乘 $s$ 并对照.</strong></p>
+      <div class="math display" data-tex="s\int_1^{\infty}J(x)x^{-s-1}\dd x=\sum_p\sum_{m\ge1}\frac{p^{-ms}}{m}=\log\zeta(s).\qquad\square"></div>
+      <p>第二个等号是欧拉乘积的对数展开。于是「$\log\zeta$ 是 $J$ 的 Dirichlet 级数」的精确含义是：把 $J$ 的阶梯高度按 $x^{-s}$ 加权积分，得到 $\log\zeta(s)/s$。反演要做的事就是把这个积分倒过来，从 $\log\zeta$ 把 $J$ 取回来。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>为什么不直接对 $\pit$ 反演.</strong> $\pit$ 的「Mellin–Stieltjes 变换」是 $\sum_p p^{-s}$（素数级数），它没有欧拉乘积那样干净的闭式；而 $J$ 的变换恰好是 $\log\zeta(s)$，后者在第二章已经有完整的零点清单。换句话说，<strong>把 $\pi$ 换成 $J$ 是为了让右边变成我们已经研究透的那个函数</strong>。$J_0$ 的平均值约定随后由 §3.3 里 $y=x$ 的情形自动给出 $\tfrac12$。</p></div>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§3.2</p><h2 id="s2">$\zeta$ 的对数导数</h2><p class="ch1-deck">讲义里「逐项求导（合法）」一句，这里把绝对收敛、一致收敛与合并 $\Lmb(n)$ 的每一步都写开。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定理 3.1.</strong> 对 $\Ree s&gt;1$，</p>
+    <div class="math display" data-tex="-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n=1}^{\infty}\frac{\Lmb(n)}{n^{s}},\qquad \Lmb(n)=\log p\ \text{if}\ n=p^m\ (p\ \text{prime},\ m\ge1),\quad \Lmb(n)=0\ \text{otherwise}."></div>
+    <p>这条式子是「素数 ↔ 解析对象」的枢纽：左边是 $\zeta$ 的<strong>对数导数</strong>（第二章的零点表在这里以极点形式出现），右边是只取 $\log p$ 的算术函数。整章后面所有「零点贡献哪一项」都从它读出来。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：欧拉乘积取对数、几何级数展开与逐项求导的合法性</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：对数把乘积变成和.</strong> 由第一章欧拉乘积 $\zeta(s)=\prod_p\left(1-p^{-s}\right)^{-1}$（$\Ree s&gt;1$ 绝对收敛），取对数（对数把乘法变加法）：</p>
+      <div class="math display" data-tex="\log\zeta(s)=-\sum_p\log\left(1-p^{-s}\right)."></div>
+      <p><strong>第 2 步：几何级数展开 $\log(1-u)$.</strong> 令 $u=p^{-s}$。当 $\Ree s&gt;1$ 时 $\bigl|u\bigr|=p^{-\Ree s}&lt;1$，故可套用高数里的泰勒展开 $-\log(1-u)=\sum_{m\ge1}\frac{u^m}{m}$（由 $\frac{1}{1-u}=\sum_{m\ge0}u^m$ 逐项积分得到，用的是幂级数在收敛圆内可逐项积分）：</p>
+      <div class="math display" data-tex="-\log\left(1-p^{-s}\right)=\sum_{m\ge1}\frac{p^{-ms}}{m},\qquad\text{故}\qquad \log\zeta(s)=\sum_p\sum_{m\ge1}\frac{p^{-ms}}{m}."></div>
+      <p><strong>第 3 步：逐项求导.</strong> 把 $p^{-ms}=\ee^{-ms\log p}$ 看成 $s$ 的指数函数（高数求导）：</p>
+      <div class="math display" data-tex="\frac{\dd}{\dd s}\left(\frac{p^{-ms}}{m}\right)=\frac1m\cdot\frac{\dd}{\dd s}\ee^{-ms\log p}=\frac1m(-m\log p)\,\ee^{-ms\log p}=-\log p\cdot p^{-ms}."></div>
+      <p>所以 $-\frac{\dd}{\dd s}\log\zeta(s)=\sum_p\sum_{m\ge1}(\log p)\,p^{-ms}$，而 $-\frac{\dd}{\dd s}\log\zeta=-\zeta'/\zeta$（链式法则）。</p>
+      <p><strong>第 4 步：合法性（一致收敛，<span class="ch1-tag">可跳过</span> 跳过不影响主线）.</strong> 记 $\sigma=\Ree s&gt;1$。先看原级数绝对收敛：</p>
+      <div class="math display" data-tex="\sum_p\sum_{m\ge1}\left|\frac{p^{-ms}}{m}\right|\le\sum_p\sum_{m\ge1}p^{-m\sigma}=\sum_p\frac{p^{-\sigma}}{1-p^{-\sigma}}\le 2\sum_{n\ge2}n^{-\sigma}&lt;\infty."></div>
+      <p>推导里用了：几何级数 $\sum_{m\ge1}r^m=\frac{r}{1-r}$（$r=p^{-\sigma}&lt;1$）、$p^{-\sigma}/(1-p^{-\sigma})\le2p^{-\sigma}$（因 $p\ge2,\ \sigma&gt;1\Rightarrow p^{-\sigma}\le\frac12$）、以及把对素数的求和放大到对所有 $n\ge2$ 求和。再看导数级数：</p>
+      <div class="math display" data-tex="\sum_p\sum_{m\ge1}(\log p)\,p^{-m\sigma}\le\sum_{n\ge2}\log n\cdot n^{-\sigma}&lt;\infty\quad(\sigma&gt;1),"></div>
+      <p>最后一步由积分判别法（高数）：$\int_2^\infty \log t\cdot t^{-\sigma}\dd t$ 收敛。于是原级数与导数级数都在半平面 $\Ree s\ge1+\delta$ 上被可和的正项级数控制（Weierstrass 判别法），导数级数<strong>一致收敛</strong>，函数项级数可逐项求导——和高数里「幂级数在收敛圆内逐项求导」是同一条定理。<span class="ch1-tag">可跳过</span> 跳过这段严格化不影响主线：结论只用到「交换 $\frac{\dd}{\dd s}$ 与 $\sum$」这一句。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：把 $\sum_p\sum_m(\log p)p^{-ms}$ 合并成 $\sum_n\Lmb(n)n^{-s}$（唯一分解 + 归纳）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：每个 $n$ 至多是一种素数幂.</strong> 设 $n=p^m=q^k$，$p,q$ 为素数。若 $p\ne q$，则 $p\mid n=q^k$，由欧几里得引理 $p\mid q$，矛盾（素数只有自身为正因子）。故 $p=q$，再由 $p^m=p^k$ 与指数函数单调性得 $m=k$。这一步只用算术基本定理（唯一分解）与归纳，不超纲。</p>
+      <p><strong>第 2 步：按 $n=p^m$ 给项分类.</strong> 双重求和 $\sum_p\sum_{m\ge1}(\log p)p^{-ms}$ 里的每一项都可写成 $(\log p)\,n^{-s}$，其中 $n=p^m$ 且系数是 $\log p$。由第 1 步，同一个 $n$ 只会出现一次。</p>
+      <p><strong>第 3 步：补齐「其余 $n$」的系数为 $0$.</strong> 定义 $\Lmb(p^m)=\log p$、其余 $\Lmb(n)=0$（包括 $n=1$ 与含两个不同素因子的 $n$）。把「对 $(p,m)$ 求和」改写成「对 $n\ge2$ 求和」只是换一种标号：</p>
+      <div class="math display" data-tex="\sum_p\sum_{m\ge1}(\log p)\,p^{-ms}=\sum_{n\ge2}\Lmb(n)\,n^{-s}=\sum_{n\ge1}\frac{\Lmb(n)}{n^{s}}.\qquad\square"></div>
+      <p>注意 $n^{-s}=p^{-ms}$ 这一步又是幂的运算法则。至此定理 3.1 证完。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>留数清单（<span class="ch1-tag">可跳过</span> 留数 / 全纯 / 亚纯，跳过不影响主线）.</strong> 由第二章，$\zeta$ 在 $s=1$ 有一阶极点、在 $\rho$ 与 $-2,-4,\dots$ 有零点。对 $-\zeta'/\zeta=\sum\Lmb(n)n^{-s}$ 取「反演」时，这些点变成被积函数的极点：$s=1$ 处留数 $+1$（来自极点），每个零点 $\rho$ 处留数 $-1$（重数计，来自零点），平凡零点处留数 $-1$。§3.4 的四项正是这张清单被围道移项「捡起来」的结果。这里只需记住「奇点位置 = 显式公式各项的来源」，不必会算留数。</p></div>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§3.3</p><h2 id="s3">Perron / Mellin 反演</h2><p class="ch1-deck">讲义里标「证明思路」的一步：这里把围道往哪边闭合、留数怎么算、$y=x$ 为什么是 $\tfrac12$ 全部写开。</p></div>
+  <div class="ch1-prose">
+    <p><strong>引理 3.2（Perron 公式）.</strong> 设 $c&gt;0$、$y&gt;0$，则</p>
+    <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/y)^{s}}{s}\,\dd s=1\ (y&lt;x),\qquad =\tfrac12\ (y=x),\qquad =0\ (y&gt;x)."></div>
+    <p>这条式子是「频域 $\to$ 时域」的开关：左边是一个只依赖比值 $x/y$ 的围道积分，右边是<strong>单位阶跃（在跳点取一半）</strong>。它是 §3.1 那条 Mellin–Stieltjes 恒等式的逆。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：Perron 公式（围道闭合方向 + 留数 + 主值）</summary><div class="ch1-proof-body">
+      <p>记 $a=\log(x/y)$，则 $(x/y)^s=\ee^{as}$，被积函数是 $\frac{\ee^{as}}{s}$。因为 $\bigl|\ee^{as}\bigr|=\ee^{a\Ree s}$：</p>
+      <p><strong>第 1 步：往哪边闭合.</strong> 若 $y&lt;x$，则 $a&gt;0$，当 $\Ree s\to-\infty$ 时 $\ee^{a\Ree s}\to0$（指数衰减）；若 $y&gt;x$，则 $a&lt;0$，当 $\Ree s\to+\infty$ 时衰减。所以积分线 $\Ree s=c$ 要<strong>往使 $\ee^{as}$ 衰减的那一侧</strong>用大圆弧闭合（复变函数里叫 Jordan 型估计，<span class="ch1-tag">可跳过</span> 围道闭合 / 一致收敛，跳过不影响主线：只需承认「大圆弧贡献趋于 $0$」）。</p>
+      <p><strong>第 2 步：$s=0$ 在哪一侧.</strong> 被积函数唯一的极点来自 $\frac1s$，在 $s=0$。因为 $c&gt;0$，$s=0$ 落在积分线 $\Ree s=c$ 的<strong>左侧</strong>。</p>
+      <p><strong>第 3 步：$y&lt;x$（向左闭合，扫到 $s=0$）.</strong> 左闭合把 $s=0$ 包进围道，留数（<span class="ch1-tag">可跳过</span> 留数定义，跳过不影响主线）为</p>
+      <div class="math display" data-tex="\lim_{s\to0}s\cdot\frac{\ee^{as}}{s}=\ee^{0}=1,"></div>
+      <p>故积分 $=1$。<strong>第 4 步：$y&gt;x$（向右闭合）.</strong> 右半平面不含任何极点，大圆弧又趋于 $0$，故积分 $=0$。</p>
+      <p><strong>第 5 步：$y=x$ 的主值计算（完整）.</strong> 此时 $a=0$，积分是 $\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{\dd s}{s}$。令 $s=c+\iu t$、$\dd s=\iu\,\dd t$：</p>
+      <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{-\infty}^{\infty}\frac{\iu\,\dd t}{c+\iu t}=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{\dd t}{c+\iu t}=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{c-\iu t}{c^2+t^2}\dd t."></div>
+      <p>拆成实部与虚部：实部 $\int_{-\infty}^{\infty}\frac{c}{c^2+t^2}\dd t=\pi$（原函数是 $\arctan(t/c)$，当 $t\to\pm\infty$ 时趋于 $\pm\pi/2$）；虚部 $\int_{-\infty}^{\infty}\frac{-t}{c^2+t^2}\dd t=0$，因为被积函数是<strong>奇函数</strong>、积分区间关于 $0$ 对称。于是</p>
+      <div class="math display" data-tex="\frac{1}{2\pi}\left(\pi-\iu\cdot0\right)=\frac12.\qquad\square"></div>
+      <p>这正好解释了 §3.1 里 $J_0$ 在跳点取左右极限平均的约定：$y=x$ 时开关给出 $\tfrac12$。</p>
+    </div></details>
+    <h3>逐项套用，得到 $J_0$ 的积分表示</h3>
+    <p>对 $\log\zeta(s)=\sum_p\sum_m\frac1m p^{-ms}$ 的每一项取 $y=p^m$，套用引理 3.2：</p>
+    <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/p^m)^s}{s}\dd s=1\ (p^m&lt;x),\quad \tfrac12\ (p^m=x),\quad 0\ (p^m&gt;x)."></div>
+    <p>这正是「$p^m\le x$ 的指示函数，在等号处取一半」。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$J_0(x)=\frac{1}{2\pi\iu}\int\log\zeta(s)\frac{x^s}{s}\dd s$（逐项反演与换序）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把 $x^s$ 拆到每一项.</strong> $\frac{x^s}{s}p^{-ms}=\frac{(x/p^m)^s}{s}$（幂的运算法则：$x^s p^{-ms}=(x/p^m)^s$）。</p>
+      <p><strong>第 2 步：对 $(p,m)$ 求和并换序.</strong> 取 $c&gt;1$ 使欧拉乘积绝对收敛，把 $\sum_p\sum_m\frac1m$ 与围道积分交换（绝对收敛 + 一致收敛，<span class="ch1-tag">可跳过</span> 逐项积分的合法性，跳过不影响主线）：</p>
+      <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\log\zeta(s)\frac{x^s}{s}\dd s=\sum_p\sum_{m\ge1}\frac1m\left[\frac{1}{2\pi\iu}\int\frac{(x/p^m)^s}{s}\dd s\right]."></div>
+      <p><strong>第 3 步：读右边的括号.</strong> 由引理 3.2，括号在 $p^m&lt;x$ 时为 $1$、$p^m=x$ 时为 $\tfrac12$、$p^m&gt;x$ 时为 $0$。于是</p>
+      <div class="math display" data-tex="\sum_{p^m&lt;x}\frac1m+\frac12\sum_{p^m=x}\frac1m=\tfrac12(J(x+0)+J(x-0))=J_0(x).\qquad\square"></div>
+      <p>第二个等号就是 §3.1 里 $J$ 的定义加 $J_0$ 的约定：左边把「严格小于」的贡献全算上、「等于」的贡献算一半，恰好是跳点处左右极限的平均。至此「$\log\zeta$ 的 Dirichlet 级数 $\to$ $J_0$ 的阶梯」这一步写完，下一步就是把积分线往左移，把零点捡出来。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>本节的「结构证明」边界.</strong> 严格化需要把无限围道截断成 $[-T,T]$、估计截断误差与被积函数在圆弧上的衰减（附录 A 的分析工具）。这些是标准复分析技术，标 <span class="ch1-tag">可跳过</span>，跳过不影响主线：本章后面只用「把围道扫过的奇点贡献相加」这一条结论，而每一项都能在 §3.4 用实数积分或有限和重新验算。</p></div>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§3.4</p><h2 id="s4">移项与显式公式</h2><p class="ch1-deck">把积分线从 $\Ree s=c&gt;1$ 移到 $\Ree s=-K$，逐项解释四项的来源，并给出「谱分解」的读法。</p></div>
+  <div class="ch1-prose">
+    <p>把 §3.3 的积分路径从 $\Ree s=c&gt;1$ 向左移到 $\Ree s=-K$，围道扫过的奇点贡献留数（<span class="ch1-tag">可跳过</span> 留数 / 围道 / 亚纯，跳过不影响主线：下面每一项都能单独验算）。奇点来自两处，正好对应第二章的零点表：</p>
+    <p>· $s=1$：$\zeta$ 的极点（$\log\zeta$ 的对数奇点）。</p>
+    <p>· $s=\rho,\ -2,\ -4,\dots$：$\zeta$ 的零点（$\log\zeta$ 的对数奇点）。</p>
+    <p>把 Hadamard 乘积（<span class="ch1-tag">可跳过</span> 整函数分解，第二章已陈述）代入 $\log\zeta$ 并整理，得到黎曼的<strong>显式公式</strong>：</p>
+    <div class="math display" data-tex="J_0(x)=\Li(x)-\sum_{\rho}\Li\!\left(x^{\rho}\right)-\log 2+\int_x^{\infty}\frac{\dd t}{t(t^2-1)\log t}\qquad(x&gt;1)."></div>
+    <p>其中 $\rho$ 跑遍非平凡零点，求和按 $\bigl|\Imm\rho\bigr|$ 对称取极限；$\Li\!\left(x^{\rho}\right)=\int_0^x\frac{t^{\rho-1}}{\log t}\dd t=\operatorname{Ei}(\rho\log x)$。<strong>逐项读一遍</strong>是本章最重要的事：</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="显式公式四项来源">
+      <table class="ch1-table"><thead><tr><th>项</th><th>来源</th><th>含义</th></tr></thead><tbody>
+        <tr><td>$\Li(x)\sim x/\log x$</td><td>$s=1$ 的极点，留数 $+1$</td><td><strong>主项</strong>，正是高斯猜测的渐近式</td></tr>
+        <tr><td>$-\sum_{\rho}\Li(x^{\rho})$</td><td>每个非平凡零点 $\rho$ 贡献一项</td><td>$\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$，振幅 $x^{\Ree\rho}$、频率 $\Imm\rho$ 的「波」</td></tr>
+        <tr><td>$-\log 2$</td><td>$\zeta(0)=-1/2$ 与 $\Gamma$ 的常数</td><td>与 $x$ 无关的常数</td></tr>
+        <tr><td>$\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$</td><td>平凡零点 $s=-2,-4,\dots$</td><td>大 $x$ 时只有 $\bigO(1/x)$，可忽略</td></tr>
+      </tbody></table>
+    </div>
+    <details class="ch1-proof" open><summary>展开完整证明：$s=1$ 的极点为什么给出 $\Li(x)$（分部积分 + 夹逼）</summary><div class="ch1-proof-body">
+      <p>先说明 $\Li$ 的主项阶。把 $\int_2^x\frac{\dd t}{\log t}$ 分部积分：取 $u=\frac1{\log t}$、$\dd v=\dd t$，则 $\dd u=-\frac{\dd t}{t(\log t)^2}$、$v=t$：</p>
+      <div class="math display" data-tex="\int_2^x\frac{\dd t}{\log t}=\left[\frac{t}{\log t}\right]_2^x+\int_2^x\frac{\dd t}{(\log t)^2}=\frac{x}{\log x}-\frac{2}{\log 2}+\int_2^x\frac{\dd t}{(\log t)^2}."></div>
+      <p><strong>夹逼估计余项.</strong> 把 $[2,x]$ 切成 $[2,\sqrt x]$ 与 $[\sqrt x,x]$：前一段被积函数 $\le1$、长度 $\sqrt x$，贡献 $\le\sqrt x$；后一段 $\frac{1}{(\log t)^2}\le\frac{4}{(\log x)^2}$（因 $t\ge\sqrt x\Rightarrow\log t\ge\frac12\log x$）、长度 $\le x$，贡献 $\le\frac{4x}{(\log x)^2}$。于是</p>
+      <div class="math display" data-tex="0\le\int_2^x\frac{\dd t}{(\log t)^2}\le\sqrt x+\frac{4x}{(\log x)^2}=o\!\left(\frac{x}{\log x}\right)."></div>
+      <p>故 $\Li(x)=\frac{x}{\log x}(1+o(1))$，即 $\Li(x)\sim x/\log x$。$\square$</p>
+      <p><strong>与极点的联系.</strong> 由 §3.2，$-\zeta'/\zeta$ 在 $s=1$ 处留数 $+1$（$\zeta$ 的一阶极点）。把它代进反演积分，$\frac{x^s}{s}$ 在 $s=1$ 处给出 $\frac{x}{1}$；再对 $\log\zeta$ 的 $-\log(s-1)$ 型奇点积分（换元 $t=x^u$、用 $\int\frac{\dd u}{u}$ 的原函数），累积起来正是 $\int_2^x\frac{\dd t}{\log t}=\Li(x)$。换句话说：<strong>主项 $\Li(x)$ 是 $s=1$ 那个极点在时域的「直流分量」</strong>。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：零点项的振幅 $x^{\Ree\rho}$ 与频率 $\Imm\rho$（欧拉公式 + 共轭）</summary><div class="ch1-proof-body">
+      <p>写 $\rho=\beta+\iu\gamma$（$\beta=\Ree\rho,\ \gamma=\Imm\rho$）。把 $x^{\rho}$ 写成指数（换元 $x=\ee^{\log x}$，幂的运算法则）：</p>
+      <div class="math display" data-tex="x^{\rho}=\ee^{\rho\log x}=\ee^{(\beta+\iu\gamma)\log x}=\ee^{\beta\log x}\cdot\ee^{\iu\gamma\log x}=x^{\beta}\,\ee^{\iu\gamma\log x}."></div>
+      <p>用欧拉公式（高数 / 线代里的复数）：$\ee^{\iu\theta}=\cos\theta+\iu\sin\theta$，取 $\theta=\gamma\log x$：</p>
+      <div class="math display" data-tex="\ee^{\iu\gamma\log x}=\cos(\gamma\log x)+\iu\sin(\gamma\log x),\qquad \bigl|x^{\rho}\bigr|=x^{\beta}\cdot\bigl|\ee^{\iu\gamma\log x}\bigr|=x^{\Ree\rho}."></div>
+      <p>因为 $\bigl|\ee^{\iu\theta}\bigr|=1$（模长：$\cos^2\theta+\sin^2\theta=1$，三角恒等式）。所以 $\Li(x^{\rho})$ 作为 $x$ 的函数，<strong>振幅被 $x^{\beta}=x^{\Ree\rho}$ 控制、振荡频率由 $\gamma=\Imm\rho$ 决定</strong>（自变量是 $\log x$，故 $\cos(\gamma\log x)$ 关于 $\log x$ 是周期的）。共轭零点 $\bar\rho$ 给出 $\cos(\gamma\log x)-\iu\sin(\gamma\log x)$，两项相加虚部抵消、实部加倍——这就是「波」总是成对出现、求和按 $\bigl|\Imm\rho\bigr|$ 对称取极限的原因。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：围道移项时四组奇点各贡献哪一项（留数清单逐项对照）</summary><div class="ch1-proof-body">
+      <p>把 $\log\zeta(s)=\sum_p\sum_m\frac1m p^{-ms}$ 用 Hadamard 乘积改写后，$\frac{x^s}{s}\log\zeta(s)$ 的奇点只可能在 $s=1,\ \rho,\ 0,\ -2,-4,\dots$（<span class="ch1-tag">可跳过</span> 留数计算，跳过不影响主线）。逐项对照：</p>
+      <p><strong>① $s=1$</strong>：$\zeta$ 的极点，$-\zeta'/\zeta$ 留数 $+1$，贡献主项 $\Li(x)$（上一块已验算其阶为 $x/\log x$）。</p>
+      <p><strong>② 每个非平凡零点 $\rho$</strong>：$\zeta$ 的零点，$-\zeta'/\zeta$ 留数 $-1$，贡献 $-\Li(x^{\rho})$（负号来自零点、指数 $x^{\rho}$ 来自 $\frac{x^s}{s}$ 在 $s=\rho$ 处的值，再对 $\rho$ 积分得到 $\operatorname{Ei}(\rho\log x)$）。</p>
+      <p><strong>③ $s=0$</strong>：$\zeta(0)=-\tfrac12$，$\log\zeta(0)=\log\tfrac12=-\log 2$，贡献常数 $-\log 2$。</p>
+      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：每项贡献 $-\frac{x^{-2k}}{2k}$（$k\ge1$）；把这些几何型的项求和，正好化成 $\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$（用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 逐项积分，几何级数 + 换元）。对大 $x$ 它 $=\bigO(1/x)$。$\square$</p>
+      <p>四项的「地址」都在第二章的零点表上：极点 $1$、非平凡零点 $\rho$、$0$、负偶平凡零点。显式公式做的事，就是把这张表<strong>逐行翻译成时域的一项</strong>。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>「谱分解」的读法.</strong> 把 $\pit$ 想成一个信号：</p>
+    <div class="math display" data-tex="\pit\;=\;\underbrace{\Li(x)}_{\text{平滑趋势：直流分量}}\;+\;\underbrace{\sum_{\rho}\frac{x^{\Ree\rho}}{\bigl|\rho\bigr|}\cos\!\left(\Imm\rho\log x+\varphi_\rho\right)}_{\text{零点决定的交流分量}}\;+\;\text{小修正}."></div>
+    <p>零点就是素数分布的<strong>频谱</strong>：每个 $\rho$ 提供一个「音叉」，频率 $\Imm\rho$、振幅 $\frac{x^{\Ree\rho}}{\bigl|\rho\bigr|}$。黎曼猜想 $\Ree\rho=\tfrac12$ 意味着所有交流分量的振幅被压到 $\sqrt x$ 量级，素数序列因此「尽可能规则」。下面的实验可以直接拖 $\beta=\Ree\rho$ 看振幅怎么变。</p></div>
+    <figure class="ch1-figure">
+      <img src="assets/zeta-real.png" alt="实轴上 ζ(s) 的图像：s=1 处一阶极点，它是显式公式主项 Li(x) 的来源；负偶数是平凡零点，对应那个可忽略的积分项" loading="lazy">
+      <figcaption>第二章画过的 $\zeta(s)$：$s=1$ 的极点给出主项 $\Li(x)$，负偶数平凡零点给出 $\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$。真正决定波动的是不在实轴上的非平凡零点 $\rho$。</figcaption>
+    </figure>
+  </div>
+  <h3 class="ch1-subhead">动手实验 A · 零点波的振幅与频率</h3>
+  <div class="ch1-lab" data-lab="waves" aria-labelledby="labA3">
+    <h4 id="labA3">拖动 $\beta=\Ree\rho$ 与 $\gamma=\Imm\rho$，看一项零点波随 $x$ 的相对振幅</h4>
+    <p class="ch1-labnote">蓝线是包络 $x^{\beta-1}$（相对振幅），红色虚线是 $\cos(\gamma\log x)$ 调制的实际波。$\beta=1$ 时振幅与主项同阶、素数定理失效；$\beta=\tfrac12$（RH）时误差降到 $\sqrt x$ 量级。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§3.5</p><h2 id="s5">Möbius 反演：从 $J$ 回到 $\pit$</h2><p class="ch1-deck">本章要给出完整证明的核心：把 $\sum_{d\mid k}\mu(d)=[k=1]$ 与二重求和换序逐步写开。</p></div>
+  <div class="ch1-prose">
+    <p>§3.1 定义了算子 $(Tf)(x)=\sum_{n\ge1}\frac1n f\!\left(x^{1/n}\right)$，且 $J=T\pi$。现在要把它<strong>求逆</strong>：已知 $J$，把 $\pit$ 解出来。</p>
+    <p><strong>定义（Möbius 函数 $\mu$）.</strong></p>
+    <div class="math display" data-tex="\mu(1)=1,\qquad \mu(p_1\cdots p_r)=(-1)^r\ (p_i\ \text{互异素数}),\qquad \mu(n)=0\ \text{若存在}\ p^2\mid n."></div>
+    <p>例如 $\mu(1)=1,\ \mu(2)=\mu(3)=-1,\ \mu(4)=0,\ \mu(6)=1,\ \mu(12)=0$。它只取 $0,\pm1$。</p>
+    <p><strong>定理 3.3（Möbius 反演）.</strong></p>
+    <div class="math display" data-tex="\pit=\sum_{n=1}^{\infty}\frac{\mu(n)}{n}\,J\!\left(x^{1/n}\right)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：基本恒等式 $\sum_{d\mid k}\mu(d)=[k=1]$（二项式定理 + 子集计数）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：$\mu$ 是积性的.</strong> 若 $\gcd(a,b)=1$，则 $a,b$ 的素因子集合互不相交。若 $a$ 或 $b$ 含平方因子，则 $ab$ 也含，两边都为 $0$；否则 $a=p_1\cdots p_r$、$b=q_1\cdots q_s$（两组素数互异），$ab$ 有 $r+s$ 个互异素因子，故</p>
+      <div class="math display" data-tex="\mu(ab)=(-1)^{r+s}=(-1)^r(-1)^s=\mu(a)\mu(b)."></div>
+      <p>这一步只用乘法原理（概率统计里的「分步计数」）与指数运算法则。</p>
+      <p><strong>第 2 步：写出 $k$ 的因子中 $\mu\ne0$ 的那些.</strong> 设 $k&gt;1$ 的标准分解为 $k=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1$，$a_i\ge1$）。因子 $d\mid k$ 形如 $d=p_1^{b_1}\cdots p_r^{b_r}$，$0\le b_i\le a_i$。$\mu(d)\ne0$ 当且仅当每个 $b_i\in\{0,1\}$（否则有 $p_i^2\mid d$）。所以这样的 $d$ 与集合 $\{1,\dots,r\}$ 的<strong>子集</strong>一一对应：选 $j$ 个素数（$b_i=1$）就得到一个 $\mu(d)=(-1)^j$ 的因子，且恰有 $\binom{r}{j}$ 个。</p>
+      <p><strong>第 3 步：求和并用二项式定理.</strong></p>
+      <div class="math display" data-tex="\sum_{d\mid k}\mu(d)=\sum_{j=0}^{r}\binom{r}{j}(-1)^j=(1-1)^r."></div>
+      <p>这里 $(1-1)^r=\sum_{j=0}^r\binom rj 1^{r-j}(-1)^j$ 正是二项式定理（高数 / 概率统计里的二项分布归一化）。当 $k&gt;1$ 时 $r\ge1$，故 $(1-1)^r=0$；当 $k=1$ 时没有素因子（$r=0$），空和只有 $d=1$ 一项，$\sum_{d\mid1}\mu(d)=\mu(1)=1$。合起来就是</p>
+      <div class="math display" data-tex="\sum_{d\mid k}\mu(d)=[k=1]\quad\text{即}\quad 1\ (k=1),\ \ 0\ (k&gt;1).\qquad\square"></div>
+      <p>另一种等价说法（线代类比）：记 $(f*g)(k)=\sum_{d\mid k}f(d)g(k/d)$ 为 Dirichlet 卷积，则上式就是 $\mu*1=\varepsilon$（$\varepsilon(1)=1$、其余为 $0$），即 $\mu$ 是常值函数 $1$ 的<strong>卷积逆</strong>——和上三角矩阵求逆完全平行。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：Möbius 反演定理 3.3（二重求和换序，逐步写开）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：插入 $J$ 的定义.</strong> 由 $J(y)=\sum_{m\ge1}\frac1m\pi\!\left(y^{1/m}\right)$，取 $y=x^{1/n}$ 得 $J\!\left(x^{1/n}\right)=\sum_{m\ge1}\frac1m\pi\!\left(x^{1/(nm)}\right)$。于是</p>
+      <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\,\pi\!\left(x^{1/(nm)}\right)."></div>
+      <p>用了一次分配律：$\frac{\mu(n)}{n}\cdot\frac1m=\frac{\mu(n)}{nm}$。</p>
+      <p><strong>第 2 步：说明二重和其实是有限和.</strong> 对固定 $x&gt;1$，当 $x^{1/(nm)}&lt;2$ 即 $nm&gt;\frac{\log x}{\log 2}$ 时 $\pi\!\left(x^{1/(nm)}\right)=0$（最小的素数幂是 $2$）。所以只有有限多对 $(n,m)$ 有贡献，下面的重排只是<strong>有限和的加法交换律与结合律</strong>，<strong>不需要一致收敛</strong>——这正是本章敢说「完整证明」的原因。</p>
+      <p><strong>第 3 步：按 $k=nm$ 重标号.</strong> 把每一对 $(n,m)$ 用乘积 $k=nm$ 归类：固定 $k$，满足 $nm=k$ 的 $n$ 恰好是 $k$ 的正因子（$m=k/n$）。于是</p>
+      <div class="math display" data-tex="\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi\!\left(x^{1/(nm)}\right)=\sum_{k\ge1}\left(\sum_{n\mid k}\frac{\mu(n)}{k}\right)\pi\!\left(x^{1/k}\right)."></div>
+      <p>这里把 $\frac{\mu(n)}{nm}$ 换成了 $\frac{\mu(n)}{k}$（因为 $nm=k$），并把 $\pi\!\left(x^{1/(nm)}\right)$ 换成 $\pi\!\left(x^{1/k}\right)$。内层是对所有 $n\mid k$ 求和，$\pi$ 那一项与 $n$ 无关，可以提到内层外面（分配律）。</p>
+      <p><strong>第 4 步：代入基本恒等式.</strong> 内层 $=\frac1k\sum_{n\mid k}\mu(n)=\frac1k[k=1]$（上一块的结论）。所以除了 $k=1$，所有项都是 $0$。</p>
+      <p><strong>第 5 步：只剩 $k=1$.</strong> 此时 $n=1,m=1$，$\frac{\mu(1)}{1}=1$，$\pi\!\left(x^{1/1}\right)=\pit$。故</p>
+      <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\frac{\mu(1)}{1}\,\pi\!\left(x^{1/1}\right)=\pit.\qquad\square"></div>
+      <p>全程只用了：$J$ 的定义、分配律、有限和重标号（加法交换律）、$\mu$ 的基本恒等式。没有任何复分析，也没有无穷级数收敛的麻烦。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：截断估计 $\sum_{n\le N}\frac{\bigl|\mu(n)\bigr|}{n}\le1+\log N$（积分比较 + 夹逼）</summary><div class="ch1-proof-body">
+      <p>讲义里「收敛性由 $\sum|\mu(n)|/n$ 的截断估计保证」指的是把显式公式代入反演后那个<strong>无穷</strong>级数 $R(x)$ 的合法性。这里把估计补完整。因为 $\bigl|\mu(n)\bigr|\le1$：</p>
+      <div class="math display" data-tex="\sum_{n\le N}\frac{\bigl|\mu(n)\bigr|}{n}\le\sum_{n\le N}\frac1n."></div>
+      <p>对调和级数用<strong>积分比较</strong>（高数）：函数 $t\mapsto\frac1t$ 递减，故对 $n\ge2$，$\frac1n\le\int_{n-1}^{n}\frac{\dd t}{t}$，累加得</p>
+      <div class="math display" data-tex="\sum_{n=2}^{N}\frac1n\le\int_1^{N}\frac{\dd t}{t}=\log N,\qquad\text{于是}\qquad \sum_{n\le N}\frac1n\le1+\log N."></div>
+      <p>再由夹逼（$0\le$ 部分和 $\le1+\log N$ 且每项非负），任意尾和 $\sum_{n&gt;N}\frac{\mu(n)}{n}\pi\!\left(x^{1/n}\right)$ 在固定 $x$ 下其实从某项起恒为 $0$（因为 $\pi\!\left(x^{1/n}\right)$ 在 $x^{1/n}&lt;2$ 时为 $0$），所以 $R(x)$ 的收敛性是<strong>自动</strong>的。$\square$</p>
+    </div></details>
+    <p>把显式公式 (§3.4) 代入定理 3.3，得到常用的「主项 + 波动」写法：</p>
+    <div class="math display" data-tex="\pit=\underbrace{\sum_{n\ge1}\frac{\mu(n)}{n}\Li\!\left(x^{1/n}\right)}_{R(x)}\;-\;\sum_{n\ge1}\frac{\mu(n)}{n}\sum_{\rho}\Li\!\left(x^{\rho/n}\right)\;+\;\bigO(1)."></div>
+    <p>第一项 $R(x)=\sum_{n\ge1}\frac{\mu(n)}{n}\Li\!\left(x^{1/n}\right)$ 是「不含零点信息」的最佳平滑近似，数值上比 $\Li(x)$ 更贴近 $\pit$；第二项才是零点带来的波动。这也解释了为什么实验里 $R(x)$ 常常比 $\Li(x)$ 更准。</p>
+    <div class="ch1-note warn"><p><strong>为什么这一节是「核心」.</strong> 前面三节的反演、围道移项、留数清单都标了「可跳过」——它们是复分析的结构性工具。而 Möbius 反演是<strong>纯离散</strong>的：定义 $\mu$、证 $\sum_{d\mid k}\mu(d)=[k=1]$、把二重求和换序，三步都在有限和里完成，读者用学过的东西就能一步步验算。这也是本章唯一能在 Lean 里从头证明的部分（§3.7）。</p></div>
+  </div>
+  <h3 class="ch1-subhead">动手实验 B · Möbius 函数与 $\sum_{d\mid n}\mu(d)=[n=1]$</h3>
+  <div class="ch1-lab" data-lab="mobius" aria-labelledby="labB3">
+    <h4 id="labB3">拖动 $n$，列出它的所有因子 $d$、对应的 $\mu(d)$，验证因子和是否等于 $[n=1]$</h4>
+    <p class="ch1-labnote">$n=12$ 时因子是 $1,2,3,4,6,12$，$\mu$ 依次是 $1,-1,-1,0,1,1$，和为 $0$；只有 $n=1$ 时和为 $1$。这正是定理 3.3 第 4 步要用的恒等式。</p>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§3.6</p><h2 id="s6">误差项与黎曼猜想</h2><p class="ch1-deck">由 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$ 读出 RH 的分量：von Koch 等价、Littlewood 变号、数值表。</p></div>
+  <div class="ch1-prose">
+    <p>显式公式里零点求和的大小主要由 $\max_\rho\Ree\rho$ 决定，因为 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$（§3.4 已证）。若 RH 成立，$\Ree\rho=\tfrac12$，粗略计数（用零点计数 $N(T)$）给出 $\sum_\rho\bigl|\Li(x^{\rho})\bigr|\lesssim\sqrt x\,\log x$，于是得到 <strong>von Koch 1901</strong> 的等价命题：</p>
+    <div class="math display" data-tex="\mathrm{RH}\iff\pit=\Li(x)+\bigO\!\left(\sqrt{x}\log x\right)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：RH 下 $\sum_\rho\bigl|\Li(x^\rho)\bigr|\lesssim\sqrt x\log x$ 的粗略计数（分部积分 + 比较）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：单点估计.</strong> RH 下 $\rho=\tfrac12+\iu\gamma$。把 $\Li(x^\rho)=\int_0^x\frac{t^{\rho-1}}{\log t}\dd t$ 分部积分（取 $u=\frac1{\log t}$、$\dd v=t^{\rho-1}\dd t$，则 $v=\frac{t^\rho}{\rho}$）：</p>
+      <div class="math display" data-tex="\Li(x^\rho)=\frac{x^\rho}{\rho\log x}+\bigO\!\left(\frac{x^{1/2}}{\bigl|\rho\bigr|(\log x)^2}\right),\qquad \bigl|\Li(x^\rho)\bigr|\lesssim\frac{x^{1/2}}{\bigl|\rho\bigr|\log x}."></div>
+      <p>用到 $\bigl|t^{\rho}\bigr|=t^{1/2}$（§3.4）与 $\bigl|\rho\bigr|\approx\bigl|\gamma\bigr|$。</p>
+      <p><strong>第 2 步：把零点按高度分组.</strong> 用第二章的 Riemann–von Mangoldt 计数</p>
+      <div class="math display" data-tex="N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T),"></div>
+      <p>故高度在 $[T,2T]$ 里的零点个数 $\approx N(2T)-N(T)\approx\frac{T}{2\pi}\log T$（对数函数为主项）。按等比区间 $T=2^j$ 分组，第 $j$ 组对 $\sum\frac{1}{\bigl|\rho\bigr|}$ 的贡献约 $\frac{N(2^{j+1})-N(2^j)}{2^j}\approx\frac{\log 2^j}{2\pi}\approx\frac{j}{2\pi}$。</p>
+      <p><strong>第 3 步：换成积分并夹逼（分部积分）.</strong> 把分组求和写成 Stieltjes 积分 $\sum_\rho\frac{1}{\bigl|\rho\bigr|}\approx\int_1^\infty\frac{\dd N(t)}{t}$，分部积分得 $\int_1^T\frac{N(t)}{t^2}\dd t\approx\int_1^T\frac{\log t}{2\pi t}\dd t=\frac{(\log T)^2}{4\pi}$。取截断 $T\approx x$（超过 $x$ 的零点贡献指数小，<span class="ch1-tag">可跳过</span> 截断估计，跳过不影响主线），得 $\sum_\rho\frac{1}{\bigl|\rho\bigr|}=\bigO(\log^2 x)$；代回第 1 步的 $\frac{\sqrt x}{\log x}$ 因子：</p>
+      <div class="math display" data-tex="\sum_\rho\bigl|\Li(x^\rho)\bigr|\lesssim\frac{\sqrt x}{\log x}\cdot\log^2 x=\sqrt x\,\log x.\qquad\square"></div>
+      <p>这就是 von Koch 里 $\bigO(\sqrt x\log x)$ 的来源：零点全部落在 $\Ree\rho=\tfrac12$ 时，所有「波」的振幅之和被压到 $\sqrt x$ 量级。</p>
+    </div></details>
+    <p>不假设 RH 时，已知最好的<strong>无条件</strong>误差项来自 Korobov–Vinogradov 零自由区域：</p>
+    <div class="math display" data-tex="\pit=\Li(x)+\bigO\!\left(x\exp\left\{-c(\log x)^{3/5}(\log\log x)^{-1/5}\right\}\right)."></div>
+    <p>与 $\sqrt x$ 相比差距很大——这就是 RH 的分量：它把「波动的最大可能振幅」从接近 $x$ 压到 $\sqrt x$。</p>
+    <h3>数值表（数据由 <code>scripts/gen_data.py</code> 生成）</h3>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="π(x) 与两种近似">
+      <table class="ch1-table"><thead><tr><th>$x$</th><th>$\pit$</th><th>$\Li(x)$</th><th>$x/\log x$</th></tr></thead><tbody>
+        <tr><td>$100$</td><td>$25$</td><td>$29.1$</td><td>$21.7$</td></tr>
+        <tr><td>$1\,000$</td><td>$168$</td><td>$176.6$</td><td>$144.8$</td></tr>
+        <tr><td>$10\,000$</td><td>$1\,229$</td><td>$1\,245.1$</td><td>$1\,085.7$</td></tr>
+        <tr><td>$50\,000$</td><td>$5\,133$</td><td>$5\,165.5$</td><td>$4\,621.2$</td></tr>
+        <tr><td>$100\,000$</td><td>$9\,592$</td><td>$9\,628.8$</td><td>$8\,685.9$</td></tr>
+      </tbody></table>
+    </div>
+    <figure class="ch1-figure">
+      <img src="assets/prime-density.png" alt="π(x)、Li(x) 与 x/log x 的对比曲线：Li(x) 始终略高于 π(x)，x/log x 明显偏低" loading="lazy">
+      <figcaption>$\pit$、$\Li(x)$ 与 $x/\log x$ 的对比（与上图同一组数据）。在表列范围内 $\Li(x)$ 始终略大，$\Li(x)-\pit$ 看起来恒正；但 Littlewood 证明它会无穷多次变号。</figcaption>
+    </figure>
+    <div class="ch1-note warn"><p><strong>一个反直觉的事实（Littlewood 1914）.</strong> 在表格范围内 $\Li(x)&gt;\pit$，高斯、黎曼时代的所有数值都支持这一点。但 Littlewood 证明 $\Li(x)-\pit$ 会<strong>无穷多次变号</strong>；第一个变号点（Skewes 数）大得惊人。这说明「数值证据」在数论里必须小心使用：显式公式里那些 $\cos(\Imm\rho\log x)$ 的波叠加起来，迟早会把 $\Li-\pit$ 推到负的一侧。</p></div>
+    <ul class="ch1-timeline">
+      <li><strong>1859</strong> 黎曼：显式公式，把零点写成素数分布的频谱</li>
+      <li><strong>1896</strong> Hadamard、de la Vallée Poussin：$\Ree s=1$ 上无零点 $\Rightarrow$ 素数定理（第四章）</li>
+      <li><strong>1901</strong> von Koch：$\mathrm{RH}\iff\pit=\Li(x)+\bigO(\sqrt x\log x)$</li>
+      <li><strong>1914</strong> Littlewood：$\Li(x)-\pit$ 无穷多次变号</li>
+      <li><strong>1933 / 1955</strong> Skewes：给出第一个变号点的上界（后大幅缩小）</li>
+      <li><strong>1958</strong> Korobov、Vinogradov：最好的无条件零自由区域与误差项</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§3.7</p><h2 id="s7">本章的 Lean 形式化</h2><p class="ch1-deck">只有 Möbius 反演能从离散的有限和里从头证；Perron 反演与零点求和如实注明「未形式化」。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第三章数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>$\sum_{d\mid k}\mu(d)=[k=1]$</td><td><code>mobius_sum_divisors_twelve</code></td><td>本文件用 <code>native_decide</code> 机器检验</td></tr>
+      <tr><td>$\mu*1=\varepsilon$（卷积逆）</td><td><code>moebius_mul_coe_zeta</code></td><td>mathlib 已证，本文件引用</td></tr>
+      <tr><td>$\mu(1)=1,\ \mu(p)=-1$</td><td><code>moebius_apply_one</code>、<code>moebius_apply_prime</code></td><td>mathlib 引理</td></tr>
+      <tr><td>$\pit=\sum_n\frac{\mu(n)}{n}J(x^{1/n})$</td><td><code>MobiusInversionHolds</code> / <code>sum_eq_iff_sum_smul_moebius_eq</code></td><td>精确陈述 + 一行引用证明</td></tr>
+      <tr><td>$\mu$ 是常值 $1$ 的卷积逆</td><td><code>moebius_is_convolution_inverse</code></td><td>本文件定理（引用库）</td></tr>
+      <tr><td>欧拉乘积 / Dirichlet 级数</td><td><code>EulerProduct.eulerProduct_tprod</code></td><td><code>#check</code> 陈述</td></tr>
+      <tr><td>$\pit\sim x/\log x$（第一章 PNT）</td><td><code>Nat.isEquivalent_primeCounting</code></td><td>mathlib 已证</td></tr>
+      <tr><td>Perron 反演 / 显式公式 / 零点求和</td><td>无</td><td><strong>本项目不形式化</strong>，如实注明</td></tr>
+      <tr><td>$\mathrm{RH}\iff$ 误差 $\sqrt x\log x$</td><td>无</td><td>只陈述，未证明</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>逐句讲解：把 §3.5 的反演写成机器能查的命题</h3>
+    <p>mathlib 在 <code>ArithmeticFunction</code> 里把「Möbius 反演」封装成一条等价命题 <code>sum_eq_iff_sum_smul_moebius_eq</code>：它说 $g(n)=\sum_{i\mid n}f(i)$ 对所有 $n&gt;0$ 成立，当且仅当 $f(n)=\sum_{(d,m)}\mu(d)\,g(m)$。下面这段是本文件 <code>Chapter3.lean</code> 的核心：</p>
+    <div class="ch1-code"><pre><code>def MobiusInversionHolds : Prop :=
+  ∀ {f g : ℕ → ℤ},
+    (∀ n &gt; 0, ∑ i ∈ n.divisors, f i = g n) →
+      (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n)
+
+theorem mobiusInversionHolds : MobiusInversionHolds := by
+  intro f g h
+  exact (ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq.mp h)</code></pre></div>
+    <p>逐句看：<strong>①</strong> <code>∀ {f g : ℕ → ℤ}</code> 把两个算术函数（自然数到整数的函数）隐式量化，对应纸面上的 $f,g$；<strong>②</strong> <code>∑ i ∈ n.divisors, f i = g n</code> 就是 $g(n)=\sum_{i\mid n}f(i)$，对应 §3.5 里 $J=T\pi$ 的「累加」关系；<strong>③</strong> <code>n.divisorsAntidiagonal</code> 把因子对 $(d,\,n/d)$ 一次摆出来，正好是我们在第 3 步「按 $k=nm$ 重标号」时同时用到的 $n$ 与 $m=k/n$；<strong>④</strong> <code>μ x.1 • g x.2</code> 里 <code>•</code> 是整数对整数的标量乘法，就是系数 $\mu(d)$；<strong>⑤</strong> 证明只有两行：<code>intro</code> 引入假设，<code>exact ... .mp h</code> 把 mathlib 等价命题的「正向」取出来。整章没有 <code>sorry</code>、没有 <code>axiom</code>。</p>
+    <p>再看基本恒等式在 $n=12$ 处的机器检验，它对应 §3.5 实验 B 里那一列 $\mu$ 值：</p>
+    <div class="ch1-code"><pre><code>theorem mobius_sum_divisors_twelve :
+    (∑ d ∈ (12 : ℕ).divisors, μ d) = (0 : ℤ) := by
+  native_decide</code></pre></div>
+    <p><code>native_decide</code> 会把 <code>(12 : ℕ).divisors</code> 这个有限集合展开、逐个算 <code>μ d</code> 再求和，内核直接验证结果为 <code>0</code>——和手写 $1-1-1+0+1+1=0$ 是同一件事，只是由机器枚举。下面这段来自 <code>Moebius.lean</code>，给出等价命题的 <code>↔</code> 形式（纸面定理 3.3 是它的连续版本）：</p>
+    <div class="ch1-code"><pre><code>example {f g : ℕ → ℤ} :
+    (∀ n &gt; 0, ∑ i ∈ n.divisors, f i = g n) ↔
+      (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
+  ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>native_decide</code> 能判定 $\sum_{d\mid12}\mu(d)=0$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：列出 $12$ 的全部因子（有限枚举）.</strong> $12=2^2\cdot3$，因子是 $1,2,3,4,6,12$（共 $6$ 个，由指数 $b_1\in\{0,1,2\}, b_2\in\{0,1\}$ 组合得到，用乘法原理）。</p>
+      <p><strong>第 2 步：逐个算 $\mu$.</strong> 由定义：$\mu(1)=1$；$\mu(2)=-1,\ \mu(3)=-1$（单素数）；$\mu(4)=0$（因 $2^2\mid4$）；$\mu(6)=(-1)^2=1$（两互异素数）；$\mu(12)=0$（因 $2^2\mid12$）。</p>
+      <p><strong>第 3 步：求和（加法结合律）.</strong></p>
+      <div class="math display" data-tex="1+(-1)+(-1)+0+1+1=0."></div>
+      <p>每一步都是有限步的初等运算，命题是<strong>可判定的</strong>（<code>Decidable</code>），所以 <code>native_decide</code> 把这段代码编译后直接跑出 <code>true</code>，不需要任何证明脚本。$\square$</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的 Perron 反演、围道移项、Hadamard 乘积的严格形式、以及 von Koch 等价，<strong>都没有</strong>在本项目的 Lean 文件里重新证明：它们依赖复分析，mathlib 里也没有现成的「显式公式」定理。把「引用库定理」说成「我们证明了」是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。§3.5 的 Möbius 反演之所以能完整形式化，正因为它是纯离散、纯有限和的。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch3,moebius,ch1" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§3.8</p><h2 id="s8">小结与习题</h2><p class="ch1-deck">把本章的结论压成一张表，再用 5 道习题把「换序」「二项式定理」「共轭」亲手过一遍。</p></div>
+  <div class="ch1-prose">
+    <p>本章的输出可以压缩成两行：</p>
+    <div class="math display" data-tex="J_0(x)=\Li(x)-\sum_{\rho}\Li\!\left(x^{\rho}\right)-\log 2+\int_x^{\infty}\frac{\dd t}{t(t^2-1)\log t}."></div>
+    <div class="math display" data-tex="\pit=\sum_{n\ge1}\frac{\mu(n)}{n}\,J\!\left(x^{1/n}\right),\qquad R(x)=\sum_{n\ge1}\frac{\mu(n)}{n}\Li\!\left(x^{1/n}\right)."></div>
+    <p>再加上第二章的 Hadamard 乘积，闭环就合上了：</p>
+    <div class="math display" data-tex="\underbrace{\prod_p(1-p^{-s})^{-1}}_{\text{素数}}\ \xrightarrow{\ \log\ }\ \underbrace{\log\zeta(s)}_{\text{解析对象}}\ \xrightarrow{\ \text{Hadamard}\ }\ \underbrace{\sum_{\rho}}_{\text{零点}}\ \xrightarrow{\ \text{Perron}\ }\ \underbrace{J_0(x)\ \to\ \pit}_{\text{素数（回来）}}."></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第三章结论一览">
+      <table class="ch1-table"><thead><tr><th>工具</th><th>做了什么</th><th>证明状态</th></tr></thead><tbody>
+        <tr><td>$J(x)=\sum_{p^m\le x}\frac1m$</td><td>把 $\pit$ 的阶梯换成有干净 Dirichlet 级数的加权计数</td><td>本章完整证明（有限和换序）</td></tr>
+        <tr><td>$-\zeta'/\zeta=\sum\Lmb(n)n^{-s}$</td><td>把素数装进对数导数，列出极点清单</td><td>本章完整证明（逐项求导 + 唯一分解）</td></tr>
+        <tr><td>Perron 反演</td><td>$\log\zeta(s)\to J_0(x)$，频域变时域</td><td>结构证明（留数 / 围道，标可跳过）</td></tr>
+        <tr><td>显式公式四项</td><td>主项 $\Li$、零点波、$-\log2$、平凡零点积分</td><td>逐项解释 + 实数验算</td></tr>
+        <tr><td>Möbius 反演</td><td>$\sum_{d\mid k}\mu(d)=[k=1]$ 与二重求和换序</td><td><strong>本章核心，完整证明</strong>，Lean 已形式化</td></tr>
+        <tr><td>von Koch</td><td>$\mathrm{RH}\iff\pit=\Li(x)+\bigO(\sqrt x\log x)$</td><td>粗略计数 + 陈述</td></tr>
+      </tbody></table>
+    </div>
+    <h3 class="ch1-subhead">习题（含提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof" open><summary>习题 1 · 手工验证 $J(x)=\sum_{p^m\le x}\frac1m$ 在 $x=10$ 处的值</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 按定义 $J(10)=\sum_{n\ge1}\frac1n\pi(10^{1/n})$：$n=1$ 给 $\pi(10)=4$，$n=2$ 给 $\frac12\pi(\sqrt{10})=\frac12\cdot2=1$，$n=3$ 给 $\frac13\pi(10^{1/3})=\frac13\cdot2=\frac23$，其余为 $0$，合计 $4+1+\frac23$。再按 $\sum_{p^m\le10}\frac1m$ 直接数：素数 $2,3,5,7$ 各贡献 $1$，$4=2^2,9=3^2$ 各 $\frac12$，$8=2^3$ 给 $\frac13$，两者应相等。注意这是有限和，不用考虑收敛。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 2 · 用二项式定理补完 $\sum_{d\mid12}\mu(d)=0$ 的每一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $12=2^2\cdot3$，故 $r=2$ 个互异素因子。$\mu(d)\ne0$ 的因子对应 $\{2,3\}$ 的子集：$\varnothing,\{2\},\{3\},\{2,3\}$，个数 $\binom20+\binom21+\binom21+\binom22=1+2+2+1=6$，加权 $\sum_{j=0}^{2}\binom2j(-1)^j=1-2+1=0=(1-1)^2$。再对照实验 B 里 $n=12$ 的 $\mu$ 列。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 3 · 证明 $\mu(ab)=\mu(a)\mu(b)$（$\gcd(a,b)=1$），并说 $S(k)=\sum_{d\mid k}\mu(d)$ 也积性</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 分三种情况：若 $a$ 或 $b$ 含平方因子，则 $ab$ 也含，两边都 $0$；否则 $a,b$ 是互不相交的素数集合之积，$\mu(ab)=(-1)^{r+s}$ 而 $\mu(a)\mu(b)=(-1)^r(-1)^s$，相等。再用「积性函数的因子和仍积性」（把 $k$ 的因子按互素的两部分拆开，用分配律）得 $S(p^a)=1+\mu(p)=0$，于是 $S(k)=0$ 只要 $k&gt;1$。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 4 · 在 Möbius 反演的二重求和里，说明「固定 $k$、$n$ 跑遍 $k$ 的因子」这一步为什么合法</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 原式 $\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi(x^{1/(nm)})$。令 $k=nm$：给定 $k$，$n$ 必须是 $k$ 的因子且 $m=k/n$，反之每个 $n\mid k$ 给出唯一一对 $(n,k/n)$。这是有限集合上的双射（重标号），再对 $k$ 分组就是加法结合律。关键是 $x^{1/(nm)}&lt;2$ 时 $\pi=0$，所以只有有限多对 $(n,m)$，重排完全合法。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 5 · 由 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$ 说明为什么 RH 会把误差压到 $\sqrt x$ 量级</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 写 $\rho=\beta+\iu\gamma$，$x^\rho=x^\beta\ee^{\iu\gamma\log x}$，故 $\bigl|x^\rho\bigr|=x^\beta$。若 $\beta$ 最大能到 $1$，则零点波与主项 $\Li(x)\sim x/\log x$ 同阶，素数定理失效；RH 说所有 $\beta=\tfrac12$，于是每项波振幅 $\approx x^{1/2}/\bigl|\rho\bigr|$，求和后得 $\sqrt x\log x$。再想想 Littlewood 变号为什么与此不矛盾：这些 $\cos(\gamma\log x)$ 的波叠加起来会改变符号，但振幅仍被 $\sqrt x$ 控制。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

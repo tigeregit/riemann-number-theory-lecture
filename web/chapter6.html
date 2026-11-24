@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第六章：为什么形式化，以及怎样开始。信任模型、Curry–Howard 命题即类型、Lean 4 环境与第一个能编译的文件，附完整逐步推导与 Lean 源码。">
+<title>第六章 · 为什么形式化，以及怎样开始</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="6">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§6.1 在做什么</a>
+      <a href="#ch-2">§6.2 命题即类型</a>
+      <a href="#ch-3">§6.3 信任清单</a>
+      <a href="#ch-4">§6.4 环境</a>
+      <a href="#ch-5">§6.5 第一个文件</a>
+      <a href="#ch-6">§6.6 三个命令</a>
+      <a href="#ch-7">§6.7 战术与目标</a>
+      <a href="#ch-8">§6.8 Lean</a>
+      <a href="#ch-9">§6.9 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第六章 · 独立详解版</p>
+  <h1 id="ch-title">为什么形式化，以及怎样开始</h1>
+  <p class="ch1-sub">把「显然」变成内核能检查的证明项，再写出第一个能编译的 Lean 文件</p>
+  <p class="ch1-lead">前五章里我们多次说「这一步需要一致收敛」<span class="ch1-tag">可跳过</span>、「这个乘积由 Hadamard 分解补证」<span class="ch1-tag">可跳过</span>：这两个名词只属于前几章，跳过不影响本章主线。纸面上欠着的步骤可以含糊过去，机器却不会替你「显然」。本章把讲义里被「显然」「计算可得」「由计算得出」跳过的地方<strong>全部展开成逐步推导</strong>，每一步写明用的是归纳、分配律、换元、夹逼还是卷积；然后装好 Lean 4 环境、逐行读第一个文件、学会看目标状态，最后交出一个没有 <code>sorry</code>、没有 <code>axiom</code> 的 <code>Chapter6.lean</code>。读懂它不需要任何新数学，只需要函数、集合、数学归纳法。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从信任模型开始 ↓</a><a class="ch1-btn" href="#ch-8">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§6.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先把全章要走的路摆出来，再把所有陌生名词翻译成你学过的东西。</p></div>
+  <div class="ch1-prose">
+    <p>全章链条（每一步的目的写在括号里）：</p>
+    <div class="math display" data-tex="\text{纸面命题}\ \xrightarrow{\ \text{写成}\ \mathrm{Prop}\ }\ \text{类型}\ \xrightarrow{\ \text{战术}\ \mathrm{by}\ }\ \text{证明项}\ \xrightarrow{\ \text{内核核对}\ }\ \text{定理}\ \xrightarrow{\ \text{引用}\ }\ \text{下一条}."></div>
+    <p>本章真正用到的数学只有四样：<strong>集合与函数、映射的复合、数学归纳法、乘法分配律</strong>，全在高数、线代、概率统计里出现过。Lean 那边看着陌生的名词，下面逐条翻成这些老朋友。</p>
+    <div class="math display" data-tex="\boxed{\;\text{命题}=\text{类型},\qquad \text{证明}=\text{这个类型的一个项},\qquad \text{正确性}=\text{类型核对通过}\;}"></div>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong> 每条都给「用学过的东西怎么理解」。这些名词在正文第一次出现时都带 <span class="ch1-tag">可跳过</span> 标记，它们只解释机器在做什么，<strong>跳过不影响主线</strong>——本章主线是：装好环境 → 写第一个能编译的文件 → 读懂目标状态 → 用战术把目标消掉。</p>
+      <p>· <strong>类型 Type、依赖类型、类型论</strong>（§6.2）：把「类型」当「集合」，$n:\mathbb{N}$ 就是 $n\in\mathbb{N}$；<strong>依赖类型</strong>像「每个参数 $x$ 配一个自己的集合 $P(x)$」，类比概率里条件分布 $f(x\mid\theta)$ 随参数 $\theta$ 变；$P\to Q$ 就是从集合 $P$ 到集合 $Q$ 的函数全体。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>可信内核 kernel、证明项</strong>（§6.1）：内核像一台只会做一件事的验算器——检查你交上来的项的类型对不对，类似线代里只核对 $Ax=b$ 是否成立（做一次乘法，不解释）；它不像人那样「理解」证明。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Curry–Howard / 命题即类型</strong>（§6.2）：把「$P$ 成立」看成「集合 $P$ 非空」；$P\land Q$ 就是笛卡尔积 $P\times Q$（线代里的直积），元素是序对 $\langle h_P,h_Q\rangle$；$P\lor Q$ 是不交并，元素是左右标签之一。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>$\lambda$ 演算、$\beta$-归约</strong>（§6.2）：$\lambda$ 项就是「函数 $x\mapsto f(x)$」；$\beta$-归约就是高数里的换元代入，把 $a$ 代进 $f(u)$ 得到 $f(a)$，一步都不多。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>归纳类型、归纳法 induction</strong>（§6.2、§6.5）：就是数学归纳法。$\mathbb{N}$ 由 $0$ 与后继 $\mathrm{succ}$ 生成，证 $\forall n,\ P(n)$ 只要证 $P(0)$ 与 $P(n)\Rightarrow P(n+1)$，和高数里证不等式一模一样。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>Decidable / 可判定、native_decide、编译器</strong>（§6.3、§6.5）：可判定命题像「$n\le 5$ 吗」这种代数字就能给是/否的判断题，有限样本空间里逐一枚举即可；native_decide 把它编译成机器码跑得快，多信任一层编译器，像用计算器验算。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Finset、filter、命名空间 namespace、InfoView / goal state</strong>（§6.4、§6.5、§6.7）：Finset 是有限集合（概率里的有限样本空间），filter 是挑子集（取事件 $A\subset\Omega$）；命名空间像给函数加前缀避免重名；目标状态就是做题时「已知写上面、求证写下面」的那张纸，跳过编辑器也能读本章印出来的版本。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Presburger 算术 / omega</strong>（§6.7）：只含加法与 $\le$ 的整数运算，类比解一次不等式组 $2x+1\le7$ 那套，机器自动做。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>公理：经典选择、命题外延、商类型；opaque / unsafe / implemented_by</strong>（§6.3）：类比概率论默认「可测集可取并、交、补」、线代默认「向量空间有基」——写进系统底层的默认规则，不是证出来的；opaque 像只告诉你定义域和值域、不告诉你公式，unsafe 像抄近路的执行技巧。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Dirichlet 卷积、Möbius 函数 $\mu$</strong>（§6.7）：卷积就是「把两个数列按因子配对相乘再求和」，类比概率里两个独立随机变量和的分布卷积；$\mu$ 只在无平方因子的数上非零。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>一致收敛、全纯 / 亚纯、留数、Perron / Mellin 反演、拓扑、群特征、二次剩余、Stirling、Hadamard 分解、随机矩阵、Tauberian 定理、自伴算子</strong>（前五章与后续章节）：统一类比成「高数里含参变量积分求导」那种需要额外技术条件的工具；本章一个都不用，信任清单只要求把它们写成显式假设，因此全部跳过也不影响本章主线。<span class="ch1-tag">可跳过</span></p>
+      <p>另外，本章第一次出现的记号都在下面表里给定义；$P,Q$ 恒表示命题，$p$ 恒表示素数，$\mathbb{N}$ 是自然数、$\mathbb{Z}$ 是整数、$\mathbb{Q}$ 是有理数，$\vdash$ 读作「求证」。</p>
+    </div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+      <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+        <tr><td>$P,Q:\mathrm{Prop}$</td><td>命题，机器里当作类型</td><td>§6.2</td></tr>
+        <tr><td>$p:P$</td><td>「$p$ 是 $P$ 的证明」，即类型为 $P$ 的项</td><td>§6.2</td></tr>
+        <tr><td>$P\land Q$</td><td>$\mathrm{And}\ P\ Q$，项是 $\langle h_P,h_Q\rangle$</td><td>§6.2</td></tr>
+        <tr><td>$P\to Q$</td><td>函数类型（蕴含），项是函数</td><td>§6.2</td></tr>
+        <tr><td>$\mathrm{False}$</td><td>没有任何证明项的空命题</td><td>§6.2</td></tr>
+        <tr><td>$\neg P$</td><td>$P\to\mathrm{False}$ 的缩写</td><td>§6.2</td></tr>
+        <tr><td>$\forall x,\ P(x)$</td><td>依赖函数类型，项是 $\mathrm{fun}\ x\Rightarrow\cdots$</td><td>§6.2</td></tr>
+        <tr><td>$\exists x,\ P(x)$</td><td>存在，项是 $\langle x,h\rangle$</td><td>§6.2</td></tr>
+        <tr><td>$\lambda h.\ h$</td><td>恒等函数，类型是 $P\to P$</td><td>§6.2</td></tr>
+        <tr><td>$\vdash$</td><td>目标状态里「求证」后面的标记</td><td>§6.7</td></tr>
+        <tr><td>$\mathrm{by}\ \cdots$</td><td>战术脚本，负责造出证明项</td><td>§6.2</td></tr>
+        <tr><td>$\mathbb{N},\ \mathrm{Finset}$</td><td>自然数类型、有限集合类型</td><td>§6.5</td></tr>
+        <tr><td>$\mathrm{Nat.Prime}\ p$</td><td>「$p$ 是素数」这个 $\mathrm{Prop}$</td><td>§6.5</td></tr>
+        <tr><td>$\mu(d)$</td><td>Möbius 函数</td><td>§6.7</td></tr>
+        <tr><td>$\mathrm{decide}/\mathrm{norm\_num}/\mathrm{omega}/\mathrm{ring}$</td><td>四种战术</td><td>§6.5、§6.7</td></tr>
+        <tr><td>查类型 / 打印 / 求值 命令</td><td>Lean 的三条命令</td><td>§6.6</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§6.1</p><h2 id="s1">形式化到底在做什么</h2><p class="ch1-deck">纸面写「显然」，机器要一个能被内核核对的证明项；先看差别，再补上讲义里跳过的理由。</p></div>
+  <div class="ch1-prose">
+    <p>传统讲义里写「显然 $p\mid n!$」，读者自己补上理由；在 Lean 里，这句话必须变成一个<strong>证明项</strong> <span class="ch1-tag">可跳过</span>，交给<strong>可信内核</strong> <span class="ch1-tag">可跳过</span>逐条检查。内核只做类型核对，跳过它怎么实现的解释并不影响本章主线：你只要会写 <code>by</code> 后面的战术、读懂目标状态就够了。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="纸面数学与形式化数学对照">
+      <table class="ch1-table"><thead><tr><th>纸面数学</th><th>形式化数学</th><th>为什么较真</th></tr></thead><tbody>
+        <tr><td>命题用自然语言书写</td><td>命题是类型 <code>Prop</code></td><td>类型写错，整段推导无从谈起</td></tr>
+        <tr><td>「显然」「同理可证」</td><td>必须给出 <code>by ...</code> 的证明项</td><td>欠着的步骤必须显式出现</td></tr>
+        <tr><td>引用文献（卷、页、定理号）</td><td>引用库定理（有确定的名字与类型）</td><td>名字与类型都可被机器查到</td></tr>
+        <tr><td>人来判断对错</td><td>内核（约几千行代码）判断</td><td>把信任压缩到极小一处</td></tr>
+      </tbody></table>
+    </div>
+    <div class="math display" data-tex="\text{「显然 }p\mid n!\text{」}\ \Longrightarrow\ \text{必须交出一个类型为 }p\mid n!\text{ 的项}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：讲义里的「显然 $p\mid n!$」</summary><div class="ch1-proof-body">
+      <p><strong>命题.</strong> 设 $p\le n$ 且 $p\ge1$，则 $p\mid n!$。讲义只写「显然」，这里把每一步补上。</p>
+      <p><strong>第 1 步（定义 + 换元）.</strong> 记 $A_n=n!=\prod_{k=1}^{n}k$（有限乘积）。把因子 $k=p$ 单独提出来，用<strong>乘法交换律与结合律</strong>：</p>
+      <div class="math display" data-tex="n!=\Bigl(\prod_{k=1}^{p-1}k\Bigr)\cdot p\cdot\Bigl(\prod_{k=p+1}^{n}k\Bigr)=p\cdot Q,\qquad Q=\Bigl(\prod_{k=1}^{p-1}k\Bigr)\Bigl(\prod_{k=p+1}^{n}k\Bigr)\in\mathbb{N}."></div>
+      <p><strong>第 2 步（归纳，给不放心「重排」的读者）.</strong> 用递推 $A_{m+1}=(m+1)A_m$（由定义与结合律）。对 $m$ 从 $p$ 到 $n$ 归纳：基例 $m=p$ 时 $A_p=p\cdot A_{p-1}$，成立；归纳步设 $A_m=p\,q$，则</p>
+      <div class="math display" data-tex="A_{m+1}=(m+1)A_m=(m+1)(p\,q)=p\bigl((m+1)q\bigr)\quad(\text{结合律 + 交换律}),"></div>
+      <p>故 $p\mid A_{m+1}$。由<strong>数学归纳法</strong>得 $p\mid A_n=n!$。$\square$</p>
+      <p><strong>机器里这一步长什么样.</strong> Lean 不写「显然」，而是把上面归纳包进 <code>Nat.dvd_factorial</code> 之类的库定理；本项目直接引用它们，见 §6.5 的 <code>hp.dvd_mul.mp h</code>。跳过这个库定理的名字不影响主线。</p>
+    </div></details>
+    <p>再看讲义里另一句「$\mathrm{Nat.Prime}\ 97$ 为真、$\mathrm{Nat.Prime}\ 91$ 为假，都由计算得出」——「计算得出」四个字也跳过了一串初等推导，补在下面。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$97$ 是素数、$91$ 不是（讲义里「由计算得出」）</summary><div class="ch1-proof-body">
+      <p><strong>(i) $91$ 不是素数.</strong> 用<strong>分配律</strong>把 $13$ 拆开：$91=7\cdot13=7\cdot(10+3)=70+21=91$，于是 $7\mid91$，且 $1&lt;7&lt;91$，即 $91$ 有非平凡因子，故 $\neg\,\mathrm{Prime}(91)$。</p>
+      <div class="math display" data-tex="91=7\cdot13=7(10+3)=70+21,\qquad 1&lt;7&lt;91\ \Longrightarrow\ \neg\,\mathrm{Prime}(91)."></div>
+      <p><strong>(ii) $97$ 是素数.</strong> 若 $d\mid97$ 且 $1&lt;d&lt;97$，取最小这样的 $d$，则 $d\le\sqrt{97}$（否则 $97/d&lt;\sqrt{97}$ 给出更小因子，矛盾）。用<strong>夹逼</strong>定出上界：</p>
+      <div class="math display" data-tex="9^2=81&lt;97&lt;100=10^2\ \Longrightarrow\ \sqrt{97}&lt;10."></div>
+      <p>所以只需逐一<strong>代入</strong> $d=2,3,\dots,9$（有限枚举，本质是对 $d$ 做归纳）：$97$ 是奇数排除 $2$；$9+7=16$ 不是 $3$ 的倍数排除 $3$；末位 $7$ 排除 $5$；$97=7\cdot13+6$、$97=8\cdot12+1$、$97=9\cdot10+7$ 排除 $7,8,9$。于是没有非平凡因子，$\mathrm{Prime}(97)$。$\square$</p>
+      <p>这两段正是 <code>by decide</code> 替你跑的那点枚举；它把「夹逼 + 逐项代入」打包成一次计算，§6.5 会看到。</p>
+    </div></details>
+    <p>这不是吹毛求疵。历史上好几个「巨大证明是否真的被检查过」的疑虑，都是靠形式化消除的：</p>
+    <ul class="ch1-timeline">
+      <li><strong>1976 / 2005</strong> 四色定理：Appel–Haken 先用计算机辅助，Gonthier 2005 年在 Coq 里给出完全形式化的证明，不再依赖那几千行未被人工逐行读过的程序。</li>
+      <li><strong>2003–2014</strong> Flyspeck 项目（Hales）：开普勒猜想的证明被完整形式化，审稿人曾因证明太长而无法确认，形式化给了确定答案。</li>
+      <li><strong>2020–2022</strong> Liquid Tensor Experiment（Scholze）：一个连提出者都「不太确定」的凝聚态数学定理，被 Lean 社区形式化确认，反过来加深了对证明的理解。</li>
+      <li><strong>至今</strong> mathlib 已有数十万条定理且每天增长，它已经是可用的数学图书馆，不只是实验品。</li>
+    </ul>
+    <figure class="ch1-figure">
+      <img src="assets/prime-density.png" alt="素数计数函数 π(x) 与 x/log x 的密度曲线对比：经验曲线靠数值实验画出，形式化检查的是这条渐近陈述的类型" loading="lazy">
+      <figcaption>纸面上我们靠画 $\pi(x)$ 与 $x/\log x$ 的密度曲线建立直觉；形式化不画曲线，它检查的是「$\pi(x)\sim x/\log x$」这条陈述的类型是否站得住。§6.6 的 <code>#check Nat.isEquivalent_primeCounting</code> 打印的正是这类陈述。</figcaption>
+    </figure>
+    <p>对这份讲义还有一层特别的意义：第一编里我们多次说「这一步需要一致收敛」「这个乘积由 Hadamard 补证」<span class="ch1-tag">可跳过</span>。在 Lean 里，<strong>凡是欠着的步骤都必须显式写出来</strong>，机器不会替你「显然」。跳过这两个名词不影响本章主线，它们只说明形式化的动机。</p>
+    <div class="math display" data-tex="\bigl|\{p\le x\}\bigr|\sim\frac{x}{\log x}\quad(\text{形式化只检查陈述，不画曲线})."></div>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§6.2</p><h2 id="s2">命题即类型：Curry–Howard</h2><p class="ch1-deck">把「证明」当成「项」，逐行讲 $P\land Q\to\langle h_P,h_Q\rangle$、$P\to Q$ 是函数、$\forall$ 是依赖函数、$\neg P$ 是 $P\to\mathrm{False}$。</p></div>
+  <div class="ch1-prose">
+    <p><strong>Curry–Howard 对应 / 命题即类型</strong> <span class="ch1-tag">可跳过</span>：一个命题是一个类型，它的证明是这个类型的一个项。跳过这套术语的解释不影响主线，你只要记住「写 <code>theorem</code> 就是声明要构造一个某类型的项」。<strong>依赖类型</strong> <span class="ch1-tag">可跳过</span>在这里只用到「给每个 $x$ 配一个自己的类型」这一层，类比 $f(x\mid\theta)$。</p>
+    <div class="math display" data-tex="\frac{h_P:P\qquad h_Q:Q}{\langle h_P,h_Q\rangle:P\land Q}\ (\text{合取引入，就是序对})."></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="逻辑连接词与 Lean 类型对照">
+      <table class="ch1-table"><thead><tr><th>逻辑</th><th>Lean 里的类型</th><th>证明项（用学过的东西类比）</th></tr></thead><tbody>
+        <tr><td>$P$ 成立</td><td><code>p : P</code></td><td>集合 $P$ 里有一个元素</td></tr>
+        <tr><td>$P\land Q$</td><td><code>And P Q</code></td><td>笛卡尔积 $P\times Q$ 的序对 $\langle h_P,h_Q\rangle$</td></tr>
+        <tr><td>$P\lor Q$</td><td><code>Or P Q</code></td><td>带左右标签的元素 <code>Or.inl hP</code> / <code>Or.inr hQ</code></td></tr>
+        <tr><td>$P\to Q$</td><td><code>P → Q</code></td><td>从 $P$ 到 $Q$ 的函数</td></tr>
+        <tr><td>$\forall x,\ P(x)$</td><td><code>∀ x, P x</code></td><td>依赖函数：每个 $x$ 给一个 $P(x)$ 的元素</td></tr>
+        <tr><td>$\exists x,\ P(x)$</td><td><code>∃ x, P x</code></td><td>序对 $\langle x,h\rangle$：见证 + 证明</td></tr>
+        <tr><td>$\neg P$</td><td><code>P → False</code></td><td>把 $P$ 的元素送到空集合的函数</td></tr>
+      </tbody></table>
+    </div>
+    <div class="math display" data-tex="P\to Q\ :=\ \text{所有「把 }P\text{ 的证明送到 }Q\text{ 的证明」的函数}\ \cong\ Q^{P}."></div>
+    <div class="math display" data-tex="\frac{h:P\to Q\qquad a:P}{h\,a:Q}\ (\text{函数应用，就是假言推理})."></div>
+    <div class="math display" data-tex="(\lambda h.\,h)\,a\ \equiv\ a\quad(\beta\text{-归约 = 换元代入}),\qquad \lambda h.\,h\ :\ P\to P."></div>
+    <div class="math display" data-tex="\forall x,\ P(x)\ :=\ \prod_{x}P(x)\quad(\text{依赖函数：给每个 }x\text{ 配一个 }P(x)\text{ 的证明})."></div>
+    <div class="math display" data-tex="\mathrm{fun}\ n\Rightarrow\mathrm{rfl}\ :\ \forall n:\mathbb{N},\ n=n,\qquad \mathrm{rfl}\ :\ n=n\ (\text{等式自反})."></div>
+    <div class="math display" data-tex="\neg P\ :=\ P\to\mathrm{False},\qquad \frac{h:\neg P\quad a:P}{h\,a:\mathrm{False}}\ (\text{没有项的空类型})."></div>
+    <div class="math display" data-tex="\exists x,\ P(x)\ \text{的项}=\langle x,h\rangle,\qquad \mathrm{False.elim}:\mathrm{False}\to Q."></div>
+    <p>所以 <code>theorem</code> 声明的是「我要构造一个某类型的项」，<code>by ...</code> 是构造这个项的<strong>战术脚本</strong>。内核只做一件事：检查最终得到的项类型是否正确；战术写得多花哨都不重要，重要的是结果项。下面这段代码逐字来自本项目的 <code>Chapter6.lean</code>，每个等号右边都是一个完整的证明项。</p>
+    <div class="ch1-code"><pre><code>theorem and_intro_example (P Q : Prop) (hP : P) (hQ : Q) : P ∧ Q := ⟨hP, hQ⟩
+theorem or_inl_example (P Q : Prop) (hP : P) : P ∨ Q := Or.inl hP
+theorem impl_refl (P : Prop) : P → P := fun h =&gt; h
+theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl</code></pre></div>
+    <p><strong>逐行讲.</strong> 第一行把两个证明 $h_P,h_Q$ 装进序对；第二行给 $P$ 的证明贴「左」标签得到 $P\lor Q$；第三行是恒等函数；第四行对每个自然数 $n$ 返回自反性证明 <code>rfl</code>。四行都没有 <code>by</code>，因为证明项可以直接写出来——这正是「证明是项」最干净的样子。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\langle h_P,h_Q\rangle:P\land Q$ 的类型核对</summary><div class="ch1-proof-body">
+      <p>合取引入在库里的类型是 <code>And.intro : P → Q → P ∧ Q</code>（一个吃两个参数的函数）。逐次<strong>函数应用（换元）</strong>：</p>
+      <p><strong>①</strong> 把 $h_P:P$ 代入第一个参数：<code>And.intro hP : Q → P ∧ Q</code>。<strong>②</strong> 再把 $h_Q:Q$ 代入：<code>And.intro hP hQ : P ∧ Q</code>。记法 $\langle h_P,h_Q\rangle$ 就是这个两次应用的简写。</p>
+      <div class="math display" data-tex="\frac{\mathrm{And.intro}:P\to(Q\to P\land Q)\qquad h_P:P}{\mathrm{And.intro}\ h_P:Q\to P\land Q}\ \xrightarrow{\ h_Q:Q\ }\ \langle h_P,h_Q\rangle:P\land Q."></div>
+      <p>内核核对的只有最后一行的类型 $P\land Q$，与 <code>theorem</code> 声明一致，于是接受。整个过程用的是<strong>函数应用与代入</strong>，没有新数学。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$P\to Q$ 是函数类型，$\lambda h.\,h$ 有类型 $P\to P$</summary><div class="ch1-proof-body">
+      <p>函数类型 $P\to Q$ 由「定义域 $P$、值域 $Q$」决定，和线代里 $\mathrm{Hom}(V,W)$ 是同一个想法：$\lambda$ 抽象 <code>fun h => h</code> 就是把输入原样送出的恒等映射 $h\mapsto h$。</p>
+      <p><strong>类型核对逐步：</strong>① 内核把声明 $h:P$ 放进<strong>上下文</strong>；② 检查函数体 $h$ 的类型，查上下文得 $P$；③ 与声明的值域 $P$ 一致，故整个 $\lambda$ 项的类型是 $P\to P$。</p>
+      <div class="math display" data-tex="\frac{[h:P]\ \vdash\ h:P}{\vdash\ (\lambda h.\,h):P\to P}\ (\text{函数引入 / 换元})."></div>
+      <p>若把 $P\to Q$ 与「$P$ 蕴含 $Q$」画等号，那么 $\lambda h.\,h$ 就是「若 $P$ 则 $P$」的证明，函数应用 $h\,a$ 就是假言推理：<strong>逻辑规则被翻译成了函数的使用方式</strong>。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\forall n:\mathbb{N},\ n=n$ 的证明项是依赖函数</summary><div class="ch1-proof-body">
+      <p>普通的 $f:\mathbb{N}\to\mathbb{N}$ 给每个 $n$ 一个数；<strong>依赖函数</strong>给每个 $n$ 一个「属于类型 $P(n)$」的东西。这里 $P(n)$ 是命题 $n=n$，其证明是 <code>rfl</code>（等式自反，高数里 $a=a$ 不用证）。</p>
+      <p><strong>逐步：</strong>① 固定任意 $n:\mathbb{N}$（全称消去 = 代入一个具体值）；② 此时目标变成 $n=n$，而 <code>rfl : n = n</code> 对任何 $n$ 都成立，因为等号两边是同一个表达式；③ 把 $n\mapsto\mathrm{rfl}$ 这个对应写成 <code>fun n =&gt; rfl</code>，它的类型正是 $\forall n:\mathbb{N},\ n=n$。</p>
+      <div class="math display" data-tex="\frac{\text{对每个 }n:\mathbb{N}\quad \mathrm{rfl}:n=n}{\mathrm{fun}\ n\Rightarrow\mathrm{rfl}:\forall n:\mathbb{N},\ n=n}\ (\text{依赖函数引入})."></div>
+      <p>为什么对<strong>所有</strong> $n$ 都成立：$\mathbb{N}$ 由 $0$ 与 $\mathrm{succ}$ <strong>归纳</strong>生成，而 $n=n$ 对基例 $0$ 与后继步都自明；<code>rfl</code> 把这段归纳一次性打包。用的是<strong>归纳 + 换元</strong>。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\neg P=P\to\mathrm{False}$ 与反证为什么合法</summary><div class="ch1-proof-body">
+      <p>定义 $\neg P:=P\to\mathrm{False}$，而 $\mathrm{False}$ 是<strong>没有项</strong>的类型（空集合）。于是「有 $h:\neg P$ 又有 $a:P$」会立刻制造矛盾：$h\,a:\mathrm{False}$，但 $\mathrm{False}$ 型没有项，这种组合不可能同时存在。</p>
+      <p><strong>反证 <code>by_contra h</code> 的逐步展开：</strong>① 想证 $Q$，先假设 $h:\neg Q=Q\to\mathrm{False}$；② 用已知条件推导出 $a:Q$；③ 于是 $h\,a:\mathrm{False}$；④ 由 <code>False.elim : False → Q</code>（空前提可推出任何结论，因为前提永远给不出），得到 $Q$。</p>
+      <div class="math display" data-tex="h:\neg Q,\ a:Q\ \Longrightarrow\ h\,a:\mathrm{False}\ \xrightarrow{\ \mathrm{False.elim}\ }\ Q."></div>
+      <p>这就是高数里「假设结论不成立，推出矛盾，故结论成立」的逐字翻译，用<strong>反证 + 函数应用（换元）</strong>，没有新工具。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\exists x,\ P(x)$ 的项与 <code>rcases</code> 拆解</summary><div class="ch1-proof-body">
+      <p><strong>构造：</strong>要证 $\exists x,\ P(x)$，给出见证 $x_0$ 与证明 $h:P(x_0)$，合成序对 $\langle x_0,h\rangle$。这就是「举一个例子并把理由附上」。</p>
+      <div class="math display" data-tex="\frac{x_0:\mathbb{N}\qquad h:P(x_0)}{\langle x_0,h\rangle:\exists x,\ P(x)}."></div>
+      <p><strong>拆解：</strong><code>rcases h with ⟨x, hx⟩</code> 把存在的证明拆成两个分量放进上下文：新增 $x$ 与 $hx:P(x)$。类比从笛卡尔积 $P\times Q$ 的元素取出第一、第二坐标，用的是<strong>投影 / 换元</strong>。</p>
+      <p><strong>refine 的框架.</strong> <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code> 先填好见证、留下第三个空 <code>?_</code> 成为新的子目标；这正是 §6.8 里 <code>bezout</code> 的写法。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§6.3</p><h2 id="s3">信任清单：机器到底信了谁</h2><p class="ch1-deck">把信任压缩到一个尽可能小的地方；axiom / sorry / opaque / unsafe / native_decide 逐条说清，并写明本项目的纪律。</p></div>
+  <div class="ch1-prose">
+    <p>形式化不是「绝对真理」，而是把信任压缩到极小一处：战术可以写错，但只要它生成的<strong>证明项</strong>被内核接受，就不需要信任战术本身。</p>
+    <div class="math display" data-tex="\text{战术}\ \longrightarrow\ \text{证明项}\ \longrightarrow\ \text{内核}\ \longrightarrow\ \text{接受};\qquad \text{信任只落在内核与公理上}."></div>
+    <div class="math display" data-tex="\mathrm{Trust}=\mathrm{Kernel}\ \cup\ \{\text{公理}\}\ \cup\ \{\text{编译器（仅 native\_decide 时）}\}."></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="信任清单与本项目纪律">
+      <table class="ch1-table"><thead><tr><th>机制</th><th>信任含义</th><th>本项目纪律</th></tr></thead><tbody>
+        <tr><td><code>by</code> 战术生成的证明项</td><td>内核检查，不需信任战术本身</td><td>全部使用</td></tr>
+        <tr><td><code>theorem / lemma</code></td><td>证明项被内核接受</td><td>所有声明都是</td></tr>
+        <tr><td><code>axiom</code></td><td>直接宣称一个命题有证明项：新增假设</td><td>本项目定理中<strong>禁用</strong></td></tr>
+        <tr><td><code>sorry</code></td><td>留一个洞，Lean 接受但发警告：未证明</td><td>仅 <code>Exercises.lean</code> 刻意保留作练习</td></tr>
+        <tr><td><code>opaque</code></td><td>只暴露类型、隐藏定义（用于抽象）</td><td>可用于抽象，不改变信任</td></tr>
+        <tr><td><code>unsafe / implemented_by</code></td><td>执行效率技巧，需额外信任</td><td>本项目不用</td></tr>
+        <tr><td><code>native_decide</code></td><td>把命题编译成本地代码判定；信任编译器，结果可由内核复核</td><td>谨慎使用</td></tr>
+        <tr><td><code>#eval</code></td><td>求值，不产生证明</td><td>只用于实验</td></tr>
+        <tr><td><code>import Mathlib</code></td><td>信任 mathlib 的公理（经典选择、命题外延、商类型）</td><td>固定 v4.36.0</td></tr>
+      </tbody></table>
+    </div>
+    <p>表里「经典选择、命题外延、商类型」这组<strong>公理</strong> <span class="ch1-tag">可跳过</span>：它们是写进系统底层的默认规则（类比概率论默认可测集可取并、交、补），跳过它们的具体内容不影响主线，只要知道它们被显式列出、没有被偷偷加进来。<code>opaque</code>、<code>unsafe</code>、<code>native_decide</code> 与<strong>编译器</strong> <span class="ch1-tag">可跳过</span>同理：它们关乎执行效率与额外信任层，本章主线不依赖。</p>
+    <div class="ch1-note warn"><p><strong>本套代码的纪律.</strong> <code>lean/Riemann/</code> 下的所有<strong>定理</strong>都没有 <code>axiom</code> 或 <code>sorry</code>。唯一的例外是 <code>Exercises.lean</code>：那里刻意留着 <code>sorry</code> 作为练习题，<code>lake build</code> 会打印 <code>declaration uses 'sorry'</code> 警告。<strong>看到这个警告，就知道这里欠一个证明</strong>——这正是它存在的意义：把「欠着」变成机器能看见的一行字，而不是纸面上一句「同理可证」。</p></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么战术本身不需信任、native_decide 仍可由内核复核</summary><div class="ch1-proof-body">
+      <p><strong>(i) 战术不需信任.</strong> 战术的工作只是产出<strong>某项</strong> $t$；内核对 $t$ 做一次类型核对（检查 $t:P$ 是否成立），通过即接受。用<strong>换元</strong>想：把战术看成「猜答案的人」，内核看成「只验算 $Ax=b$ 的机器」——验算通过，猜的过程对不对无所谓。</p>
+      <div class="math display" data-tex="\frac{\text{战术产出 }t\qquad \text{内核核对 }t:P}{\text{接受 }t\ \text{为 }P\ \text{的证明}}\quad(\text{只检查项，不检查过程})."></div>
+      <p><strong>(ii) native_decide 的复核.</strong> 它把可判定命题 $P$ 编译成本地代码算出布尔值 $\mathrm{true}$。但内核并不直接信任这个布尔值：库里 <code>of_decide_eq_true : decide P = true → P</code> 把「计算出 true」这件事变成一个类型为 $P$ 的证明项，再由内核核对类型。于是编译器的计算结果被<strong>换元</strong>成证明项，信任仍落回内核；若编译出错，等式前提不成立，证明项造不出来。$\square$</p>
+      <div class="math display" data-tex="\frac{\mathrm{decide}\ P=\mathrm{true}}{\mathrm{of\_decide\_eq\_true}\ h:P}\ \xrightarrow{\ \text{内核核对}\ }\ \text{接受}."></div>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§6.4</p><h2 id="s4">环境搭建</h2><p class="ch1-deck">锁定 Lean 4.36.0 + mathlib v4.36.0，elan / lake 四条命令，以及 InfoView 里的目标状态。</p></div>
+  <div class="ch1-prose">
+    <p>本项目锁定 <strong>Lean 4.36.0 + mathlib v4.36.0</strong>（见 <code>lean/lean-toolchain</code> 与 <code>lean/lakefile.toml</code>）。版本很重要：mathlib 的定理名会随版本改动，本教程所有名字都按 v4.36.0 核对过。</p>
+    <div class="math display" data-tex="\text{lean-toolchain}:\ \mathrm{leanprover/lean4:v4.36.0},\qquad \mathrm{lakefile.toml}:\ \mathrm{mathlib\ v4.36.0}."></div>
+    <p><strong>第 1 步</strong>装 <code>elan</code>（工具链管理器，像 Python 的 conda，只负责挑版本）：</p>
+    <div class="ch1-code"><pre><code>curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+cd lean
+lake update
+lake exe cache get
+lake build
+lake exe demo</code></pre></div>
+    <p>四条命令各管一件事：<code>lake update</code> 解析并拉取 mathlib v4.36.0；<code>lake exe cache get</code> 下载预编译的 <code>.olean</code> 文件；<code>lake build</code> 逐个检查每个 <code>example</code>；<code>lake exe demo</code> 跑那个小程序。<code>lake exe cache get</code> 容易出问题：缓存默认写到 <code>$HOME/.cache</code>，受限环境里可以设 <code>XDG_CACHE_HOME</code> 指到可写目录，仓库 README 有排错说明。</p>
+    <p><strong>第 2 步</strong>编辑器：VS Code 装 <code>lean4</code> 扩展，把 <code>lean/</code> 作为工作区根目录打开。<strong>InfoView / goal state（目标状态）</strong> <span class="ch1-tag">可跳过</span>会在光标处显示「已知 + 求证」，这是学战术最有效的工具；不装编辑器也能读本章 §6.7 印出来的目标状态，跳过不影响主线。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>lake build</code> 能发现每一个 <code>sorry</code></summary><div class="ch1-proof-body">
+      <p>把仓库看成有限个声明的列表 $D_1,D_2,\dots,D_m$（对文件与声明做<strong>归纳</strong>即可）。<code>lake build</code> 对每个 $D_i$ 做一次<strong>换元</strong>：把它的证明项交给内核核对，并检查该项里是否含 <code>sorryAx</code> 这个「占位公理」。</p>
+      <p><strong>基例 $m=1$：</strong>单个声明若含 <code>sorry</code>，内核接受但记录一条警告。<strong>归纳步：</strong>假设前 $m$ 个声明都被检查过，处理 $D_{m+1}$ 时同样核对并累计警告。由<strong>数学归纳法</strong>，所有 $m$ 个声明都被扫到，于是任何一处 <code>sorry</code> 都会打印 <code>declaration uses 'sorry'</code>。</p>
+      <div class="math display" data-tex="\forall i\le m,\ \text{检查}(D_i)\ \Longrightarrow\ \text{警告集合}=\bigcup_{i\le m}\{\text{sorry in }D_i\}."></div>
+      <p>这也解释了 §6.3 的纪律为什么可操作：欠着的步骤不是靠人记，而是靠这次<strong>穷举</strong>必然显形。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§6.5</p><h2 id="s5">第一个文件 Basic.lean 逐段讲解</h2><p class="ch1-deck">逐字读仓库里的热身文件，把「由计算得出」「omega」「ring」背后的推导全补上。</p></div>
+  <div class="ch1-prose">
+    <p>下面是 <code>lean/Riemann/Basic.lean</code>，逐字来自仓库，已通过内核检查。先整体看一遍，再逐段拆。</p>
+    <div class="ch1-code"><pre><code>import Mathlib
+
+/-!
+# Warm-up: propositions, types, and tactics
+
+The first file of the tutorial.  Nothing here is deep: the point is to show
+what a Lean file looks like, and how a mathematician talks to the kernel.
+
+Lean distinguishes
+
+* Type   -- data (numbers, functions, structures), and
+* Prop   -- statements, whose inhabitants are *proofs*.
+
+A theorem is a declaration whose type is a Prop; writing "by ..." enters
+tactic mode, where we build the proof term step by step.
+-/
+
+namespace Riemann
+
+/-- The primes up to N, as a Finset.  This is computable, so we can #eval it. -/
+def primesUpTo (N : ℕ) : Finset ℕ :=
+  (Finset.range (N + 1)).filter (fun n =&gt; n.Prime)
+
+#eval primesUpTo 50
+
+-- Nat.Prime is decidable: small facts are settled by computation, not by hand.
+example : Nat.Prime 2 := by decide
+example : ¬ Nat.Prime 1 := by decide
+example : Nat.Prime 97 := by decide
+example : ¬ Nat.Prime 91 := by decide          -- 91 = 7 * 13
+
+-- omega closes linear arithmetic goals over Nat / Int.
+example (a b : ℕ) : a ≤ b ∨ b ≤ a := by omega
+example (n : ℕ) : n &lt; n + 1 := by omega
+
+-- ring proves polynomial identities in commutative (semi)rings.
+example (x y : ℚ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by ring
+
+-- simp uses the simp-lemma database; norm_num evaluates numerals.
+example : (2 : ℕ) + 2 = 4 := by norm_num
+example (n : ℕ) : n + 0 = n := by simp
+
+-- The shape of an ordinary proof: intro / rcases / exact / have.
+example (p m n : ℕ) (hp : p.Prime) (h : p ∣ m * n) : p ∣ m ∨ p ∣ n := by
+  exact hp.dvd_mul.mp h
+
+theorem two_le_prime (p : ℕ) (hp : p.Prime) : 2 ≤ p := hp.two_le
+
+end Riemann</code></pre></div>
+    <p><strong>逐段讲解.</strong></p>
+    <p>· <code>import Mathlib</code>：导入整个数学库。教学文件图省事；正式项目应只导入需要的模块。</p>
+    <p>· <code>namespace Riemann</code>：给声明加前缀避免与库里重名，像给函数加姓。</p>
+    <p>· <code>def primesUpTo</code>：一个<strong>可计算</strong>的定义。<code>Finset</code> / <code>filter</code> <span class="ch1-tag">可跳过</span>就是有限集合与挑子集（概率里取事件 $A\subset\Omega$），跳过不影响主线。<code>Nat.Prime</code> 是 <strong>Decidable / 可判定</strong> <span class="ch1-tag">可跳过</span>的，所以 <code>filter</code> 能算；<code>#eval primesUpTo 50</code> 编译时打印出下面这个有限集合：</p>
+    <span class="ch1-wide-math math display" data-tex="\{2,3,5,7,11,13,17,19,23,29,31,37,41,43,47\}"></span>
+    <p>· <code>by decide</code>：让内核去算一个可判定命题。$97$ 为真、$91$ 为假，理由已在 §6.1 用<strong>夹逼 + 逐项代入</strong>补完。</p>
+    <p>· <code>omega</code>：自然数 / 整数上的线性（<strong>Presburger</strong> <span class="ch1-tag">可跳过</span>）算术自动证明，类比解一次不等式组。</p>
+    <p>· <code>ring</code>：交换环上的多项式恒等式，本质就是<strong>分配律</strong>反复展开。</p>
+    <p>· <code>simp</code> 用化简引理库，<code>norm_num</code> 算具体数字；两者都是<strong>换元 + 代入</strong>。</p>
+    <p>· <code>hp.dvd_mul.mp h</code>：点记法，把库定理 <code>Nat.Prime.dvd_mul : p ∣ m*n ↔ p ∣ m ∨ p ∣ n</code> 当双向蕴含用，<code>.mp</code> 取正向。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：有限几何级数（归纳 + 望远镜消去，供实验 G 使用）</summary><div class="ch1-proof-body">
+      <p><strong>命题.</strong> 对 $x\ne1$ 与 $n\ge1$，$\sum_{k=0}^{n-1}x^{k}=\dfrac{1-x^{n}}{1-x}$。讲义里这句常写「计算可得」，这里拆开。</p>
+      <p><strong>第 1 步（分配律）.</strong> 两边乘 $(1-x)$：</p>
+      <div class="math display" data-tex="(1-x)\sum_{k=0}^{n-1}x^{k}=\sum_{k=0}^{n-1}x^{k}-\sum_{k=0}^{n-1}x^{k+1}=\sum_{k=0}^{n-1}x^{k}-\sum_{k=1}^{n}x^{k}."></div>
+      <p><strong>第 2 步（望远镜消去 = 归纳）.</strong> 两个和式逐项对齐，中间项全抵消，只剩 $k=0$ 的 $1$ 与 $k=n$ 的 $-x^{n}$：</p>
+      <div class="math display" data-tex="=1-x^{n}\quad\Longrightarrow\quad \sum_{k=0}^{n-1}x^{k}=\frac{1-x^{n}}{1-x}."></div>
+      <p>对 $n$ 做<strong>归纳</strong>也能证：基例 $n=1$ 是 $1=(1-x)/(1-x)$；归纳步把 $\sum_{k=0}^{n}x^{k}=\frac{1-x^{n}}{1-x}+x^{n}$ 通分合并得 $\frac{1-x^{n+1}}{1-x}$。用的是<strong>分配律、通分、归纳</strong>。$\square$</p>
+    </div></details>
+    <h3 class="ch1-subhead">动手实验 G · 有限几何级数</h3>
+    <div class="ch1-lab" data-lab="geom-sum" aria-labelledby="labG6">
+      <h4 id="labG6">拖动 $x$ 与项数 $n$，比较 $\sum_{k&lt;n}x^k$ 与 $(1-x^n)/(1-x)$</h4>
+      <p class="ch1-labnote">蓝线是部分和 $\sum_{k=0}^{n-1}x^{k}$，红线是闭式 $(1-x^{n})/(1-x)$；差值读数应恒为 $0$。这条恒等式就是上面证明里的「分配律 + 望远镜消去」，$|x|&lt;1$ 时让 $n\to\infty$ 便回到第一章用过的 $\sum_{k\ge0}x^k=1/(1-x)$。</p>
+    </div>
+    <details class="ch1-proof" open><summary>展开完整证明：$(x+y)^2$ 展开（<code>ring</code> 背后的分配律）</summary><div class="ch1-proof-body">
+      <p>$(x+y)^2=(x+y)(x+y)$。用<strong>分配律</strong>逐层展开：先 $(x+y)(x+y)=x(x+y)+y(x+y)$，再各自展开 $=x^2+xy+yx+y^2$，最后用<strong>乘法交换律</strong> $yx=xy$ 合并：</p>
+      <div class="math display" data-tex="(x+y)^2=x^2+xy+yx+y^2=x^2+2xy+y^2."></div>
+      <p><code>ring</code> 就是把这几步（分配律、交换律、结合律、合并同类项）自动跑一遍；和手算一模一样，没有新数学。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$n+0=n$ 与 $n&lt;n+1$（归纳，<code>omega</code> / <code>simp</code> 背后）</summary><div class="ch1-proof-body">
+      <p><strong>(i) $n+0=n$.</strong> 用 $\mathbb{N}$ 的递归定义 $0+m=m$、$(m+1)+k=(m+k)+1$（加法定义 + 结合律）。对 $n$ <strong>归纳</strong>：基例 $0+0=0$；归纳步设 $n+0=n$，则</p>
+      <div class="math display" data-tex="(n+1)+0=(n+0)+1=n+1."></div>
+      <p><strong>(ii) $n&lt;n+1$.</strong> 由 $&lt;$ 的定义 $a&lt;b\iff \exists k\ge1,\ b=a+k$，取 $k=1$ 即得。也可归纳：基例 $0&lt;1$；若 $n&lt;n+1$，两边加 $1$ 得 $n+1&lt;n+2$（不等式两边同加正数保序，高数里的夹逼思想）。</p>
+      <div class="math display" data-tex="0&lt;1,\qquad n&lt;n+1\ \Longrightarrow\ n+1&lt;n+2."></div>
+      <p>两条都是<strong>归纳 + 代入</strong>，<code>omega</code> 把这套线性推理自动化了。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：Euclid 引理 $p\mid mn\Rightarrow p\mid m\vee p\mid n$（Bézout + 分配律）</summary><div class="ch1-proof-body">
+      <p>这是 <code>hp.dvd_mul.mp h</code> 引用到的库定理；把它证完，能看清「引用库定理」到底引用了什么。设 $p$ 素数、$p\mid mn$，且 $p\nmid m$（否则已完）。</p>
+      <p><strong>第 1 步（Bézout）.</strong> 由 $p\nmid m$ 且 $p$ 素数得 $\gcd(m,p)=1$，故存在整数 $u,v$ 使 $1=um+vp$（第一章 §1.1 的 Bézout 引理）。</p>
+      <p><strong>第 2 步（换元 + 分配律）.</strong> 两边乘 $n$：</p>
+      <div class="math display" data-tex="n=n\cdot1=u(mn)+v(pn)."></div>
+      <p><strong>第 3 步.</strong> $p\mid mn$ 故 $p\mid u(mn)$；又 $p\mid pn$ 故 $p\mid v(pn)$；两项都能被 $p$ 整除，其和也能（<strong>分配律</strong>提取公因子 $p$）。于是 $p\mid n$。</p>
+      <div class="math display" data-tex="p\mid mn\ \Longrightarrow\ p\mid u(mn),\quad p\mid pn\ \Longrightarrow\ p\mid\bigl(u(mn)+v(pn)\bigr)=n."></div>
+      <p>故 $p\mid m\vee p\mid n$。用的是<strong>Bézout、换元、分配律</strong>；本项目不重新证它，而是 <code>exact hp.dvd_mul.mp h</code> 引用库定理，这正是 §6.3 说的「引用有确定名字与类型的定理」。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§6.6</p><h2 id="s6">三个最有用的命令</h2><p class="ch1-deck">查类型、看定义、求值：#check / #print / #eval，外加怎么把查到的定理用起来。</p></div>
+  <div class="ch1-prose">
+    <div class="ch1-code"><pre><code>#check Nat.exists_infinite_primes
+-- Nat.exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Prime p
+
+#check Nat.isEquivalent_primeCounting
+-- ... : (fun x ↦ ↑(π ⌊x⌋₊)) ~[atTop] fun x ↦ x / Real.log x
+
+#check RiemannHypothesis
+-- RiemannHypothesis : Prop
+
+#print Nat.Prime       -- 打印定义
+#eval 2 + 2            -- 求值</code></pre></div>
+    <p><code>#check</code> 只打印类型、不产生证明，是「查数学库」最常用的手段；<code>#print</code> 看定义（例如 <code>Nat.Prime</code> 展开是什么）；<code>#eval</code> 求值，同样不产生证明。配合 VS Code 自动补全、<code>#find</code> 与在线搜索 <code>loogle.lean-lang.org</code>、<code>leansearch.net</code> <span class="ch1-tag">可跳过</span>，基本可以取代翻文档；这些工具名跳过不影响主线，本章只用手写出来的目标状态。</p>
+    <div class="math display" data-tex="\mathrm{Nat.exists\_infinite\_primes}:\ \forall n:\mathbb{N},\ \exists p,\ n\le p\ \wedge\ p.\mathrm{Prime}."></div>
+    <div class="math display" data-tex="\frac{\forall n,\ \exists p,\ n\le p\wedge p.\mathrm{Prime}}{\exists p,\ 100\le p\wedge p.\mathrm{Prime}}\ (\text{代入 }n=100)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：从 <code>#check</code> 的输出把定理一步步用起来</summary><div class="ch1-proof-body">
+      <p>输出说 <code>Nat.exists_infinite_primes</code> 的类型是 $\forall n:\mathbb{N},\ \exists p,\ n\le p\wedge p.\mathrm{Prime}$。要拿它证明「存在素数 $\ge100$」，按 §6.2 的规则逐步消解：</p>
+      <p><strong>① 全称消去（换元）.</strong> 把 $n=100$ 代入函数，得项 <code>Nat.exists_infinite_primes 100 : ∃ p, 100 ≤ p ∧ p.Prime</code>。</p>
+      <p><strong>② 存在消去（取分量）.</strong> <code>rcases ... with ⟨p, hp⟩</code> 取出见证 $p$ 与 $hp:100\le p\wedge p.\mathrm{Prime}$。</p>
+      <p><strong>③ 合取消去（投影）.</strong> <code>hp.1 : 100 ≤ p</code>、<code>hp.2 : p.Prime</code>，于是 $p$ 就是所求素数。</p>
+      <div class="math display" data-tex="\frac{\forall n,\exists p,\ n\le p\wedge p.\mathrm{Prime}\ \xrightarrow{\ n=100\ }\ \exists p,\ 100\le p\wedge p.\mathrm{Prime}\ \xrightarrow{\ \mathrm{rcases}\ }\ 100\le p,\ p.\mathrm{Prime}}{\text{取 }p\ \text{即结论}}."></div>
+      <p>整条链只用了<strong>换元、序对投影</strong>；<code>#check</code> 给的就是这条链的入口类型。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§6.7</p><h2 id="s7">战术速查表与 goal state 读法</h2><p class="ch1-deck">把每条战术翻成你用过的方法，再逐步演示目标怎样被消掉。</p></div>
+  <div class="ch1-prose">
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="战术速查表">
+      <table class="ch1-table"><thead><tr><th>战术</th><th>用途</th><th>用学过的东西类比</th></tr></thead><tbody>
+        <tr><td><code>intro h</code></td><td>引入前提 / 拆解 $\forall,\to$</td><td>「设 $n$ 任意」「设 $h$ 成立」写进上下文</td></tr>
+        <tr><td><code>rcases h with ⟨a,b⟩</code></td><td>拆解 $\land,\exists$</td><td>从序对取两个分量</td></tr>
+        <tr><td><code>refine ⟨?_, ?_⟩</code></td><td>构造 $\exists$ / 合取，留下子目标</td><td>先写答案框架，再补空</td></tr>
+        <tr><td><code>exact h</code> / <code>apply f</code></td><td>直接给出项 / 反向套用定理</td><td>代入已知 / 用结论倒推</td></tr>
+        <tr><td><code>rw [h]</code> / <code>simp</code></td><td>重写 / 化简</td><td>换元、合并同类项</td></tr>
+        <tr><td><code>by_contra h</code></td><td>反证</td><td>反证法（§6.2 已展开）</td></tr>
+        <tr><td><code>induction n with | zero =&gt; ... | succ n ih =&gt; ...</code></td><td>归纳</td><td>数学归纳法</td></tr>
+        <tr><td><code>omega</code></td><td>自然数 / 整数线性算术</td><td>解一次不等式组</td></tr>
+        <tr><td><code>ring</code> / <code>nlinarith</code></td><td>多项式恒等式 / 非线性不等式</td><td>分配律展开 / 放缩</td></tr>
+        <tr><td><code>norm_num</code></td><td>具体数值</td><td>直接算</td></tr>
+        <tr><td><code>decide</code> / <code>native_decide</code></td><td>可判定命题交给计算</td><td>逐一枚举判断题</td></tr>
+        <tr><td><code>simpa</code></td><td><code>simp</code> 后立刻 <code>exact</code></td><td>化简再代入</td></tr>
+        <tr><td><code>aesop</code> / <code>grind</code></td><td>自动搜索（谨慎使用，先自己想）</td><td>先自己动笔再对答案</td></tr>
+      </tbody></table>
+    </div>
+    <p>VS Code 里把光标放在 <code>by</code> 块内，InfoView 会显示类似下面这样的一张「已知 / 求证」纸：</p>
+    <div class="ch1-code"><pre><code>n : ℕ
+⊢ ∃ p, n ≤ p ∧ p.Prime</code></pre></div>
+    <p>上面是<strong>上下文</strong>（已知条件），下面是<strong>目标</strong>（求证）。每执行一条战术，目标就变一次；写证明就是「把目标变成没有目标」。</p>
+    <div class="math display" data-tex="\underbrace{n:\mathbb{N}}_{\text{上下文}}\qquad \underbrace{\vdash\ \exists p,\ n\le p\wedge p.\mathrm{Prime}}_{\text{目标}}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：把目标状态用 <code>constructor</code> / <code>exact</code> 消掉</summary><div class="ch1-proof-body">
+      <p>拿 §6.2 的 $P\land Q$ 示范。起始目标状态：</p>
+      <div class="math display" data-tex="P\ Q:\mathrm{Prop},\ h_P:P,\ h_Q:Q\ \vdash\ P\land Q."></div>
+      <p><strong>① <code>constructor</code>（合取引入规则反用）.</strong> 一个目标裂成两个子目标 $\vdash P$ 与 $\vdash Q$，上下文不变。<strong>② <code>exact hP</code>：</strong>把 $h_P:P$ <strong>代入</strong>第一个子目标，它消失。<strong>③ <code>exact hQ</code>：</strong>同理第二个消失。此时<strong>没有目标</strong>，证明项已被内核接受。</p>
+      <div class="math display" data-tex="\vdash P\land Q\ \xrightarrow{\ \mathrm{constructor}\ }\ (\vdash P),(\vdash Q)\ \xrightarrow{\ \mathrm{exact}\ h_P,\ \mathrm{exact}\ h_Q\ }\ \varnothing."></div>
+      <p>换成 <code>∃ p, n ≤ p ∧ p.Prime</code> 也一样：<code>refine ⟨p, ?_, ?_⟩</code> 先填见证，再对 $\land$ 用 <code>constructor</code> 拆成两个 $\le$ 与 <code>Prime</code> 子目标。用的是<strong>规则反用 + 代入</strong>。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：$\sum_{d\mid n}\mu(d)=[n=1]$（Dirichlet 卷积 + 分配律 + 归纳）</summary><div class="ch1-proof-body">
+      <p><strong>Dirichlet 卷积 / Möbius 函数 $\mu$</strong> <span class="ch1-tag">可跳过</span>：卷积就是「把两个数列按因子配对相乘再求和」，类比两个独立随机变量之和的分布卷积；$\mu(d)$ 在 $d$ 含平方因子时为 $0$，否则等于 $(-1)^{r}$（$r$ 是 $d$ 的素因子个数）。跳过这个名词不影响主线，下面只用<strong>分配律</strong>把它算完。</p>
+      <p><strong>第 1 步（唯一分解）.</strong> 设 $n=\prod_{i=1}^{k}p_i^{a_i}$（$k\ge0$ 是不同素因子个数；$k=0$ 即 $n=1$）。使 $\mu(d)\ne0$ 的因子 $d$ 恰是 $\{p_1,\dots,p_k\}$ 的某个子集 $S$ 的乘积，$d=\prod_{i\in S}p_i$，且 $\mu(d)=(-1)^{\bigl|S\bigr|}$。</p>
+      <p><strong>第 2 步（按子集大小分组，用归纳 / 计数）.</strong> 大小为 $j$ 的子集有 $\binom{k}{j}$ 个，故</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}."></div>
+      <p><strong>第 3 步（二项式定理 = 分配律展开）.</strong> $\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}=(1-1)^{k}$，这是把 $(1+(-1))^k$ 按<strong>分配律</strong>逐层展开的结果。于是 $k\ge1$ 时为 $0$，$k=0$（即 $n=1$）时为 $1$：</p>
+      <div class="math display" data-tex="\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}=(1-1)^{k}=[n=1],\qquad k=0\ \text{时为}\ 1,\ k\ge1\ \text{时为}\ 0."></div>
+      <p><strong>卷积写法.</strong> 记 $\mathbf{1}(n)\equiv1$、$\varepsilon(n)=[n=1]$，则 $(\mu * \mathbf{1})(n)=\sum_{d\mid n}\mu(d)\mathbf{1}(n/d)=\varepsilon(n)$；这正是「$\mu$ 是 $\mathbf{1}$ 的卷积逆」。</p>
+      <div class="math display" data-tex="(\mu*\mathbf{1})(n)=\sum_{d\mid n}\mu(d)\cdot\mathbf{1}(n/d)=\varepsilon(n),\qquad \sum_{d\mid n}\mu(d)=\prod_{p\mid n}(1-1)."></div>
+      <p>用<strong>分配律、归纳、卷积</strong>三步完成；<code>[n=1]</code> 是指示函数（$n=1$ 取 $1$，否则取 $0$）。$\square$</p>
+    </div></details>
+    <h3 class="ch1-subhead">动手实验 M · Möbius 求和</h3>
+    <div class="ch1-lab" data-lab="mobius" aria-labelledby="labM6">
+      <h4 id="labM6">拖动 $n$，看 $\sum_{d\mid n}\mu(d)$ 何时等于 $1$</h4>
+      <p class="ch1-labnote">面板列出 $n$ 的所有因子 $d$、对应的 $\mu(d)$、以及求和 $\sum_{d\mid n}\mu(d)$；最后一个读数检查它是否等于 $[n=1]$。按上面证明，只有 $n=1$ 时和为 $1$，其余全为 $0$；拖到 $n=12=2^2\cdot3$ 可以看见平方因子让 $\mu(4)=0$。</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§6.8</p><h2 id="s8">Lean 形式化：本章自己的 Chapter6.lean</h2><p class="ch1-deck">数学↔Lean 对照、逐句讲每个 example、一个 <code>by norm_num</code> / <code>by decide</code> 的逐步拆解，最后给出源码标签。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚。本章所有 <code>example</code> 都是真实通过内核检查的证明项，没有 <code>sorry</code>、没有 <code>axiom</code>。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第六章数学与 Lean 对照表">
+      <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+        <tr><td>命题即类型</td><td><code>P : Prop</code>，证明是 <code>p : P</code></td><td>Curry–Howard（§6.2）</td></tr>
+        <tr><td>$P\land Q$ 的证明</td><td><code>⟨hP, hQ⟩</code></td><td><code>and_intro_example</code></td></tr>
+        <tr><td>$P\to Q$ 是函数</td><td><code>fun h =&gt; h</code></td><td><code>impl_refl</code></td></tr>
+        <tr><td>$\forall n,\ n=n$</td><td><code>fun n =&gt; rfl</code></td><td><code>forall_example</code></td></tr>
+        <tr><td>$97$ 是素数</td><td><code>by decide</code></td><td><code>prime_97</code></td></tr>
+        <tr><td>$91$ 不是素数</td><td><code>by decide</code></td><td><code>not_prime_91</code></td></tr>
+        <tr><td>$n&lt;n+1$</td><td><code>by omega</code></td><td><code>nat_succ_gt</code></td></tr>
+        <tr><td>$(x+y)^2$ 展开</td><td><code>by ring</code></td><td><code>ring_example</code></td></tr>
+        <tr><td>$2+2=4$</td><td><code>by norm_num</code></td><td><code>norm_num_example</code></td></tr>
+        <tr><td>Bézout 引理</td><td><code>refine ⟨gcdA, gcdB, ?_⟩</code></td><td><code>bezout</code>（引用库定理）</td></tr>
+        <tr><td>诚实边界</td><td>无 <code>sorry</code> / <code>axiom</code></td><td>内核检查</td></tr>
+      </tbody></table>
+    </div>
+    <p>下面是完整文件，逐句讲在后面。</p>
+    <div class="ch1-code"><pre><code>import Mathlib
+
+/-!
+# 第六章：命题即类型、可信内核、以及第一批战术（网页 §6.2、§6.7）
+
+本文件是教程的热身：每个 example 都是真实通过内核检查的证明项，
+没有 sorry、没有 axiom。
+-/
+
+namespace Riemann.Chapter6
+
+-- Curry–Howard：合取、析取、蕴含、全称的构造项。
+theorem and_intro_example (P Q : Prop) (hP : P) (hQ : Q) : P ∧ Q := ⟨hP, hQ⟩
+theorem or_inl_example (P Q : Prop) (hP : P) : P ∨ Q := Or.inl hP
+theorem impl_refl (P : Prop) : P → P := fun h =&gt; h
+theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl
+
+-- decide：可判定命题交给计算（网页 §6.5）。
+theorem prime_97 : Nat.Prime 97 := by decide
+theorem not_prime_91 : ¬ Nat.Prime 91 := by decide
+
+-- omega / ring / norm_num：三种最常用的战术。
+theorem nat_succ_gt (n : ℕ) : n &lt; n + 1 := by omega
+theorem ring_example (x y : ℚ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by ring
+theorem norm_num_example : (2 : ℕ) + 2 = 4 := by norm_num
+
+-- 网页 §1.1 的 Bezout 引理在库里已经证好：这是「引用库定理」的例子。
+theorem bezout (a b : ℕ) :
+    ∃ x y : ℤ, (a : ℤ) * x + (b : ℤ) * y = (Nat.gcd a b : ℤ) := by
+  refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩
+  exact (Nat.gcd_eq_gcd_ab a b).symm
+
+end Riemann.Chapter6</code></pre></div>
+    <p><strong>逐句讲解.</strong> <code>import Mathlib</code> 与 <code>namespace Riemann.Chapter6</code> 与 §6.5 同理。<code>and_intro_example</code> 的右边 $\langle h_P,h_Q\rangle$ 是序对（§6.2 证明 1）；<code>or_inl_example</code> 给 $P$ 的证明贴左标签；<code>impl_refl</code> 是恒等函数；<code>forall_example</code> 对每个 $n$ 返回 <code>rfl</code>（§6.2 证明 3）。<code>prime_97</code> / <code>not_prime_91</code> 把 §6.1 的枚举打包给 <code>decide</code>（§6.2 的 <strong>Decidable</strong> <span class="ch1-tag">可跳过</span>）；<code>nat_succ_gt</code> 用 <code>omega</code>，<code>ring_example</code> 用 <code>ring</code>，<code>norm_num_example</code> 用 <code>norm_num</code>，三者背后的推导分别在 §6.5 的三个证明块里。<code>bezout</code> 引的是库定理，见下面证明。</p>
+    <div class="math display" data-tex="\exists x\ y:\mathbb{Z},\ (a:\mathbb{Z})x+(b:\mathbb{Z})y=(\gcd(a,b):\mathbb{Z})."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：<code>by norm_num</code> 怎样把 $\vdash 2+2=4$ 消掉</summary><div class="ch1-proof-body">
+      <p>目标状态 $\vdash (2:\mathbb{N})+2=4$。<strong>① 计算：</strong><code>norm_num</code> 把自然数加法按定义算到底，$2+2$ 归约为 $4$，目标变成 $\vdash 4=4$。<strong>② 生成证明项：</strong>$4=4$ 由 <code>rfl</code>（等式自反）给出项 <code>Eq.refl 4</code>。<strong>③ 内核核对：</strong><code>Eq.refl 4</code> 的类型是 $4=4$，与原目标（化简后）一致，接受；目标被消成<strong>没有目标</strong>。</p>
+      <div class="math display" data-tex="\vdash 2+2=4\ \xrightarrow{\ \mathrm{norm\_num}\ }\ \vdash 4=4\ \xrightarrow{\ \mathrm{Eq.refl}\ 4\ }\ \varnothing."></div>
+      <p>换成 <code>by decide</code> 证 <code>Nat.Prime 97</code>：$\mathrm{decide}$ 枚举 $d=2,\dots,9$（§6.1 的<strong>夹逼 + 逐项代入</strong>）算出 $\mathrm{true}$，再经 <code>of_decide_eq_true</code> 变成 $P$ 的证明项（§6.3 证明 ii），内核核对后目标消失。两条路都只用到<strong>换元 + 计算</strong>。$\square$</p>
+      <div class="math display" data-tex="\mathrm{decide}(\mathrm{Nat.Prime}\ 97)=\mathrm{true}\ \xrightarrow{\ \mathrm{of\_decide\_eq\_true}\ }\ \mathrm{Nat.Prime}\ 97\ \xrightarrow{\ \text{内核}\ }\ \varnothing."></div>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：<code>bezout</code> 的 <code>refine</code> 与 <code>.symm</code> 逐项检查</summary><div class="ch1-proof-body">
+      <p>目标 $\exists x\ y:\mathbb{Z},\ (a:\mathbb{Z})x+(b:\mathbb{Z})y=(\gcd(a,b):\mathbb{Z})$。<strong>① <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code>：</strong>按 §6.2 的「存在引入」，先填两个见证 $x=\mathrm{gcdA}$、$y=\mathrm{gcdB}$，留下等式子目标</p>
+      <div class="math display" data-tex="\vdash\ (a:\mathbb{Z})\,\mathrm{gcdA}+(b:\mathbb{Z})\,\mathrm{gcdB}=(\gcd(a,b):\mathbb{Z})."></div>
+      <p><strong>② 库定理 <code>Nat.gcd_eq_gcd_ab a b</code>：</strong>它的类型是 $(\gcd(a,b):\mathbb{Z})=(a:\mathbb{Z})\,\mathrm{gcdA}+(b:\mathbb{Z})\,\mathrm{gcdB}$，方向正好<strong>反了</strong>。<strong>③ <code>.symm</code>（等式对称）：</strong>把等式两边交换，得到上面子目标的方向；<code>exact</code> 交出这个项，内核核对通过。</p>
+      <div class="math display" data-tex="\frac{(\gcd:\mathbb{Z})=L\ \xrightarrow{\ \mathrm{symm}\ }\ L=(\gcd:\mathbb{Z})}{\mathrm{exact}\ (\mathrm{Nat.gcd\_eq\_gcd\_ab}\ a\ b).\mathrm{symm}}."></div>
+      <p>用的是<strong>存在引入、换元、等式对称、引用库定理</strong>。注意 <code>ℕ</code> 与 <code>ℤ</code> 是不同类型，系数可能为负，所以代码里写 <code>(a : ℤ)</code> 显式转换——这是纸面上常省略、类型里躲不掉的小地方。$\square$</p>
+    </div></details>
+    <h3 class="ch1-subhead">交互 · 逐战术拆解 <code>by norm_num</code> 与 <code>by decide</code></h3>
+    <script type="application/json" id="step-data">
+[
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":0,"goal":"⊢ (2 : ℕ) + 2 = 4","ctx":"（空）"},
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":1,"goal":"⊢ (2 : ℕ) + 2 = 4","ctx":"norm_num 正在把 2 + 2 归约为 4"},
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":1,"goal":"没有目标（第一个证明完成）","ctx":"（空）"},
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":3,"goal":"⊢ Nat.Prime 97","ctx":"（空）"},
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":4,"goal":"⊢ Nat.Prime 97","ctx":"decide 枚举 d = 2,3,...,9 逐一检查 d 是否整除 97"},
+ {"lines":["example : (2 : ℕ) + 2 = 4 := by","  norm_num","","example : Nat.Prime 97 := by","  decide"],"active":4,"goal":"没有目标（第二个证明完成）","ctx":"（空）"}
+]
+</script>
+    <div class="ch1-lab" aria-labelledby="stepTitle">
+      <h4 id="stepTitle">按「下一步」观察目标状态（goal state）怎样被消掉</h4>
+      <div class="ch1-stepper">
+        <div class="ch1-step-code"><pre id="ch-step-src"></pre></div>
+        <div class="ch1-step-state" aria-live="polite">
+          <div class="ch1-state-label">当前目标</div><pre id="ch-step-goal"></pre>
+          <div class="ch1-state-label">上下文</div><pre id="ch-step-ctx"></pre>
+        </div>
+      </div>
+      <div class="ch1-step-buttons">
+        <button type="button" class="ch1-btn small" id="ch-step-prev" disabled>← 上一步</button>
+        <span id="ch-step-count">1 / 6</span>
+        <button type="button" class="ch1-btn small primary" id="ch-step-next">下一步 →</button>
+      </div>
+    </div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+    <p>三个标签分别是本章的 <code>Chapter6.lean</code>、热身文件 <code>Basic.lean</code>、以及第一章的 <code>Euclid.lean</code>；点按钮切换，内容由共享脚本注入。</p>
+    <div class="ch1-tabs" data-lean="ch6,basic,euclid" aria-label="本章 Lean 源码"></div>
+  </div>
+</section>
+
+<section id="ch-9" class="ch1-section" tabindex="-1" aria-labelledby="s9">
+  <div class="ch1-head"><p class="ch1-kicker">§6.9</p><h2 id="s9">小结与习题</h2><p class="ch1-deck">把全章压成三句话与一张表，再用五道题把手放回键盘上。</p></div>
+  <div class="ch1-prose">
+    <div class="math display" data-tex="\boxed{\;\text{命题}=\text{类型},\quad \text{证明}=\text{项},\quad \text{信任}=\text{内核}+\text{显式公理}\;}."></div>
+    <div class="math display" data-tex="\text{查类型}\ \to\ \text{写证明}\ \to\ \text{看目标状态},\qquad \text{欠着的一步必须显式写成}\ \mathrm{sorry}\ \text{或}\ \mathrm{axiom}."></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第六章结论一览">
+      <table class="ch1-table"><thead><tr><th>环节</th><th>做了什么</th><th>用到的老工具</th></tr></thead><tbody>
+        <tr><td>命题即类型</td><td>把逻辑连接词翻成类型与项</td><td>集合、笛卡尔积、函数</td></tr>
+        <tr><td>信任清单</td><td>把信任压缩到内核 + 显式公理</td><td>类型核对（验算）</td></tr>
+        <tr><td>环境搭建</td><td>Lean 4.36.0 + mathlib v4.36.0</td><td>穷举检查每个声明</td></tr>
+        <tr><td>第一个文件</td><td>Basic.lean 全部 example 可编译</td><td>归纳、分配律、夹逼、换元</td></tr>
+        <tr><td>三个命令</td><td>查类型 / 看定义 / 求值</td><td>全称消去、序对投影</td></tr>
+        <tr><td>战术与目标</td><td>读懂 goal state 并逐步消掉</td><td>代入、反证、卷积</td></tr>
+        <tr><td>Lean 形式化</td><td>Chapter6.lean 无 sorry / axiom</td><td>存在引入、等式对称、引用库定理</td></tr>
+      </tbody></table>
+    </div>
+    <p>下一章把本章的战术用到初等数论，把第一章的算术基本定理与欧几里得定理完整形式化；到第八章再用同样的方法把黎曼的函数方程写成精确陈述。</p>
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof"><summary>习题 1 · 手写出 $\langle h_P,h_Q\rangle$ 的类型核对全过程</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 从 <code>And.intro : P → Q → P ∧ Q</code> 出发，先把 $h_P:P$ 代入得 <code>Q → P ∧ Q</code>，再代入 $h_Q:Q$ 得 <code>P ∧ Q</code>；与 <code>theorem</code> 声明比对即通过。见 §6.2 第一个证明块，用的只是<strong>函数应用（换元）</strong>。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 用归纳补完 $\sum_{k=0}^{n-1}x^k=(1-x^n)/(1-x)$ 的归纳步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 设对 $n$ 成立，则 $\sum_{k=0}^{n}x^{k}=\frac{1-x^{n}}{1-x}+x^{n}=\frac{1-x^{n}+x^{n}(1-x)}{1-x}=\frac{1-x^{n+1}}{1-x}$。基例 $n=1$ 是 $1=(1-x)/(1-x)$。用<strong>通分 + 分配律</strong>，见 §6.5。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 说明为什么 $\neg P$ 定义成 $P\to\mathrm{False}$ 后反证法合法</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 若同时有 $h:\neg P$ 与 $a:P$，则 $h\,a:\mathrm{False}$；而 $\mathrm{False}$ 没有项，故不可能。再对 <code>False.elim : False → Q</code> 用一次函数应用，得到任意 $Q$。见 §6.2 第四个证明块，工具是<strong>反证 + 换元</strong>。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 把 $\sum_{d\mid n}\mu(d)=[n=1]$ 用二项式定理写到底</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 设 $n$ 有 $k$ 个不同素因子；按子集大小 $j$ 分组得 $\sum_{j=0}^{k}\binom{k}{j}(-1)^j=(1-1)^k$，用<strong>分配律</strong>展开。$k=0$（$n=1$）时为 $1$，否则为 $0$。见 §6.7 第二个证明块与实验 M。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 为什么 <code>bezout</code> 里要写 <code>.symm</code>？去掉会怎样</summary><div class="ch1-proof-body"><p><strong>提示.</strong> <code>Nat.gcd_eq_gcd_ab a b</code> 给出 $(\gcd:\mathbb{Z})=(a:\mathbb{Z})\mathrm{gcdA}+(b:\mathbb{Z})\mathrm{gcdB}$，方向与目标相反；<code>.symm</code> 交换两边（<strong>等式对称</strong>）后才匹配。去掉它，内核核对类型失败，<code>lake build</code> 报错。见 §6.8 第二个证明块。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

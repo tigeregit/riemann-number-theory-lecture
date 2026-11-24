@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="附录 B：习题、提示与部分解答。第一编四道习题与一道思考题的完整推导，第二编 Lean 六题的逐题提示与可抄证明片段，以及 lake build 输出的读法。">
+<title>附录 B · 习题、提示与部分解答</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="B">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§B.1 素数倒数和</a>
+      <a href="#ch-2">§B.2 换元指数</a>
+      <a href="#ch-3">§B.3 Dirichlet 卷积</a>
+      <a href="#ch-4">§B.4 三角恒等式</a>
+      <a href="#ch-5">§B.5 波动</a>
+      <a href="#ch-6">§B.6 Lean 六题</a>
+      <a href="#ch-7">§B.7 lake build</a>
+      <a href="#ch-8">§B.8 Lean 形式化</a>
+      <a href="#ch-9">§B.9 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">附录 B · 独立详解版</p>
+  <h1 id="ch-title">习题、提示与部分解答</h1>
+  <p class="ch1-sub">把讲义里「显然」「计算可得」「证明思路」跳过的地方，全部补成能逐步核对的推导</p>
+  <p class="ch1-lead">这份附录只做一件事：把全书八章留下的习题，按你学过的<strong>高等数学、线性代数、概率论与数理统计</strong>能接受的方式重算一遍。第一编四道题各给完整提示与完整解答；一道思考题把「为什么 RH 不成立会让素数抖得更厉害」拆成换元、共轭、欧拉公式的逐行计算；第二编 <code>Exercises.lean</code> 的六个 <code>sorry</code> 逐题给提示与可以直接抄进文件的证明片段；最后讲清楚 <code>lake build</code> 打印的 warning、error、sorry 各是什么意思。凡是超出三门课范围的名词，都在 §B.0 列了「用学过的东西怎么理解」，正文第一次出现时标 <span class="ch1-tag">可跳过</span>——承认它、跳过它，主线一步不少。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从第一编习题开始 ↓</a><a class="ch1-btn" href="#ch-8">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§B.0</p><h2 id="s0">地图、读者水平与提示分层</h2><p class="ch1-deck">先约定「你会什么」「哪些名词可以跳过」「怎么读一道习题」。</p></div>
+  <div class="ch1-prose">
+    <p>这里默认你只认真学过三门课：<strong>高等数学</strong>（极限、积分、级数、幂级数、分部积分与换元）、<strong>线性代数</strong>（矩阵、特征值、对称矩阵、二项式系数）、<strong>概率论与数理统计</strong>（分布、期望、方差、大数定律的味道、正态分布归一化）。下面所有推导都只用这三样；偶尔要借一个没学过的名词时，一定先给一个类比，再标「可跳过」。</p>
+    <p>全章链条（每一步的目的都写在括号里）：</p>
+    <div class="math display" data-tex="\text{习题 1（欧拉乘积}+\text{对数，估出}\ \log\log N\text{）}\ \longrightarrow\ \text{习题 2（换元}\ u=1/t\ \text{的指数）}\ \longrightarrow\ \text{习题 3（Dirichlet 卷积）}\ \longrightarrow\ \text{习题 4（三角恒等式）}\ \longrightarrow\ \text{思考题（}\ x^\beta\ \text{波动）}\ \longrightarrow\ \text{Lean 习题 1--6}\ \longrightarrow\ \text{lake build 读法}\ \longrightarrow\ \text{数学与代码逐句对照.}"></div>
+    <p>提示分两层：<strong>先给提示</strong>（只点破用哪件工具：分配律、换元、归纳、夹逼、三角恒等式、共轭、卷积……），<strong>再展开完整证明</strong>（把每一步都写出来，连指数怎么加、积分限怎么翻都写清楚）。你可以先看提示自己算，卡住了再点开证明；点开的证明块彼此独立，不做互斥折叠。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计；每条都给「用学过的东西怎么理解」）.</strong> 下面这些名词都不属于三门课，但都在本讲义里出现过。<strong>用学过的东西怎么理解</strong>一栏就是给它们的类比；带 <span class="ch1-tag">可跳过</span> 的表示本附录正文会碰到，承认结论即可，<strong>跳过不影响主线</strong>；其余几个只在别的章节出现，本附录一行都不会用到，列出来是方便你读全书时有个抓手。</p>
+      <p>· <strong>大 O 记号 $\bigO(1)$、$\bigO(\sqrt x\log x)$</strong>：<strong>用学过的东西怎么理解</strong>——就是「被某个常数 $C$ 压住」：存在 $C$ 使 $|f(x)|\le C\,g(x)$ 当 $x$ 充分大，类比概率里用方差忽略常数倍误差。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.1、§B.5 里我们都把它还原成具体的不等式。</p>
+      <p>· <strong>一致收敛</strong>：<strong>用学过的东西怎么理解</strong>——高数里「函数列逐点收敛」再加一条「控制它的 $N$ 与 $x$ 无关」；类比全班同学在同一个 $N$ 之后全部达标，而不是每人各等各的。它的用途只有一个：允许把 $\sum$ 与 $\int$ 交换、或逐项求导。<span class="ch1-tag">可跳过</span>，跳过不影响主线：本附录所有交换都写成了可以直接验算的有限和或正项级数。</p>
+      <p>· <strong>全纯 / 亚纯、留数、解析延拓</strong>：<strong>用学过的东西怎么理解</strong>——「全纯」就是复变量的可导函数（高数里多项式、$\ee^x$ 可导）；「亚纯」是允许在有限个点取 $\infty$，像 $1/x$ 在 $0$；「留数」就是部分分式里 $\frac1{x-a}$ 的系数（高数里 $\frac1{x(x-1)}=-\frac1x+\frac1{x-1}$，系数 $-1,1$ 就是留数）；「解析延拓」是把只在半平面有定义的函数用另一个处处有定义的公式接上，类比 $\sum_{n\ge0}x^n=\frac1{1-x}$ 原本只在 $|x|&lt;1$ 成立、右边在 $x=2$ 却等于 $-1$。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.2 只用到「一个积分对所有复数 $s$ 收敛」这一句话，其余全是初等代数。</p>
+      <p>· <strong>Perron / Mellin 反演</strong>：<strong>用学过的东西怎么理解</strong>——「从级数里把系数挑回来」的积分，类比概率里从特征函数反推分布，或高数里傅里叶系数还原函数；核心只是 $\int$ 与 $\sum$ 互逆。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.5 只借用显式公式的结论形状，不重新推导反演。</p>
+      <p>· <strong>Hadamard 分解（整函数乘积）</strong>：<strong>用学过的东西怎么理解</strong>——把多项式按根分解 $P(z)=P(0)\prod_i(1-z/z_i)$ 推广到「无穷多个根」；类比高数里因式分解，只是根从有限变无限、要不要补一个 $\ee^{az+b}$ 需要额外定理。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.5 只用到「零点一项一项出现」这个结论。</p>
+      <p>· <strong>Stirling 公式</strong>：<strong>用学过的东西怎么理解</strong>——阶乘的近似 $n!\approx\sqrt{2\pi n}\,(n/\ee)^n$；用高数里的积分比较 $\sum_{k\le n}\log k\approx\int_1^n\log t\,\dd t=n\log n-n$ 就能猜到主项。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.5 里它只用来说明零点越来越密，不影响振幅 $x^\beta$ 的算法。</p>
+      <p>· <strong>Tauberian 定理</strong>：<strong>用学过的东西怎么理解</strong>——「从平均行为反推逐项行为」；类比高数里 Abel 定理的逆命题需要额外条件，或概率里「Cesàro 平均收敛再加单调 $\Rightarrow$ 原序列收敛」那种需要补条件的结论。<span class="ch1-tag">可跳过</span>，跳过不影响主线：素数定理只作为背景被引用。</p>
+      <p>· <strong>自伴算子</strong>：<strong>用学过的东西怎么理解</strong>——线代里的实对称矩阵 $A=A^{\mathsf T}$：特征值全是实数、可正交对角化。Hilbert–Pólya 想法把零点猜成某个自伴算子的谱。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.5 末尾只当一句联想。</p>
+      <p>· <strong>随机矩阵</strong>：<strong>用学过的东西怎么理解</strong>——元素服从某个分布（常取正态）的矩阵，研究它特征值的统计；类比概率统计里样本协方差矩阵的特征值分布。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.5 末尾只当一句联想。</p>
+      <p>· <strong>拓扑</strong>：<strong>用学过的东西怎么理解</strong>——只关心开集、邻域、连续、紧集，不关心距离的具体数值；高数里的开区间、闭有界（紧）集就是它的具体模型。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
+      <p>· <strong>群特征</strong>：<strong>用学过的东西怎么理解</strong>——把加法群映到单位圆的函数，像 $\ee^{2\pi\iu kx}$；用线代里一维表示 / 特征向量，或高数里傅里叶基 $\ee^{\iu nx}$ 理解。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
+      <p>· <strong>二次剩余</strong>：<strong>用学过的东西怎么理解</strong>——模 $p$ 意义下哪些数是完全平方（如模 $7$ 的平方剩余是 $1,2,4$）；用初等数论里「平方数取模」理解。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
+      <p>· <strong>Möbius 函数 $\mu$、Dirichlet 卷积、算术函数</strong>：<strong>用学过的东西怎么理解</strong>——卷积就是高数里两个幂级数相乘的柯西乘积 $(\sum a_n)(\sum b_n)=\sum_n\bigl(\sum_{d\mid n}a_d b_{n/d}\bigr)$，把「相乘」换成「按下标相乘再对因子求和」；也类比概率里两个独立随机变量之和的分布是卷积。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.3 会把定义从头写一遍并用二项式定理算完。</p>
+      <p>· <strong>Lean 的 <code>Prop</code> / 证明项 / <code>sorry</code> / 战术</strong>：<strong>用学过的东西怎么理解</strong>——把「命题」看成「类型」，把「证明」看成「满足这个类型的项」；类比线代里「满足 $Ax=\lambda x$ 的向量集合」。<code>sorry</code> 是欠条：内核允许文件通过，但那个声明没有证明项。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.6–§B.8 只用它们写代码，不需要类型论。</p>
+      <p>一句话约定：凡是正文里第一次出现并带 <span class="ch1-tag">可跳过</span> 的名词，都按上面这条规矩处理——<strong>承认它、跳过它，主线推导一步不少</strong>。$s=\sigma+\iu t$ 里 $\sigma=\Ree s$、$t=\Imm s$；下表把本章第一次出现的记号都给了定义。</p>
+    </div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="附录 B 符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$H_N$</td><td>调和数 $\sum_{n\le N}1/n$</td><td>§B.1</td></tr>
+      <tr><td>$\bigO(1)$</td><td>有界量：存在常数 $C$ 使绝对值 $\le C$</td><td>§B.1</td></tr>
+      <tr><td>$\mu(n)$</td><td>Möbius 函数；无平方因子且含 $j$ 个素因子时为 $(-1)^j$，否则为 $0$</td><td>§B.3</td></tr>
+      <tr><td>$(a*b)_n$</td><td>Dirichlet 卷积 $\sum_{d\mid n}a_d b_{n/d}$</td><td>§B.3</td></tr>
+      <tr><td>$\varepsilon_n$</td><td>$\frac{[n=1]}n$，其中 $[n=1]$ 在 $n=1$ 时为 $1$、否则为 $0$</td><td>§B.3</td></tr>
+      <tr><td>$\psi(t),\ \theta(t)$</td><td>第二章的 $\sum_{n\ge1}\ee^{-\pi n^2t}$ 与 $\sum_{n\in\Z}\ee^{-\pi n^2t}$</td><td>§B.2</td></tr>
+      <tr><td>$\rho=\beta+\iu\gamma$</td><td>$\zeta$ 的非平凡零点，$\beta=\Ree\rho$、$\gamma=\Imm\rho$</td><td>§B.5</td></tr>
+      <tr><td>$\pit,\ \Li(x),\ \psi_0(x)$</td><td>素数计数函数、对数积分、切比雪夫函数</td><td>§B.5</td></tr>
+      <tr><td>$\pi(n)$</td><td>不超过 $n$ 的素数个数（Lean 里写作 <code>π n</code>）</td><td>§B.6</td></tr>
+      <tr><td><code>sorry</code> / <code>Prop</code></td><td>Lean 的欠条 / 命题类型</td><td>§B.6</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§B.1</p><h2 id="s1">第一编习题 1：素数倒数和至少是 $\log\log N$</h2><p class="ch1-deck">把欧拉乘积展开、取对数、再用一条几何级数不等式收尾。</p></div>
+  <div class="ch1-prose">
+    <p><strong>题目.</strong> 证明：存在与 $N$ 无关的常数 $C$，使得</p>
+    <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log\log N-C=\log\log N-\bigO(1)\qquad(N\ge3)."></div>
+    <p>这里 $\bigO(1)$（<span class="ch1-tag">可跳过</span>）就是「被某个固定常数压住」，<strong>跳过不影响主线</strong>：下面会把 $C$ 具体地算成 $4$，你完全可以把它读成「右边减去一个不随 $N$ 变大的数」。讲义里的提示只有一行「由欧拉乘积取对数」，我们把它拆成三块。</p>
+
+    <h3>第 1 块：欧拉乘积为什么不小于调和数</h3>
+    <p>先用一个只用到<strong>分配律</strong>与<strong>几何级数</strong>的事实。对每个素数 $p$，</p>
+    <div class="math display" data-tex="\left(1-\frac1p\right)^{-1}=\frac1{1-1/p}=\sum_{k\ge0}\frac1{p^k}=1+\frac1p+\frac1{p^2}+\cdots\quad\left(\left|\frac1p\right|&lt;1\right)."></div>
+    <p>把有限多个这样的括号相乘，展开就是分配律：每一项都是从每个括号里挑一个 $\frac1{p^k}$ 再相乘，即 $\frac1{p_1^{k_1}\cdots p_r^{k_r}}$。由算术基本定理，每个 $n\le N$ 的素因子都 $\le N$，且分解唯一，所以 $\frac1n$ 在这些项里恰好出现一次；乘积里还有更多项（含大于 $N$ 的素数幂），因此乘积 $\ge$ 调和数：</p>
+    <div class="math display" data-tex="\prod_{p\le N}\left(1-\frac1p\right)^{-1}=\prod_{p\le N}\sum_{k\ge0}\frac1{p^k}\ \ge\ \sum_{n\le N}\frac1n=H_N."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：乘积展开里的每一项与 $n\le N$ 一一对应</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（两个括号就够看）.</strong> 取两个素数 $p\ne q$，用分配律逐项乘：</p>
+      <div class="math display" data-tex="\left(\sum_{a\ge0}p^{-a}\right)\left(\sum_{b\ge0}q^{-b}\right)=\sum_{a\ge0}\sum_{b\ge0}\frac1{p^a q^b}."></div>
+      <p>右边出现的分母恰好是形如 $p^a q^b$ 的整数，每个只出现一次（这是唯一分解）。</p>
+      <p><strong>第 2 步（归纳到任意有限个括号）.</strong> 设对 $r$ 个素数已证 $\prod_{i\le r}\bigl(\sum_{k\ge0}p_i^{-k}\bigr)=\sum_{m\in M_r}\frac1m$，其中 $M_r$ 是「素因子只落在 $\{p_1,\dots,p_r\}$ 里」的整数集合。再乘一个括号：</p>
+      <div class="math display" data-tex="\left(\sum_{m\in M_r}\frac1m\right)\left(\sum_{k\ge0}p_{r+1}^{-k}\right)=\sum_{m\in M_r}\sum_{k\ge0}\frac1{m\,p_{r+1}^{k}}=\sum_{m'\in M_{r+1}}\frac1{m'},"></div>
+      <p>最后一步还是唯一分解：$m'=m\,p_{r+1}^k$ 的分解唯一，故每项只出现一次。归纳完成（用的是数学归纳法，高数里数列归纳的同一套）。</p>
+      <p><strong>第 3 步（为什么 $\ge H_N$）.</strong> 设 $P_N=\{p:p\le N\}$。任何 $n\le N$ 的素因子都 $\le n\le N$，故 $n\in M_{|P_N|}$，于是 $\frac1n$ 出现在乘积展开里；且所有项都是正数。所以</p>
+      <div class="math display" data-tex="\prod_{p\le N}\left(1-\frac1p\right)^{-1}=\sum_{m\in M_{|P_N|}}\frac1m\ \ge\ \sum_{n\le N}\frac1n=H_N.\qquad\square"></div>
+    </div></details>
+
+    <h3>第 2 块：把 $-\log(1-x)$ 放大成 $x+2x^2$</h3>
+    <p>讲义直接给的不等式是 $-\log(1-x)\le x+2x^2$（$0\le x\le\frac12$）。它从哪来？从<strong>几何级数逐项积分</strong>来。先回忆高数里的幂级数：$\frac1{1-t}=\sum_{k\ge0}t^k$（$|t|&lt;1$），两边从 $0$ 到 $x$ 积分（逐项积分，正项级数合法，<span class="ch1-tag">可跳过</span> 的一致收敛论证不影响主线：这里每一项都非负，可以逐项比较）：</p>
+    <div class="math display" data-tex="-\log(1-x)=\int_0^x\frac{\dd t}{1-t}=\int_0^x\sum_{k\ge0}t^k\,\dd t=\sum_{k\ge1}\frac{x^k}{k}=x+\frac{x^2}2+\frac{x^3}3+\cdots."></div>
+    <p>现在把 $k\ge2$ 的尾巴<strong>放大</strong>：因为 $k\ge2$ 时 $\frac1k\le1$，且 $0\le x\le\frac12$ 时 $\sum_{k\ge2}x^k=\frac{x^2}{1-x}\le2x^2$（几何级数求和 + 夹逼）。于是</p>
+    <div class="math display" data-tex="-\log(1-x)=x+\sum_{k\ge2}\frac{x^k}{k}\ \le\ x+\sum_{k\ge2}x^k=x+\frac{x^2}{1-x}\ \le\ x+2x^2."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$-\log(1-x)\le x+2x^2$ 的每一步放大都合法</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步.</strong> $-\log(1-x)=\int_0^x\frac{\dd t}{1-t}$：这是换元积分，$\frac{\dd}{\dd t}\bigl[-\log(1-t)\bigr]=\frac1{1-t}$。</p>
+      <p><strong>第 2 步.</strong> 对 $0\le t\le x\le\frac12$，$\frac1{1-t}=\sum_{k\ge0}t^k$ 收敛且各项 $\ge0$，逐项积分得 $\sum_{k\ge1}x^k/k$。</p>
+      <p><strong>第 3 步.</strong> $k\ge2\Rightarrow \frac1k\le1$，故 $\sum_{k\ge2}\frac{x^k}k\le\sum_{k\ge2}x^k$。这里用的是「逐项比较」：每个系数都不变大，和就不变大。</p>
+      <p><strong>第 4 步.</strong> $\sum_{k\ge2}x^k=x^2(1+x+x^2+\cdots)=\frac{x^2}{1-x}$，就是几何级数求和（首项 $x^2$、公比 $x$）。</p>
+      <p><strong>第 5 步.</strong> $x\le\frac12\Rightarrow1-x\ge\frac12\Rightarrow\frac1{1-x}\le2$，故 $\frac{x^2}{1-x}\le2x^2$。合起来：</p>
+      <div class="math display" data-tex="-\log(1-x)\le x+2x^2\qquad\left(0\le x\le\tfrac12\right).\qquad\square"></div>
+      <p>顺便记一句：其实也能直接给出更强的 $-\log(1-x)\le x+x^2$（把 $\int_0^x\frac1{1-t}\dd t$ 用 $\frac1{1-t}\le1+2t$ 夹逼），两条都够用，讲义选了 $x+2x^2$ 是因为记号整齐。</p>
+    </div></details>
+
+    <h3>第 3 块：取对数、合并、把二次项并进常数</h3>
+    <p>对第 1 块的不等式两边取 $\log$（单调递增，不等号方向不变），再用 $\log\prod=\sum\log$：</p>
+    <div class="math display" data-tex="\log H_N\ \le\ \log\prod_{p\le N}\left(1-\frac1p\right)^{-1}=\sum_{p\le N}-\log\left(1-\frac1p\right)."></div>
+    <p>对每个 $p\le N$ 取 $x=\frac1p\le\frac12$（$p\ge2$ 时成立），套用第 2 块：</p>
+    <div class="math display" data-tex="\sum_{p\le N}-\log\left(1-\frac1p\right)\ \le\ \sum_{p\le N}\frac1p+2\sum_{p\le N}\frac1{p^2}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：合并成 $\log\log N-\bigO(1)$，并算出具体常数</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：$H_N$ 的下界（积分比较）.</strong> $\frac1n\ge\int_n^{n+1}\frac{\dd t}{t}$（因为 $\frac1t\le\frac1n$ 当 $t\in[n,n+1]$），求和得</p>
+      <div class="math display" data-tex="H_N=\sum_{n\le N}\frac1n\ \ge\ \int_1^{N+1}\frac{\dd t}{t}=\log(N+1)\ \ge\ \log N."></div>
+      <p>于是 $\log H_N\ge\log\log N$（注意 $N\ge3$ 时 $\log N&gt;1$，取对数安全）。</p>
+      <p><strong>第 2 步：二次项被一个常数压住（夹逼 + 积分判别）.</strong> 素数只是正整数的一部分，故</p>
+      <div class="math display" data-tex="\sum_{p\le N}\frac1{p^2}\ \le\ \sum_{n\ge1}\frac1{n^2}\ \le\ 1+\int_1^\infty\frac{\dd t}{t^2}=1+1=2."></div>
+      <p>这里 $\sum_{n\ge1}n^{-2}\le1+\int_1^\infty t^{-2}\dd t$ 用的是高数里的积分判别法：把 $\frac1{n^2}$ 看成 $[n-1,n]$ 上矩形的面积，与 $t^{-2}$ 的曲线比较。</p>
+      <p><strong>第 3 步：移项.</strong> 把上面三行串起来：</p>
+      <div class="math display" data-tex="\log\log N\ \le\ \log H_N\ \le\ \sum_{p\le N}\frac1p+2\sum_{p\le N}\frac1{p^2}\ \le\ \sum_{p\le N}\frac1p+4."></div>
+      <p>两边减去 $4$：</p>
+      <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log\log N-4=\log\log N-\bigO(1).\qquad\square"></div>
+      <p>常数 $C=4$ 是随手算的（把 $\sum 1/n^2$ 估成 $2$、再乘 $2$ 得 $4$），紧一点能更小，但题目只要求它与 $N$ 无关。这一步只用了分配律、几何级数、换元积分、积分判别、夹逼，全部在三门课里。</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>一个诚实的边界</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这道题在第一章被用来说明「素数倒数和发散」；反过来，$\sum_p 1/p$ 发散也可以由欧拉乘积只对 $\Ree s&gt;1$ 收敛这件事看出来。更精细的 $\sum_{p\le N}1/p=\log\log N+M+\bigO(1/\log N)$（Mertens 常数 $M$）需要更多工具，本附录不证，也不假装证过。</p></div>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 · 有限几何和：乘积展开的代数原型</h3>
+  <div class="ch1-lab" data-lab="geom-sum" aria-labelledby="labB1">
+    <h4 id="labB1">拖动 $x$ 与项数 $n$，看 $\sum_{k&lt;n}x^k$ 怎样逼近 $\frac{1-x^n}{1-x}$</h4>
+    <p class="ch1-labnote">§B.1 第 1 块里每个括号 $\left(1-\frac1p\right)^{-1}=\sum_{k\ge0}p^{-k}$ 就是一个几何级数；本实验把「有限项之和与闭式解相等」画出来，拖动 $x$ 到 $\frac12,\frac13,\frac15$ 正好对应素数 $2,3,5$。</p>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§B.2</p><h2 id="s2">第一编习题 2：$u=1/t$ 换元的指数计算</h2><p class="ch1-deck">把第二章盒中公式里那句「换元可得」逐行写成幂的运算法则。</p></div>
+  <div class="ch1-prose">
+    <p><strong>题目.</strong> 补全第二章关键等式中的换元，验证</p>
+    <div class="math display" data-tex="\int_0^1 t^{s/2-1}\,t^{-1/2}\,\psi(1/t)\,\dd t=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\,\dd u."></div>
+    <p>出处回顾：把 $\Lambda_0(s)=\int_0^\infty t^{s/2-1}\psi(t)\dd t$ 在 $t=1$ 切开，对 $t\in(0,1)$ 用 theta 变换 $\psi(t)=t^{-1/2}\psi(1/t)+\frac12(t^{-1/2}-1)$（<span class="ch1-tag">可跳过</span>：theta 变换本身的证明在第二章 §2.3，用一次 Poisson 求和；<strong>跳过不影响主线</strong>，这里只当成一个已经验算过的代数恒等式来用）。含 $\psi(1/t)$ 的那一项就是上式左边。$\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$ 在 $t\to\infty$ 指数衰减，这一段对任何复数 $s$ 都收敛（<span class="ch1-tag">可跳过</span> 的一致收敛 / 全纯术语只是给这句话一个名字，跳过不影响下面的初等计算）。</p>
+
+    <h3>提示（只看这一步就够自己算）</h3>
+    <p>令 $u=1/t$，则 $t=u^{-1}$、$\dd t=-u^{-2}\dd u$、积分限 $(0,1]\to[1,\infty)$ 翻转吃掉负号；先合并 $t^{s/2-1}\cdot t^{-1/2}=t^{s/2-3/2}$，再算 $(u^{-1})^{s/2-3/2}=u^{(3-s)/2}$，最后乘 $u^{-2}$ 得 $u^{(3-s)/2-2}=u^{(1-s)/2-1}$。</p>
+
+    <details class="ch1-proof" open><summary>展开完整证明：每一步的指数与积分限都写出来</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：合并 $t$ 的两个幂（同底数幂相乘，指数相加）.</strong></p>
+      <div class="math display" data-tex="t^{s/2-1}\cdot t^{-1/2}=t^{\,s/2-1-1/2}=t^{\,s/2-3/2}."></div>
+      <p><strong>第 2 步：换元 $u=1/t$，即 $t=u^{-1}$.</strong> 用幂的乘方 $(u^{-1})^a=u^{-a}$：</p>
+      <div class="math display" data-tex="t^{\,s/2-3/2}=\left(u^{-1}\right)^{s/2-3/2}=u^{\,-(s/2-3/2)}=u^{\,(3-s)/2}."></div>
+      <p>验算指数：$-\left(\frac s2-\frac32\right)=-\frac s2+\frac32=\frac{3-s}{2}$，就是通分。</p>
+      <p><strong>第 3 步：微分与积分限.</strong> $t=u^{-1}\Rightarrow \dd t=-u^{-2}\dd u$；当 $t:0\to1$ 时 $u=\frac1t:\infty\to1$。于是</p>
+      <div class="math display" data-tex="\dd t=-u^{-2}\,\dd u,\qquad t:0\to1\ \Longleftrightarrow\ u:\infty\to1."></div>
+      <p><strong>第 4 步：把三段拼起来，负号翻回积分方向.</strong></p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_\infty^1 u^{(3-s)/2}\psi(u)\left(-u^{-2}\dd u\right)=\int_1^\infty u^{(3-s)/2}\,u^{-2}\,\psi(u)\,\dd u."></div>
+      <p>第二个等号：$\int_\infty^1(-f(u))\dd u=\int_1^\infty f(u)\dd u$，即交换积分限变号，与微分带来的负号恰好抵消。</p>
+      <p><strong>第 5 步：合并 $u$ 的指数.</strong></p>
+      <div class="math display" data-tex="\frac{3-s}{2}-2=\frac{3-s-4}{2}=\frac{-1-s}{2}=\frac{1-s}{2}-1."></div>
+      <p>逐步看：$3-4=-1$；$\frac{-1-s}{2}=\frac{1-s-2}{2}=\frac{1-s}{2}-1$。于是</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\,\dd u.\qquad\square"></div>
+      <p>注意结果里 $s$ 被换成了 $1-s$：这正是函数方程 $\Lambda_0(s)=\Lambda_0(1-s)$ 的来源，而整件事只用了同底数幂、换元积分、积分限翻转这三样高数工具。</p>
+    </div></details>
+
+    <h3>顺手把另一半也算完：剩下的初等积分</h3>
+    <p>theta 变换还留下 $\frac12(t^{-1/2}-1)$ 这一项，乘上 $t^{s/2-1}$ 后是</p>
+    <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s(s-1)}$</summary><div class="ch1-proof-body">
+      <p><strong>工具.</strong> 幂函数积分（要求 $\Ree a&gt;0$，高数里的反常积分）：</p>
+      <div class="math display" data-tex="\int_0^1 t^{a-1}\,\dd t=\frac1a\qquad(\Ree a&gt;0)."></div>
+      <p><strong>第 1 项.</strong> $a=\frac s2-\frac12=\frac{s-1}{2}$，故 $\int_0^1 t^{s/2-3/2}\dd t=\frac{1}{(s-1)/2}=\frac{2}{s-1}$。</p>
+      <p><strong>第 2 项.</strong> $a=\frac s2$，故 $\int_0^1 t^{s/2-1}\dd t=\frac{1}{s/2}=\frac{2}{s}$。合起来：</p>
+      <div class="math display" data-tex="\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac{1}{s}=\frac{s-(s-1)}{s(s-1)}=\frac{1}{s(s-1)}."></div>
+      <p>第三步是通分（分配律）：$\frac{1}{s-1}-\frac1s=\frac{s}{s(s-1)}-\frac{s-1}{s(s-1)}=\frac{1}{s(s-1)}$。</p>
+      <p><strong>为什么这是「延拓」发生的地方.</strong> 推导时要求 $\Ree s&gt;1$ 才能让 $t^{s/2-3/2}$ 在 $0$ 处可积；但结果 $\frac1{s(s-1)}$ 对所有 $s\ne0,1$ 都有意义。把两段放回一起就得到第二章的盒中公式：</p>
+      <div class="math display" data-tex="\boxed{\;\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t\;}.\qquad\square"></div>
+    </div></details>
+    <div class="ch1-note"><p><strong>习题 2 的答案一句话.</strong> 换元 $u=1/t$ 后指数是 $\frac{3-s}{2}-2=\frac{1-s}{2}-1$；讲义里写成 $u^{(-1-s)/2}$ 与 $u^{(1-s)/2-1}$ 是同一个数，只是通分方式不同：$\frac{-1-s}{2}=\frac{1-s-2}{2}=\frac{1-s}{2}-1$。把这条对上，题目就做完了。</p></div>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§B.3</p><h2 id="s3">第一编习题 3：Dirichlet 卷积视角</h2><p class="ch1-deck">给出完整解答 $(a*b)_n=[n=1]/n$，并把 $\sum_{d\mid n}\mu(d)=[n=1]$ 从头证一遍。</p></div>
+  <div class="ch1-prose">
+    <p><strong>题目.</strong> 令 $a_n=\frac1n$、$b_n=\frac{\mu(n)}n$，计算 Dirichlet 卷积 $(a*b)_n=\sum_{d\mid n}a_d b_{n/d}$，说明它等于 $\varepsilon_n=\frac{[n=1]}n$。这里 <strong>Dirichlet 卷积</strong> 与 <strong>Möbius 函数</strong>（<span class="ch1-tag">可跳过</span>）是第三章的记号，<strong>跳过不影响主线</strong>：下面把定义与所需的唯一一条性质都现场写清楚，用到的只有分配律、换元 $d\mapsto n/d$、以及二项式定理。</p>
+    <div class="math display" data-tex="(a*b)_n:=\sum_{d\mid n}a_d\,b_{n/d},\qquad a_n=\frac1n,\quad b_n=\frac{\mu(n)}n."></div>
+    <p>先记 $\mu$ 的定义（三门课里没这门内容，但定义只涉及整数分解）：$\mu(1)=1$；若 $n=p_1\cdots p_j$ 是 $j$ 个<strong>互异</strong>素数之积则 $\mu(n)=(-1)^j$；若某个 $p^2\mid n$ 则 $\mu(n)=0$。下面要用的是</p>
+    <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=[n=1],\qquad [n=1]=1\ (n=1),\qquad [n=1]=0\ (n\ge2)."></div>
+    <p>这里 $[n=1]$ 是「示性函数」记号：$n=1$ 时取 $1$，否则取 $0$。按本页约定，集合基数一律写成 $\bigl|\{\cdots\}\bigr|$，不另造记号。</p>
+
+    <h3>提示</h3>
+    <p>把 $a_d b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}$ 化简，用 $\frac{n}{d}\cdot\frac1d$ 的倒数关系把 $\frac1n$ 提到求和号外；再令 $k=n/d$（因子集合到自身的双射），把 $\sum_{d\mid n}\mu(n/d)$ 换成 $\sum_{k\mid n}\mu(k)$；最后用二项式定理 $(1-1)^m=0$ 证明这个和。</p>
+
+    <details class="ch1-proof" open><summary>展开完整证明：$\sum_{d\mid n}\mu(d)=[n=1]$（二项式定理 + 分配律）</summary><div class="ch1-proof-body">
+      <p><strong>情形 $n=1$.</strong> 只有一个因子 $d=1$，$\sum_{d\mid1}\mu(d)=\mu(1)=1$。✓</p>
+      <p><strong>情形 $n\ge2$.</strong> 写标准分解 $n=p_1^{\alpha_1}\cdots p_m^{\alpha_m}$（$\alpha_i\ge1$，$m\ge1$，算术基本定理）。若 $d\mid n$ 且 $\mu(d)\ne0$，则 $d$ 无平方因子，只能是「从 $\{p_1,\dots,p_m\}$ 里挑一个子集再相乘」。设挑了 $j$ 个素数，则 $\mu(d)=(-1)^j$；这样的 $d$ 有 $\binom mj$ 个（组合数，线代 / 高数里的二项式系数）。于是</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\sum_{j=0}^{m}\binom mj(-1)^j=(1-1)^m=0."></div>
+      <p>最后一步就是<strong>二项式定理</strong> $(a+b)^m=\sum_j\binom mj a^{m-j}b^j$ 取 $a=1,\ b=-1$；$m\ge1$ 时 $(1-1)^m=0$。被 $\mu(d)=0$ 丢掉的那些 $d$（含平方因子）本来就不贡献，所以没算错。</p>
+      <p><strong>换个角度看（分配律的原型）.</strong> $\sum_{d\mid n}\mu(d)=\prod_{i=1}^m\bigl(1+\mu(p_i)\bigr)=\prod_{i=1}^m(1-1)=0$，因为把 $\prod_i(1+\mu(p_i))$ 展开就是对每个素因子「取或不取」做一次分配律。两种写法是同一件事。</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\prod_{i=1}^{m}\left(1-1\right)=0\qquad(n\ge2).\qquad\square"></div>
+    </div></details>
+
+    <details class="ch1-proof" open><summary>展开完整证明：$(a*b)_n=\dfrac{[n=1]}{n}=\varepsilon_n$（完整解答）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：代入定义，化简每个乘积（分配律 + 倒数）.</strong></p>
+      <div class="math display" data-tex="a_d\,b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}=\frac1d\cdot\frac{\mu(n/d)\cdot d}{n}=\frac{\mu(n/d)}{n}."></div>
+      <p>这里 $\frac{1}{n/d}=\frac dn$，再与 $\frac1d$ 相乘得 $\frac1n$；$\frac1n$ 与 $d$ 无关，可以提到求和号外（分配律）：</p>
+      <div class="math display" data-tex="(a*b)_n=\sum_{d\mid n}\frac{\mu(n/d)}{n}=\frac1n\sum_{d\mid n}\mu(n/d)."></div>
+      <p><strong>第 2 步：换元 $k=n/d$（双射）.</strong> 当 $d$ 跑遍 $n$ 的正因子时，$k=n/d$ 也跑遍 $n$ 的正因子，且一一对应（$d\mapsto n/d$ 是自己的逆）。故</p>
+      <div class="math display" data-tex="d\mapsto k=\frac nd\ \text{是}\ \{d:d\mid n\}\ \text{到}\ \{k:k\mid n\}\ \text{的双射},\qquad \sum_{d\mid n}\mu(n/d)=\sum_{k\mid n}\mu(k)."></div>
+      <p><strong>第 3 步：套用上一条完整证明的结论.</strong></p>
+      <div class="math display" data-tex="(a*b)_n=\frac1n\sum_{k\mid n}\mu(k)=\frac{[n=1]}{n}=\varepsilon_n."></div>
+      <p><strong>第 4 步：核对两个具体值.</strong> $n=1$：$(a*b)_1=a_1b_1=1\cdot1=1=\varepsilon_1$；$n=12=2^2\cdot3$：因子 $1,2,3,4,6,12$ 对应 $\mu=1,-1,-1,0,1,0$，和为 $0$，故 $(a*b)_{12}=0=\varepsilon_{12}$。✓</p>
+      <div class="math display" data-tex="\varepsilon_1=1,\qquad \varepsilon_n=0\ (n\ge2),\qquad \text{即}\ a*b=\varepsilon\ \text{是卷积单位}.\qquad\square"></div>
+      <p><strong>这道题想让你看见什么.</strong> 第三章里 $\pit=\sum_{n\ge1}\frac{\mu(n)}n J(x^{1/n})$ 的合法性，本质上就是「$\mu$ 是常值函数 $\frac1n$ 这一族系数的卷积逆」；这里把 $n$ 固定、逐因子算一遍，就是那条一般恒等式的一个可以手算的标本。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>与 Lean 的接口</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这条 $\mu*1=\varepsilon$ 在 mathlib 里叫 <code>moebius_mul_coe_zeta</code>，§B.8 的 <code>Chapter3.lean</code> 直接引用它；$n=12$ 的手算对应 §B.6 第 2 题的 <code>native_decide</code>。</p></div>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 · Möbius 函数与因子求和</h3>
+  <div class="ch1-lab" data-lab="mobius" aria-labelledby="labB3">
+    <h4 id="labB3">拖动 $n$，看 $\sum_{d\mid n}\mu(d)$ 是否恒等于 $[n=1]$</h4>
+    <p class="ch1-labnote">把 $n$ 拖到 $12$：$\mu$ 在因子 $1,2,3,4,6,12$ 上的取值是 $1,-1,-1,0,1,0$，读数里和为 $0$；拖到 $1$ 时和为 $1$。这正是上面两条完整证明的数值对照。</p>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§B.4</p><h2 id="s4">第一编习题 4：三角恒等式为什么不可或缺</h2><p class="ch1-deck">先证 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$，再把它放回 $\log\zeta$ 的实部不等式。</p></div>
+  <div class="ch1-prose">
+    <p><strong>题目.</strong> 验证三角恒等式</p>
+    <div class="math display" data-tex="3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ \ge\ 0,"></div>
+    <p>并说明它在第四章「$\zeta$ 在 $\Ree s=1$ 上无零点」的定理里为什么不可或缺。讲义提示只有「$\cos2\theta=2\cos^2\theta-1$，展开即得」，但「为什么不可或缺」被跳过了，这里补完。</p>
+
+    <h3>提示</h3>
+    <p>恒等式用<strong>倍角公式</strong>（从余弦加法公式 $\cos(A+B)=\cos A\cos B-\sin A\sin B$ 取 $A=B=\theta$ 得到）加<strong>完全平方</strong>；不可或缺性用 $-\log(1-z)$ 的级数展开把 $\log\zeta$ 写成素数上的和，再逐项比较系数。</p>
+
+    <details class="ch1-proof" open><summary>展开完整证明：三角恒等式与非负性（倍角公式 + 完全平方 + 夹逼）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：倍角公式从哪来.</strong> 高数里的余弦加法公式，取 $A=B=\theta$：</p>
+      <div class="math display" data-tex="\cos2\theta=\cos(\theta+\theta)=\cos\theta\cos\theta-\sin\theta\sin\theta=\cos^2\theta-\sin^2\theta=2\cos^2\theta-1."></div>
+      <p>最后一步用 $\sin^2\theta+\cos^2\theta=1\Rightarrow\sin^2\theta=1-\cos^2\theta$。</p>
+      <p><strong>第 2 步：代入并整理（合并同类项 + 完全平方）.</strong> 记 $c=\cos\theta$，则</p>
+      <div class="math display" data-tex="3+4c+(2c^2-1)=2c^2+4c+2=2\left(c^2+2c+1\right)=2(c+1)^2=2(1+\cos\theta)^2."></div>
+      <p>逐步：$3-1=2$；提出公因子 $2$；$c^2+2c+1=(c+1)^2$ 就是完全平方公式（分配律展开 $(c+1)^2=c^2+2c+1$）。</p>
+      <p><strong>第 3 步：非负性.</strong> 任何实数的平方 $\ge0$，故 $2(1+\cos\theta)^2\ge0$；又 $-1\le\cos\theta\le1\Rightarrow1+\cos\theta\ge0$，所以最小值 $0$ 在 $\cos\theta=-1$（即 $\theta=\pi$）取到，最大值 $2\cdot2^2=8$ 在 $\theta=0$ 取到。</p>
+      <div class="math display" data-tex="0\ \le\ 3+4\cos\theta+\cos2\theta\ \le\ 8,\qquad \text{等号在}\ \theta=\pi\ \text{与}\ \theta=0.\qquad\square"></div>
+    </div></details>
+
+    <h3>为什么它不可或缺：把不等式放回 $\log\zeta$</h3>
+    <p>第四章的论证要控制 $\zeta$ 在直线 $\Ree s=1$ 附近的大小。对 $\Ree s&gt;1$，欧拉乘积取对数（用 $-\log(1-z)=\sum_{k\ge1}z^k/k$，见 §B.1 第 2 块）：</p>
+    <div class="math display" data-tex="\log\zeta(s)=\sum_{p}\sum_{k\ge1}\frac{p^{-ks}}{k}\qquad(\Ree s&gt;1)."></div>
+    <p>写 $s=\sigma+\iu t$，用 $\ee^{\iu\alpha}=\cos\alpha+\iu\sin\alpha$（欧拉公式，高数）与 $p^{-ks}=p^{-k\sigma}\ee^{-\iu k t\log p}$，取实部：</p>
+    <div class="math display" data-tex="\Ree\log\zeta(\sigma+\iu t)=\sum_{p}\sum_{k\ge1}\frac{p^{-k\sigma}\cos(k t\log p)}{k}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：由非负性得到 $\Ree\bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\bigr)\ge0$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把三个点上的实部写成同一种求和.</strong> 分别对 $t=0$、$t$、$2t$ 用上式，注意 $\cos(0)=1$：</p>
+      <div class="math display" data-tex="\Ree\log\zeta(\sigma)=\sum_{p,k}\frac{p^{-k\sigma}}{k},\quad \Ree\log\zeta(\sigma+\iu t)=\sum_{p,k}\frac{p^{-k\sigma}\cos(k t\log p)}{k},\quad \Ree\log\zeta(\sigma+2\iu t)=\sum_{p,k}\frac{p^{-k\sigma}\cos(2k t\log p)}{k}."></div>
+      <p><strong>第 2 步：按系数 $3,4,1$ 相加，把同一个 $\frac{p^{-k\sigma}}k$ 提出来（分配律）.</strong> 记 $\varphi=k t\log p$，则</p>
+      <div class="math display" data-tex="\Ree\Bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\Bigr)=\sum_{p,k}\frac{p^{-k\sigma}}{k}\Bigl(3+4\cos\varphi+\cos2\varphi\Bigr)."></div>
+      <p>这里 $\cos(2kt\log p)=\cos2\varphi$，正是恒等式里那个 $\cos2\theta$ 的形状，$\varphi$ 可以取任意实数。</p>
+      <p><strong>第 3 步：逐项非负.</strong> $\frac{p^{-k\sigma}}k&gt;0$，而括号 $3+4\cos\varphi+\cos2\varphi=2(1+\cos\varphi)^2\ge0$（刚证的恒等式，对<strong>每一个</strong> $\varphi$ 都成立）。正项乘以非负项仍非负，求和仍非负：</p>
+      <div class="math display" data-tex="\sum_{p,k}\frac{p^{-k\sigma}}{k}\Bigl(3+4\cos\varphi+\cos2\varphi\Bigr)\ \ge\ 0."></div>
+      <p><strong>第 4 步：取指数，得到乘积不等式.</strong> $\Ree\log z=\log|z|$，两边取 $\exp$（单调递增）：</p>
+      <div class="math display" data-tex="|\zeta(\sigma)|^3\,|\zeta(\sigma+\iu t)|^4\,|\zeta(\sigma+2\iu t)|\ \ge\ 1\qquad(\sigma&gt;1).\qquad\square"></div>
+      <p><strong>不可或缺在哪里.</strong> 第四章让 $\sigma\to1^+$ 并用反证：若 $\zeta(1+\iu t)=0$，中间那个因子 $|\zeta(\sigma+\iu t)|^4$ 会像 $(\sigma-1)^4$ 一样趋于 $0$；而 $|\zeta(\sigma)|^3$ 因 $\zeta$ 在 $s=1$ 的一阶极点像 $(\sigma-1)^{-3}$ 发散、$|\zeta(\sigma+2\iu t)|$ 有界，三者乘积应趋于 $0$，与「$\ge1$」矛盾。这条链子<strong>唯一的支点</strong>就是第 3 步的逐项 $\ge0$。如果 $3+4\cos\theta+\cos2\theta$ 可能为负，求和里就会出现负项，整个 $\ge0$ 立刻垮掉，反证法也就做不下去了。这就是讲义说的「若该式可能为负，$\log\zeta$ 的实部不等式就不成立」。</p>
+      <p>顺带说明：讲义把这一步叫「结构证明」（<span class="ch1-tag">可跳过</span>），指的是「只承认一个逐项不等式、不展开 $\zeta$ 的解析性质」；<strong>跳过不影响主线</strong>——上面的推导已经把「结构」补成了逐项计算。</p>
+    </div></details>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 · 三角恒等式的数值检验</h3>
+  <div class="ch1-lab" data-lab="trig" aria-labelledby="labB4">
+    <h4 id="labB4">拖动 $\theta$，看 $3+4\cos\theta+\cos2\theta$ 与 $2(1+\cos\theta)^2$ 完全重合且始终非负</h4>
+    <p class="ch1-labnote">两条曲线应当处处重叠，最小值读数恒为 $0$（在 $\theta=\pi$ 取到）。这条非负性正是上面完整证明里第 3 步逐项 $\ge0$ 的依据。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§B.5</p><h2 id="s5">思考题：RH 不成立时为什么抖得更厉害</h2><p class="ch1-deck">把 $x^\beta$ 的振幅、共轭配对、欧拉公式与 $\cos(\gamma\log x)$ 逐行算出来。</p></div>
+  <div class="ch1-prose">
+    <p><strong>题目.</strong> 若黎曼猜想不成立，即存在非平凡零点 $\rho=\beta+\iu\gamma$ 满足 $\beta&gt;\frac12$，解释为什么 $\pit-\Li(x)$ 会出现比 $\sqrt x$ 更大的波动，并说明这与「素数分布不规则」的直觉一致。</p>
+    <p>第三章的显式公式（<span class="ch1-tag">可跳过</span>：Perron / Mellin 反演与 Hadamard 分解是它背后的两件工具，<strong>跳过不影响主线</strong>，这里只借用「零点一项一项出现在和里」这个结论形状）写成切比雪夫函数的形式最干净：</p>
+    <div class="math display" data-tex="\psi_0(x)-x=-\sum_{\rho}\frac{x^\rho}{\rho}-\frac{\zeta'(0)}{\zeta(0)}-\frac12\log\!\left(1-x^{-2}\right)."></div>
+    <p>右边第一项就是「零点波」。$\rho$ 跑遍非平凡零点；$\pit-\Li(x)$ 与 $\psi_0(x)-x$ 只差一个<strong>分部积分</strong>（Abel 求和，高数里分部积分的离散版），所以波动的振幅由 $\sum_\rho x^\rho/\rho$ 决定。</p>
+
+    <h3>提示</h3>
+    <p>把 $x^\rho$ 用欧拉公式拆开；用共轭 $\bar\rho=\beta-\iu\gamma$ 也是零点（第二章四元组），把一对共轭项相加得到一个实数余弦；读出振幅是 $x^\beta$ 而不是 $x^{1/2}$；最后比较两个幂次的比值 $x^{\beta}/\sqrt x=x^{\beta-1/2}\to\infty$。</p>
+
+    <details class="ch1-proof" open><summary>展开完整证明：振幅 $x^\beta$、对数尺度上的余弦波、以及为什么比 $\sqrt x$ 大</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把 $x^\rho$ 拆成「振幅 × 相位」（欧拉公式 + 指数法则）.</strong> $x^\rho=\ee^{\rho\log x}$，而 $\rho=\beta+\iu\gamma$，故</p>
+      <div class="math display" data-tex="x^\rho=\ee^{(\beta+\iu\gamma)\log x}=x^\beta\,\ee^{\iu\gamma\log x}=x^\beta\Bigl(\cos(\gamma\log x)+\iu\sin(\gamma\log x)\Bigr)."></div>
+      <p>所以模长 $\bigl|x^\rho\bigr|=x^\beta$（因为 $|\ee^{\iu\alpha}|=1$，即 $\cos^2\alpha+\sin^2\alpha=1$）。</p>
+      <div class="math display" data-tex="\left|\frac{x^\rho}{\rho}\right|=\frac{x^\beta}{|\rho|},\qquad |\rho|=\sqrt{\beta^2+\gamma^2}."></div>
+      <p><strong>第 2 步：共轭配对，把复数变成实数余弦（共轭 + 分配律）.</strong> 由第二章的四元组论证，$\bar\rho=\beta-\iu\gamma$ 也是零点，且 $1/\bar\rho=\overline{1/\rho}$。把这一对相加：</p>
+      <div class="math display" data-tex="x^\rho+x^{\bar\rho}=x^\beta\Bigl(\ee^{\iu\gamma\log x}+\ee^{-\iu\gamma\log x}\Bigr)=2x^\beta\cos(\gamma\log x)."></div>
+      <p>中间用到 $\ee^{\iu\alpha}+\ee^{-\iu\alpha}=2\cos\alpha$（欧拉公式相加）。于是这一对零点对 $\psi_0(x)-x$ 的贡献是</p>
+      <div class="math display" data-tex="-\frac{x^\rho}{\rho}-\frac{x^{\bar\rho}}{\bar\rho}=-2\,\Ree\frac{x^\rho}{\rho}=-\frac{2x^\beta}{\beta^2+\gamma^2}\Bigl(\beta\cos(\gamma\log x)+\gamma\sin(\gamma\log x)\Bigr)."></div>
+      <p>最后一步：$\frac1\rho=\frac{\bar\rho}{|\rho|^2}=\frac{\beta-\iu\gamma}{\beta^2+\gamma^2}$，与 $x^\beta(\cos+\iu\sin)$ 相乘取实部（分配律逐项乘）。关键是<strong>外面那个因子 $x^\beta$</strong>：括号里只是有界的三角函数。</p>
+      <p><strong>第 3 步：RH 情形做参照.</strong> 若所有 $\beta=\frac12$，则每项振幅 $\asymp x^{1/2}=\sqrt x$；把零点按 $|\gamma|$ 截断再求和（用 $N(T)\asymp T\log T$ 计数，<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现，跳过不影响主线：它只说明零点越来越密，不改变 $x^{1/2}$ 这个幂次），配合分部积分得到教科书里的</p>
+      <div class="math display" data-tex="\pit-\Li(x)=\bigO\!\left(\sqrt x\,\log x\right)\qquad(\text{RH 成立时})."></div>
+      <p><strong>第 4 步：$\beta&gt;\frac12$ 时比较两个幂次（夹逼）.</strong> 写 $\beta=\frac12+\delta$，$\delta&gt;0$。同一个零点现在给出振幅 $\asymp x^{1/2+\delta}$，与 RH 情形的 $\sqrt x$ 之比是</p>
+      <div class="math display" data-tex="\frac{x^{\beta}}{\sqrt x}=\frac{x^{1/2+\delta}}{x^{1/2}}=x^{\delta}\ \xrightarrow{\ x\to\infty\ }\ \infty."></div>
+      <p>也就是说：不管常数 $C$ 取多大，$x^\beta$ 终究会超过 $C\sqrt x\log x$（幂函数压过对数，高数里的极限比较）。于是任何形如 $\bigO(\sqrt x\log x)$ 的误差界都不可能成立：</p>
+      <div class="math display" data-tex="\pit-\Li(x)\ \text{含有振幅}\ \asymp x^{\beta}=x^{1/2+\delta}\ \gg\ \sqrt x\log x\qquad(x\to\infty).\qquad\square"></div>
+      <p><strong>第 5 步：为什么是「波动」而不是单向上翘.</strong> 括号里是 $\cos(\gamma\log x)$、$\sin(\gamma\log x)$，随 $\log x$ 周期变化：当 $x\mapsto \ee^{2\pi/\gamma}x$ 时相位增加 $2\pi$，函数回到原值。所以误差不是单调变大，而是在包络 $\pm\,C x^\beta$ 之间来回摆；把 $x$ 画在<strong>对数轴</strong>上，它看起来就是一条固定波长的余弦波，振幅却按 $x^\delta$ 越长越大。</p>
+      <div class="math display" data-tex="\cos\!\bigl(\gamma\log(\ee^{2\pi/\gamma}x)\bigr)=\cos\!\bigl(\gamma\log x+2\pi\bigr)=\cos(\gamma\log x)."></div>
+      <p><strong>与直觉一致.</strong> 素数本身是整数、看起来「随机」地出现，$\pit$ 是阶梯函数；显式公式说：那条光滑主项 $\Li(x)$ 上叠着许多不同频率 $\gamma$ 的波，频率由零点的虚部决定、振幅由实部 $\beta$ 决定。$\beta$ 越大，某几个频率的波就越响，$\pit$ 偏离 $\Li(x)$ 的幅度就越大——「零点离临界线越远，素数分布越不规则」。这就是这道题要你看见的一句话。</p>
+      <p>两个更远的联想（都 <span class="ch1-tag">可跳过</span>，<strong>跳过不影响主线</strong>）：若把零点看成某个<strong>自伴算子</strong>的谱（Hilbert–Pólya 想法），$\beta&gt;\frac12$ 就意味着存在实部偏离 $\frac12$ 的「特征值」；而零点间距的统计又和<strong>随机矩阵</strong>特征值的统计吻合。这两句只是背景，不参与上面任何一步计算。</p>
+    </div></details>
+    <figure class="ch1-figure">
+      <img src="assets/prime-density.png" alt="素数密度与光滑近似的对比：阶梯状的实际计数在光滑曲线附近有可见的局部起伏，整体仍被包络压住" loading="lazy">
+      <figcaption>素数计数 $\pit$（阶梯）与对数积分 $\Li(x)$（光滑曲线）。显式公式说两者之差是许多频率为 $\gamma$、振幅为 $x^\beta$ 的余弦波之和；RH 成立时包络约是 $\sqrt x\log x$，若有 $\beta&gt;\tfrac12$ 的零点，包络会变成 $x^\beta$，起伏明显更粗。</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 · 零点贡献的「波」</h3>
+  <div class="ch1-lab" data-lab="waves" aria-labelledby="labB5">
+    <h4 id="labB5">拖动 $\beta=\Ree\rho$，看相对振幅 $x^{\beta-1}$ 与那一项零点波</h4>
+    <p class="ch1-labnote">把 $\beta$ 停在 $0.5$（RH 情形）时包络随 $x$ 衰减、误差被压住；拖到 $0.7$、$0.9$ 时虚线波的包络明显变平甚至上翘，读数里的「对素数定理的影响」也会变成「比 $\sqrt x$ 大」。这正是上面第 3、4 步的数值版。</p>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§B.6</p><h2 id="s6">第二编 Lean 习题 1–6：逐题提示与可抄片段</h2><p class="ch1-deck">对应 <code>lean/Riemann/Exercises.lean</code> 的六个 <code>sorry</code>，每题给提示、给能直接粘进文件的代码。</p></div>
+  <div class="ch1-prose">
+    <p>先约定两件事。<code>sorry</code> 与 <code>Prop</code>（<span class="ch1-tag">可跳过</span>）是 Lean 的欠条与命题类型，<strong>跳过不影响主线</strong>：你只要知道「把 <code>sorry</code> 换成一段 <code>by ...</code> 就交了作业」即可。六题分三类：第 1、2、3 题要真证明，第 4、5、6 题只要<strong>类型正确</strong>（把命题写对，不要求给出证明项）。这个区分是第八章反复强调的「陈述 vs 证明」伦理。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="六道 Lean 习题一览">
+      <table class="ch1-table"><thead><tr><th>题号</th><th>目标</th><th>类别</th><th>关键工具</th></tr></thead><tbody>
+        <tr><td>1</td><td>$\pi(n)\le n$</td><td>要证明</td><td><code>card_le_card</code>、子集嵌入</td></tr>
+        <tr><td>2</td><td>$\sum_{d\mid 12}\mu(d)=0$</td><td>要证明</td><td><code>native_decide</code></td></tr>
+        <tr><td>3</td><td>几何和搬到 $\C$</td><td>要证明</td><td><code>induction</code>、<code>ring</code></td></tr>
+        <tr><td>4</td><td>陈述欧拉乘积</td><td>只陈述</td><td><code>∏'</code>（无穷乘积）</td></tr>
+        <tr><td>5</td><td>陈述 RH 误差项</td><td>只陈述</td><td><code>π ⌊x⌋₊</code>、<code>Real.sqrt</code></td></tr>
+        <tr><td>6</td><td><code>example : Prop := RiemannHypothesis</code></td><td>只陈述</td><td>类型正确性，<strong>不是</strong>证明</td></tr>
+      </tbody></table>
+    </div>
+
+    <h3>第 1 题 · $\pi(n)\le n$</h3>
+    <p><strong>提示.</strong> 直接抄 <code>PrimeCounting.primeCounting_le</code> 的思路：用 <code>rw [← Nat.primesLE_card_eq_primeCounting]</code> 把 $\pi(n)$ 写成 <code>primesLE n</code> 这个有限集的基数；再用 <code>Finset.card_le_card</code> 把「不超过 $n$ 的素数」嵌入区间 $\{2,3,\dots,n\}$；后者的基数是 $n-1\le n$。</p>
+    <div class="ch1-code"><pre><code>example (n : ℕ) : π n ≤ n := by
+  rw [← Nat.primesLE_card_eq_primeCounting]
+  calc
+    (Nat.primesLE n).card ≤ (Finset.Icc 2 n).card := Finset.card_le_card (by
+      intro p hp
+      exact Finset.mem_Icc.mpr
+        ⟨Nat.two_le_of_mem_primesLE hp, Nat.le_of_mem_primesLE hp⟩)
+    _ ≤ n := by simp</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么这个子集嵌入确实给出 $\pi(n)\le n$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：把计数写成集合基数.</strong> $\pi(n)=\bigl|\{\text{素数}\ p:p\le n\}\bigr|$，用本页约定的集合基数记号 $\bigl|\{\cdots\}\bigr|$ 写。</p>
+      <div class="math display" data-tex="\bigl|\{\text{素数}\ p:p\le n\}\bigr|\ \le\ \bigl|\{2,3,\dots,n\}\bigr|=n-1\ \le\ n."></div>
+      <p><strong>第 2 步：包含关系（逐个验条件）.</strong> 若 $p$ 是不超过 $n$ 的素数，则 $p\ge2$（素数定义）且 $p\le n$（成员条件），所以 $p\in\{2,3,\dots,n\}$。含于关系成立，基数不增。</p>
+      <p><strong>第 3 步：数区间里的整数个数.</strong> 从 $2$ 到 $n$ 一共 $n-1$ 个整数（当 $n\ge1$），而 $n-1\le n$ 显然。三个不等号串起来：</p>
+      <div class="math display" data-tex="\pi(n)=\bigl|\{\text{素数}\ p:p\le n\}\bigr|\le n-1\le n.\qquad\square"></div>
+      <p>代码里 <code>mem_Icc.mpr ⟨two_le_of_mem_primesLE hp, le_of_mem_primesLE hp⟩</code> 就是第 2 步的两个条件；<code>card_le_card</code> 是「子集基数不增」；最后 <code>simp</code> 把 $(n-1)\le n$ 算掉。</p>
+    </div></details>
+
+    <h3>第 2 题 · $\sum_{d\mid 12}\mu(d)=0$</h3>
+    <p><strong>提示.</strong> $12$ 是具体自然数，<code>native_decide</code> 一行即可（把有限个因子全枚举出来算）；也可由 <code>moebius_mul_coe_zeta</code> 在 $n=12$ 处取值，那正是 §B.3 证过的 $\sum_{d\mid n}\mu(d)=[n=1]$。</p>
+    <div class="ch1-code"><pre><code>example : (∑ d ∈ Nat.divisors 12, (μ d : ℤ)) = 0 := by
+  native_decide</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：手工枚举 $12$ 的因子，核对和为 $0$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：写出 $12$ 的标准分解与所有因子.</strong> $12=2^2\cdot3$，正因子共 $(2+1)(1+1)=6$ 个：</p>
+      <div class="math display" data-tex="12=2^2\cdot3,\qquad \{d:d\mid12\}=\{1,2,3,4,6,12\}."></div>
+      <p><strong>第 2 步：逐个算 $\mu$（按 §B.3 的定义）.</strong> $1$ 无素因子 $\Rightarrow\mu=1$；$2,3$ 各含 $1$ 个素数 $\Rightarrow-1$；$4=2^2$ 含平方因子 $\Rightarrow0$；$6=2\cdot3$ 含 $2$ 个 $\Rightarrow+1$；$12=2^2\cdot3$ 含平方因子 $\Rightarrow0$。特别留神 $\mu(12)=0$（不是 $+1$，因为 $2^2\mid12$）：</p>
+      <div class="math display" data-tex="\mu(1)=1,\ \mu(2)=-1,\ \mu(3)=-1,\ \mu(4)=0,\ \mu(6)=1,\ \mu(12)=0."></div>
+      <p><strong>第 3 步：求和.</strong></p>
+      <div class="math display" data-tex="1+(-1)+(-1)+0+1+0=0.\qquad\square"></div>
+      <p>也可以只算无平方因子的那些（$1,2,3,6$），用 §B.3 的二项式写法：$m=2$ 个不同素数 $2,3$，$\sum_j\binom2j(-1)^j=(1-1)^2=0$。<code>native_decide</code> 干的就是第 1–3 步，只是由机器枚举，不会算错 $\mu(12)$。</p>
+    </div></details>
+
+    <h3>第 3 题 · 几何和等式搬到 $\C$</h3>
+    <p><strong>提示.</strong> <code>EulerProduct.geom_sum_mul</code> 的证明逐字可用：<code>induction n</code> + <code>Finset.sum_range_succ</code> + <code>add_mul</code> + <code>ring</code>。为什么在 $\C$ 上也行？因为 <code>ring</code> 只要求交换环，$\C$ 是交换环，$\Q$ 也是，证明逐字相同。</p>
+    <div class="ch1-code"><pre><code>example (x : ℂ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+      rw [Finset.sum_range_succ, add_mul, ih]
+      ring</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：归纳法 + 分配律，逐战术讲清楚</summary><div class="ch1-proof-body">
+      <p><strong>要证的命题.</strong> 记 $S_n=\sum_{k&lt;n}x^k$，证明 $S_n(1-x)=1-x^n$ 对一切 $n$ 成立（用数学归纳法，高数里数列归纳的同一套）。</p>
+      <div class="math display" data-tex="S_n=\sum_{k=0}^{n-1}x^k,\qquad S_n(1-x)=1-x^n."></div>
+      <p><strong>基础步 $n=0$（代码里的 <code>| zero =&gt; simp</code>）.</strong> 空和为 $0$，故 $S_0(1-x)=0$，而 $1-x^0=1-1=0$，相等。✓</p>
+      <p><strong>归纳步（代码里的 <code>| succ n ih</code>）.</strong> 归纳假设 $ih:\ S_n(1-x)=1-x^n$。先把 $S_{n+1}$ 拆成「前 $n$ 项 + 第 $n$ 项」（对应 <code>Finset.sum_range_succ</code>）：</p>
+      <div class="math display" data-tex="S_{n+1}=S_n+x^n."></div>
+      <p>两边乘 $(1-x)$，用<strong>分配律</strong> <code>add_mul</code> 展开：</p>
+      <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^n)(1-x)=S_n(1-x)+x^n(1-x)."></div>
+      <p>用归纳假设替换第一项（代码里 <code>rw [Finset.sum_range_succ, add_mul, ih]</code> 一次写完）：</p>
+      <div class="math display" data-tex="=\ (1-x^n)+x^n-x^{n+1}=1-x^{n+1}."></div>
+      <p>最后一步 $x^n\cdot x=x^{n+1}$、$1-x^n+x^n=1$ 是多项式恒等式，交给 <code>ring</code> 展开合并（和手算分配律一样）。归纳完成。✓</p>
+      <p><strong>为什么 $\C$ 上逐字可用.</strong> 上面每一步只用到加法交换/结合、乘法对加法的分配、$x^a x^b=x^{a+b}$——全是<strong>交换环</strong>的性质。$\Q$、$\R$、$\C$ 都是交换环，所以 <code>ring</code> 在 $\C$ 上同样成立，证明一个字都不用改。$\qquad\square$</p>
+    </div></details>
+
+    <h3>第 4 题 · 陈述欧拉乘积</h3>
+    <p><strong>提示.</strong> 题目已经给出 <code>EulerProductHolds : Prop</code> 的定义，本题只要求<strong>类型正确</strong>，不要求给出证明项。想想为什么用 <code>∏'</code>（<code>tprod</code>，无穷乘积）而不是有限乘积 <code>∏</code>：素数有无穷多个（第一章欧几里得定理），有限乘积只能装下有限个因子；而乘积是否收敛本身是深定理，所以我们只<strong>陈述</strong>。</p>
+    <div class="ch1-code"><pre><code>def EulerProductHolds : Prop :=
+  ∀ s : ℂ, 1 &lt; Complex.re s →
+    riemannZeta s = ∏' p : { p : ℕ // p.Prime }, 1 / (1 - (p : ℂ) ^ (-s))
+
+#check EulerProductHolds</code></pre></div>
+
+    <h3>第 5 题 · 陈述 RH 蕴含的误差项</h3>
+    <p><strong>提示.</strong> <code>SharpPNT</code> 已给出；注意用 $\pi\lfloor x\rfloor_+$（代码里 <code>π ⌊x⌋₊</code>）把实数 $x$ 转成自然数索引，因为 $\pi$ 只定义在自然数上；<code>Real.sqrt x * Real.log x</code> 对应 $\sqrt x\log x$，正是 §B.5 第 3 步那个 RH 误差界。$\exists C:\R$ 就是「存在常数」。</p>
+    <div class="ch1-code"><pre><code>def SharpPNT : Prop :=
+  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+
+#check SharpPNT</code></pre></div>
+
+    <h3>第 6 题 · <code>example : Prop := RiemannHypothesis</code></h3>
+    <p><strong>提示.</strong> 这是一个「类型正确」的练习：<code>RiemannHypothesis</code> 本身的类型就是 <code>Prop</code>，所以 <code>example : Prop := RiemannHypothesis</code> 只是把这个命题当成一个 <code>Prop</code> 类型的项摆出来。它<strong>不是</strong>一个证明——真正的证明要构造 <code>RiemannHypothesis</code> 这个类型的一个 inhabitant，值一百万美元。别把「写对了类型」当成「证完了猜想」。</p>
+    <div class="ch1-code"><pre><code>example : Prop := RiemannHypothesis</code></pre></div>
+    <div class="ch1-note warn"><p><strong>最容易踩的坑.</strong> 第 4、5、6 题里 <code>#check</code> 与 <code>def</code> 都<strong>不会</strong>产生证明项；只有第 1、2、3 题把 <code>sorry</code> 换成 <code>by ...</code> 之后，内核才真正检查了一个证明。§B.7 会讲怎么从 <code>lake build</code> 的输出里看出「还有几个 <code>sorry</code> 没补」。</p></div>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§B.7</p><h2 id="s7"><code>lake build</code> 的输出怎么读</h2><p class="ch1-deck">warning 不是 error；<code>declaration uses 'sorry'</code> 是欠条；最后一行才叫成功。</p></div>
+  <div class="ch1-prose">
+    <p>把六题粘进 <code>Exercises.lean</code> 跑 <code>lake build</code>，屏幕上会滚过很多行。真正需要警惕的只有两类，其余大多是建议。先给一条典型日志（可以直接对照你自己的输出）：</p>
+    <div class="ch1-code"><pre><code>warning: Riemann/Exercises.lean:12:0: declaration uses 'sorry'
+warning: Riemann/Basic.lean:1:0: consider adding 'module' ... (mathlib v4.36 模块系统建议)
+...
+Build completed successfully.</code></pre></div>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="warning 与 error 与 sorry 的区别">
+      <table class="ch1-table"><thead><tr><th>开头</th><th>含义</th><th>要不要改</th></tr></thead><tbody>
+        <tr><td><code>warning: ... consider adding 'module' ...</code></td><td>mathlib v4.36 模块系统的建议，不是错误；本项目为可读性统一用 <code>import Mathlib</code></td><td>不用改</td></tr>
+        <tr><td><code>warning: declaration uses 'sorry'</code></td><td>练习文件里的欠条：内核仍接受文件，但那个声明<strong>没有</strong>证明项</td><td>做习题时要改（把 <code>sorry</code> 换成证明）</td></tr>
+        <tr><td><code>error: ...</code></td><td>真正的编译错误（类型不对、定理名拼错、缺 import）</td><td>必须改，构建不会通过</td></tr>
+        <tr><td><code>Build completed successfully.</code></td><td>构建成功的唯一标志，出现在最后一行</td><td>——</td></tr>
+      </tbody></table>
+    </div>
+    <ul class="ch1-timeline">
+      <li><strong>第 1 类</strong> <code>warning: ... consider adding 'module' ...</code>：建议，忽略；不是错误。</li>
+      <li><strong>第 2 类</strong> <code>warning: declaration uses 'sorry'</code>：欠条清单；§B.6 六题各贡献一条，补完证明后它们会消失。</li>
+      <li><strong>第 3 类</strong> <code>error: ...</code>：编译错误，构建中断，必须修到没有为止。</li>
+      <li><strong>最后一行</strong> <code>Build completed successfully.</code>：看到它，才能说这次构建过了。</li>
+    </ul>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>sorry</code> 只算 warning 却仍要当成「没做完」</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：内核检查的是什么.</strong> <code>lake build</code> 让内核逐个检查声明的类型是否正确。<code>sorry</code> 是一个「万能占位项」：内核给它放行，文件因此能编译——所以它不是 <code>error</code>。</p>
+      <p><strong>第 2 步：为什么仍要标 warning.</strong> 放行不等于证明。内核额外记一笔「这个声明用了 <code>sorry</code>」，提醒读代码的人：目标类型写对了，但证明项是空的。用 §B.6 的说法，第 4、5、6 题本来就只要求类型正确，<code>sorry</code> 与否不改变它们的性质；<strong>第 1、2、3 题</strong>若留着 <code>sorry</code>，就等于作业没交。</p>
+      <p><strong>第 3 步：怎么判断「全补完了」.</strong> 统计输出里 <code>declaration uses 'sorry'</code> 的条数：做 §B.6 之前是 $6$，逐题替换后应减到 $0$（本项目其它正式文件一律没有 <code>sorry</code>、没有 <code>axiom</code>）。按本页约定，集合基数用 $\bigl|\{\cdots\}\bigr|$ 写，于是：</p>
+      <div class="math display" data-tex="\bigl|\{\text{sorry 警告}\}\bigr|:\ 6\ \longrightarrow\ 0\qquad(\text{六题全补完}).\qquad\square"></div>
+      <p><strong>第 4 步：一个数量级的旁证（接 §B.5）.</strong> §B.6 第 5 题写的 $\sqrt x\log x$ 那个 $\log x$ 从哪来？把显式公式里 $|\gamma|\le T$ 的零点项用 $N(T)\asymp T\log T$ 计数（<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现，跳过不影响主线），有</p>
+      <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac1{|\rho|}\ \asymp\ \int_1^{T}\frac{\log u}{u}\,\dd u\ \asymp\ (\log T)^2."></div>
+      <p>取 $T\asymp\sqrt x$ 得 $\sum_\rho\frac{x^{1/2}}{|\rho|}\asymp\sqrt x(\log x)^2$；再用一次<strong>分部积分 / Abel 求和</strong>（高数里分部积分的离散版，把 $\psi_0$ 换成 $\pit$ 时每个 $\frac1{\log x}$ 的权重要除一次），$(\log x)^2/\log x=\log x$，于是得到 $\pit-\Li(x)=\bigO(\sqrt x\log x)$。这条推导只为说明「为什么第 5 题里多一个 $\log x$」，不要求掌握；跳过它，§B.5 与 §B.6 的主线照样成立。</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§B.8</p><h2 id="s8">Lean 形式化：数学 ↔ 代码逐句对照</h2><p class="ch1-deck">把附录里五条数学结论，逐条对到 <code>Exercises.lean</code>、<code>Chapter7/8/3</code> 的真实代码。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚，再逐句读两段代码。下表「状态」一栏照抄项目的诚实约定：<strong>引用库定理</strong>不算「我们证明了」，<strong>只陈述</strong>不算「证完了」。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="附录 B 数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本附录数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>§B.1 $\sum_{p\le N}1/p\ge\log\log N-\bigO(1)$</td><td><code>Nat.Primes.not_summable_one_div</code> / <code>prime_reciprocals_diverge</code></td><td>mathlib 已证（更强的发散性）</td></tr>
+      <tr><td>§B.2 换元 $u=1/t$ 的指数、$1-(1-s)=s$</td><td><code>one_sub_one_sub</code> / <code>inv_involution</code>（<code>ring</code>、<code>field_simp</code>）</td><td>本项目证明（纯代数）</td></tr>
+      <tr><td>§B.3 $(a*b)_n=[n=1]/n$、$\sum_{d\mid12}\mu(d)=0$</td><td><code>moebius_mul_coe_zeta</code> / <code>mobius_sum_divisors_twelve</code></td><td>mathlib 已证 / <code>native_decide</code></td></tr>
+      <tr><td>§B.4 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$</td><td><code>nonvanishing_trig</code> / <code>nonvanishing_trig_nonneg</code></td><td>本项目完整证明（<code>rw</code> + <code>ring</code> + <code>nlinarith</code>）</td></tr>
+      <tr><td>§B.5 $\beta&gt;\frac12$ 时误差 $\gg\sqrt x\log x$</td><td><code>SharpPNT : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+      <tr><td>§B.6 六个 <code>sorry</code></td><td><code>Riemann.Exercises</code>（六个 <code>example</code> / <code>def</code>）</td><td>欠条，留给你补</td></tr>
+      <tr><td>§B.6 第 6 题 <code>example : Prop := RiemannHypothesis</code></td><td><code>RiemannHypothesis : Prop</code></td><td>类型正确性，<strong>不是</strong>证明</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>代码块 A：第 3 题的完整证明（逐句讲解）</h3>
+    <div class="ch1-code"><pre><code>theorem geom_sum_mul_complex (z : ℂ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, z ^ k) * (1 - z) = 1 - z ^ n := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+      rw [Finset.sum_range_succ, add_mul, ih]
+      ring</code></pre></div>
+    <p>逐句读：</p>
+    <p><strong>① <code>theorem ... : (∑ k ∈ Finset.range n, z ^ k) * (1 - z) = 1 - z ^ n</code></strong>：声明一个命题，$\sum_{k&lt;n}z^k$ 写作 <code>∑ k ∈ Finset.range n</code>；<code>ℂ</code> 是复数类型。</p>
+    <p><strong>② <code>:= by</code></strong>：进入战术模式，下面每一行都在搭证明项。</p>
+    <p><strong>③ <code>induction n with</code></strong>：对 $n$ 做数学归纳法（§B.6 第 3 题的展开证明），产生两个分支 <code>zero</code> 与 <code>succ n ih</code>，其中 <code>ih</code> 是归纳假设。</p>
+    <p><strong>④ <code>| zero =&gt; simp</code></strong>：$n=0$ 时空和为 $0$、$1-z^0=0$，<code>simp</code> 化简掉。</p>
+    <p><strong>⑤ <code>rw [Finset.sum_range_succ, add_mul, ih]</code></strong>：三个重写一次做完——把 $S_{n+1}$ 拆成 $S_n+z^n$、用分配律展开 $(S_n+z^n)(1-z)$、用归纳假设把 $S_n(1-z)$ 换成 $1-z^n$。</p>
+    <p><strong>⑥ <code>ring</code></strong>：把剩下的多项式恒等式展开合并。它只要求交换环，所以在 $\C$ 上与在 $\Q$ 上逐字相同——这正是第 3 题要你看见的。</p>
+    <h3>代码块 B：一行引用证明（「陈述」与「证明」的区别）</h3>
+    <div class="ch1-code"><pre><code>def EulerProductHolds : Prop :=
+  ∀ s : ℂ, 1 &lt; Complex.re s →
+    riemannZeta s = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-s))⁻¹
+
+theorem eulerProductHolds_at_two (h : EulerProductHolds) :
+    riemannZeta (2 : ℂ) = ∏' p : Nat.Primes, (1 - (p : ℂ) ^ (-(2 : ℂ)))⁻¹ := by
+  exact h 2 (by norm_num)</code></pre></div>
+    <p>逐句读：<code>def</code> 只是把「欧拉乘积成立」写成一个 <code>Prop</code>（第 4 题的「只陈述」）；<code>theorem ... : ... := by exact h 2 (by norm_num)</code> 才是<strong>证明</strong>：把假设 $h:\forall s,\ 1&lt;\Ree s\to(\cdots)$ 用在 $s=2$ 上，前提是 $1&lt;2$，交给 <code>norm_num</code> 算。<code>exact</code> 的意思就是「生成的项类型恰好等于目标」。注意这里用 <code>∏'</code>（无穷乘积）而不是 <code>∏</code>，因为素数有无穷多个。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：<code>exact h 2 (by norm_num)</code> 为什么类型对得上</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步：看 $h$ 的类型.</strong> $h:\ \forall s:\C,\ 1&lt;\Ree s\to P(s)$，其中 $P(s)$ 是「$\zeta(s)=\prod'_p(1-p^{-s})^{-1}$」。这是一个<strong>函数</strong>：喂给它一个 $s$ 和一个「$1&lt;\Ree s$ 的证明」，它返回 $P(s)$ 的证明。</p>
+      <p><strong>第 2 步：喂参数（函数应用 / 全称消去）.</strong> 取 $s=2$，$h\ 2$ 的类型变成 $1&lt;\Ree(2)\to P(2)$。</p>
+      <p><strong>第 3 步：补前提.</strong> $\Ree(2)=2$，而 $1&lt;2$ 由 <code>norm_num</code> 验证（就是算术 $1&lt;2$，高数之前就会）。于是 <code>(by norm_num)</code> 是 $1&lt;\Ree(2)$ 的证明项。</p>
+      <p><strong>第 4 步：得到结论.</strong> $h\ 2\ (\text{by norm\_num})$ 的类型是 $P(2)$，把它展开：</p>
+      <div class="math display" data-tex="P(2):\quad \text{riemannZeta}(2)=\prod_p\left(1-p^{-2}\right)^{-1}."></div>
+      <p>这与 <code>theorem</code> 冒号右边的目标逐字相同（把 $-s$ 定成 $-(2:\C)$），所以 <code>exact</code> 直接收工。✓</p>
+      <p><strong>诚实边界.</strong> 这个 <code>theorem</code> 证的是「若欧拉乘积成立，则在 $s=2$ 处成立」，<strong>没有</strong>证明欧拉乘积本身；$h$ 是假设，不是公理，也不是 <code>sorry</code>。把「引用库定理 / 条件推导」说成「我们证明了猜想」，是形式化里最容易犯的不诚实——本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。$\qquad\square$</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>本附录没有重新证明的东西.</strong> 解析延拓、Hadamard 乘积、显式公式里的 Perron 反演、以及「$\Ree s=1$ 上无零点」都没有在本项目的 Lean 文件里从头证：前几项 mathlib 以别的方式构造并证明了 $\zeta$ 的性质，最后一项留在第四章。如实标出边界，比假装证完更有用。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签，内容由共享脚本注入）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ex,ch7,ch8,ch3" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-9" class="ch1-section" tabindex="-1" aria-labelledby="s9">
+  <div class="ch1-head"><p class="ch1-kicker">§B.9</p><h2 id="s9">小结与习题</h2><p class="ch1-deck">一张结论表、一份自测清单、五道可点开提示的习题。</p></div>
+  <div class="ch1-prose">
+    <p>把整份附录压成一张表，每一行都标明「用到哪件三门课里的工具」——这是本附录想让你带走的：超纲的名词可以跳过，工具一件都没少。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="附录 B 结论一览">
+      <table class="ch1-table"><thead><tr><th>结论</th><th>出处</th><th>关键工具</th><th>状态</th></tr></thead><tbody>
+        <tr><td>$\sum_{p\le N}\frac1p\ge\log\log N-4$</td><td>§B.1</td><td>分配律、几何级数、换元积分、积分判别、夹逼</td><td>完整证明</td></tr>
+        <tr><td>$\int_0^1 t^{s/2-3/2}\psi(1/t)\dd t=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u$</td><td>§B.2</td><td>同底数幂、换元、积分限翻转、通分</td><td>完整证明</td></tr>
+        <tr><td>$(a*b)_n=\frac{[n=1]}n$</td><td>§B.3</td><td>分配律、双射换元 $d\mapsto n/d$、二项式定理</td><td>完整解答</td></tr>
+        <tr><td>$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$</td><td>§B.4</td><td>倍角公式、完全平方、逐项比较</td><td>完整证明</td></tr>
+        <tr><td>$\beta&gt;\frac12\Rightarrow$ 振幅 $x^\beta\gg\sqrt x\log x$</td><td>§B.5</td><td>欧拉公式、共轭、幂次比较、夹逼</td><td>完整解释</td></tr>
+        <tr><td>Lean 六题 = 三证明 + 三陈述</td><td>§B.6–§B.8</td><td><code>induction</code>、<code>ring</code>、<code>native_decide</code>、类型正确性</td><td>提示 + 可抄片段</td></tr>
+      </tbody></table>
+    </div>
+    <p><strong>自测清单.</strong> 合上页面，逐条问自己能不能在两分钟内写出关键一步：① $-\log(1-x)\le x+2x^2$ 的放大链；② $(u^{-1})^{s/2-3/2}=u^{(3-s)/2}$ 的指数通分；③ $d\mapsto n/d$ 为什么是双射；④ $\cos2\theta=2\cos^2\theta-1$ 怎么从加法公式来；⑤ $x^\beta/\sqrt x=x^{\beta-1/2}\to\infty$ 的理由；⑥ <code>sorry</code> 为什么只算 warning；⑦ <code>example : Prop := RiemannHypothesis</code> 为什么不是证明。答不上来的，回到对应小节点开完整证明块再走一遍。</p>
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof"><summary>习题 1 · 用积分直接证明 $-\log(1-x)\le x+x^2$（$0\le x\le\frac12$）</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $-\log(1-x)=\int_0^x\frac{\dd t}{1-t}$；当 $0\le t\le\frac12$ 时 $\frac1{1-t}=1+\frac{t}{1-t}\le1+2t$（因为 $1-t\ge\frac12$）。于是 $\int_0^x(1+2t)\dd t=x+x^2$。请写清每一步不等式方向，并说明它比 §B.1 的 $x+2x^2$ 更强。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 验证 $d\mapsto n/d$ 是 $n$ 的因子集合到自身的双射</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 若 $d\mid n$ 则 $n/d$ 是整数且 $n/(n/d)=d$，所以这个映射是自己的逆（对合），从而既单又满。再说明为什么由此 $\sum_{d\mid n}\mu(n/d)=\sum_{k\mid n}\mu(k)$，并把这个结论用在 §B.3 第 2 步。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 若 $3+4\cos\theta+\cos2\theta$ 可能为负，第四章的反证会断在哪一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 回到 §B.4 第 3 步：$\sum_{p,k}\frac{p^{-k\sigma}}k(3+4\cos\varphi+\cos2\varphi)\ge0$ 靠的是<strong>每一项</strong>括号非负。只要存在某个 $\varphi$ 使括号为负，对应的 $\frac{p^{-k\sigma}}k&gt;0$ 乘上去就出现负项，求和可能变负，$\Ree(\cdots)\ge0$ 不再成立，取指数得到的 $|\zeta(\sigma)|^3|\zeta(\sigma+\iu t)|^4|\zeta(\sigma+2\iu t)|\ge1$ 也就没有依据。请把这条链子倒着写一遍。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 说明为什么 $\beta&gt;\frac12$ 时 $\pit-\Li(x)=\bigO(\sqrt x\log x)$ 不可能成立</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 用 §B.5 第 4 步：$\frac{x^\beta}{\sqrt x\log x}=\frac{x^\delta}{\log x}\to\infty$（$\delta=\beta-\frac12&gt;0$，幂函数压过对数）。因此不存在常数 $C$ 使 $|误差|\le C\sqrt x\log x$ 对所有大 $x$ 成立。再补一句：共轭配对让误差是<strong>振荡</strong>的（含 $\cos(\gamma\log x)$），所以是「波动」而不是单向上翘。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 把六个 <code>sorry</code> 按「可计算 / 引用库定理 / 只陈述」分类</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 第 2 题 <code>native_decide</code> 属「可计算」；第 1 题用 <code>primesLE_card_eq_primeCounting</code> + <code>card_le_card</code>、第 3 题用 <code>induction</code>+<code>ring</code> 属「从头证明」；第 4、5 题是 <code>def ... : Prop</code>、第 6 题是 <code>example : Prop := ...</code>，属「只陈述，不给证明项」。分类完再对照 §B.7：补完 1–3 题后，<code>declaration uses 'sorry'</code> 的条数应从 $6$ 降到 $3$（4–6 题本来就不要求证明）。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

@@ -47,7 +47,10 @@ ZEROS = [14.134725, 21.022040, 25.010858, 30.424876, 32.935062, 37.586178,
 LEAN_FILES = {"basic": "Basic", "euclid": "Euclid", "eulerproduct": "EulerProduct",
               "moebius": "Moebius", "pc": "PrimeCounting",
               "zeta": "ZetaStatements", "ex": "Exercises",
-              "ch1": "Chapter1", "bz": "Bezout"}
+              "ch1": "Chapter1", "bz": "Bezout",
+              "ch2": "Chapter2", "ch3": "Chapter3", "ch4": "Chapter4",
+              "ch5": "Chapter5", "ch6": "Chapter6", "ch7": "Chapter7",
+              "ch8": "Chapter8"}
 
 
 def main():

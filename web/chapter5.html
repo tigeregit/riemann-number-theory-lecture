@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第五章：黎曼 1851–1857 年造好的复变函数、Riemann 面与 theta 函数怎样支撑 1859 那六页；遗稿里的 Riemann–Siegel 公式与 Z(t) 变号定零点，附 Lean 4 形式化。">
+<title>第五章 · 黎曼的其他工作与遗产</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="5">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§5.1 小传</a>
+      <a href="#ch-2">§5.2 1851</a>
+      <a href="#ch-3">§5.3 1854</a>
+      <a href="#ch-4">§5.4 1857</a>
+      <a href="#ch-5">§5.5 P 函数</a>
+      <a href="#ch-6">§5.6 1859/60</a>
+      <a href="#ch-7">§5.7 R–S</a>
+      <a href="#ch-8">§5.8 遗产</a>
+      <a href="#ch-9">§5.9 阅读</a>
+      <a href="#ch-10">§5.10 Lean</a>
+      <a href="#ch-11">§5.11 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第五章 · 独立详解版</p>
+  <h1 id="ch-title">黎曼的其他工作与遗产</h1>
+  <p class="ch1-sub">把 1859 年那六页放回它自己的十年：复变函数、Riemann 面、theta 函数、度量 $ds^2$，直到遗稿里的 $Z(t)$</p>
+  <p class="ch1-lead">黎曼一生只发表过一篇数论论文，可那六页里用到的语言——解析延拓、Riemann 面、theta 变换、「函数由奇点决定」——几乎全是他 1851 到 1857 年自己造的。这一章把讲义里被一句「背景」「可跳过」带过的地方全部展开：用极坐标把 $\sqrt z$ 与 $\log z$ 的多值性算清楚，用线代里的二次型解释 $ds^2$ 与 $\Theta(z,F)$，把 $g=1$ 的 theta 函数一步步化到第二章的 Jacobi theta 并完整证明它的变换公式，最后论证为什么 $Z(t)$ 是实值、为什么它一变号就给出一个临界线上的零点。第一编到此收束，§5.10 还给出这一章能写进 Lean 的那一部分。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-2">从 1851 年开始 ↓</a><a class="ch1-btn" href="#ch-10">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§5.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先把「已经学过的」和「只是背景的」分开，再说清楚哪些地方要动手算。</p></div>
+  <div class="ch1-prose">
+    <p>本章链条（每一步的目的写在括号里）：</p>
+    <div class="math display" data-tex="\text{1851：复变函数 + Cauchy--Riemann 方程}\ \xrightarrow{\ \text{给「延拓」一个合法定义}\ }\ \zeta(s)\ \text{的全平面图}"></div>
+    <div class="math display" data-tex="\xrightarrow{\ \text{1857：}\Theta(z,F)\ \text{在}\ g=1\ \text{退化成}\ \theta(t)\ }\ \theta(t)=t^{-1/2}\theta(1/t)\ \xrightarrow{\ \text{第二章 §2.4}\ }\ \Lambda_0(s)=\Lambda_0(1-s)"></div>
+    <div class="math display" data-tex="\xrightarrow{\ \text{1932：Siegel 整理遗稿}\ }\ Z(t)=\ee^{\iu\vartheta(t)}\zeta\!\left(\tfrac12+\iu t\right)\in\R\ \xrightarrow{\ \text{变号 + 介值定理}\ }\ \text{临界线上的零点}."></div>
+    <p>真正要动手算的只有四类工具：<strong>高数里的极坐标、换元、分部积分、介值定理与幂级数；线代里的二次型、正定矩阵、对称矩阵与秩–零化度；概率统计里的高斯积分；以及复数共轭与三角恒等式</strong>。凡是超出这三门课的名词，下面统一列出「用学过的东西怎么理解」，并在正文第一次出现时标 <span class="ch1-tag">可跳过</span>——<strong>跳过它们完全不影响本章主线</strong>，每一条主线结论都写成能直接验算的初等恒等式。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong> 每条都给一个「用学过的东西怎么理解」的类比；带 <span class="ch1-tag">可跳过</span> 的是背景，带 <span class="ch1-tag">不超纲</span> 的本来就在所学范围内。</p>
+      <p>· <strong>一致收敛</strong>（§5.4、§5.7）：高数里函数项级数的概念；类比「误差上界与自变量无关」，于是能逐项积分、逐项取极限，用<strong>夹逼</strong>就能接受。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>全纯 / 解析 / 亚纯 / 整函数</strong>（§5.2）：复变函数课的语言；类比<strong>多项式</strong>（处处可导）与<strong>有理函数</strong>（允许几个极点），把「可导」换成「能展开成幂级数」。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>留数 / 围道积分 / Cauchy--Riemann 方程 / Riemann 映射定理 / 单连通</strong>（§5.2）：类比高数里的<strong>曲线积分与格林公式</strong>；「区域有没有洞」决定积分是否与路径无关，这正是单连通的直观。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>解析延拓</strong>（全章）：把只在半平面有定义的函数，用另一个处处有定义的公式接上；类比几何级数 $\sum_{n\ge0}x^n=1/(1-x)$ 原本只在 $|x|&lt;1$ 成立，右边在 $x=2$ 也有值 $-1$。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>Perron / Mellin 反演</strong>（§5.7）：从级数把系数「取回来」的积分；类比概率里由<strong>特征函数反求分布</strong>，或线代里已知一组值反解系数。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Poisson 求和 / 傅里叶变换</strong>（§5.4）：类比高数里的<strong>傅里叶级数</strong>：周期函数展开成正弦波，周期趋于无穷就成「整数点采样之和 = 频谱之和」。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>拓扑 / 流形 / 度量张量 $g_{ij}$ / Riemann 球面</strong>（§5.3、§5.7）：类比线代里的 <strong>Gram 矩阵</strong>（内积的坐标表示）与高数里的球极投影；「局部看起来像 $\R^n$」就是流形。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>二次型 / 正定矩阵 / 内积 / 对称矩阵 / 秩–零化度</strong>（§5.3、§5.4、§5.7）：这几样本来就是线代内容，本章所有矩阵论证都只用它们。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>Riemann 面 / 多值函数单值化 / 亏格 / 模数 / 双有理等价</strong>（§5.2、§5.4）：类比给 $\sqrt{}$ 的每张「纸」编号，函数值由 $(r,\varphi,\text{第几张})$ 一起决定；<strong>亏格</strong>像矩阵的秩（洞数），<strong>模数</strong>像相似不变量。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Abel 积分 / Jacobi 反演问题</strong>（§5.4）：类比高数里 $\int\dd x/\sqrt{1-x^2}=\arcsin x$，然后问「它的反函数长什么样」。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>模形式 / 自守形式 / Langlands 纲领 / Teichmüller 理论</strong>（§5.4、§5.8）：类比三角函数 $\sin(x+2\pi)=\sin x$ 的<strong>周期性</strong>，只是把「平移不变」换成一群变换下不变。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>层上同调 / 指标定理 / 除子</strong>（§5.7、§5.8）：类比线代里「解空间维数 = 未知量个数 − 独立方程个数」（秩–零化度定理）；Riemann--Roch 就是把这个数算出来。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>单值群（monodromy）/ Riemann--Hilbert 问题 / Galois 理论</strong>（§5.5）：类比绕奇点一圈回来后，解的基底被一个矩阵乘了一下，像线代里的<strong>基变换</strong>。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>群特征（Dirichlet 特征）</strong>（§5.8）：类比把向量映到数的<strong>线性函数</strong>，或取值 $\pm1$ 的随机变量；最简单的例子来自下面的二次剩余。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>二次剩余</strong>（§5.8）：类比「钟表算术」里的平方数表（模 $p$ 看哪些数是平方）；只看奇偶性就能造出上面的 $\pm1$ 特征。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Stirling 公式</strong>（§5.7）：类比概率统计里用<strong>正态近似</strong>代替阶乘求和；高数里就是 $\log n!\approx\int_1^n\log x\,\dd x$ 加一串修正项。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Hadamard 分解 / Weierstrass 乘积</strong>（§5.5、§5.8）：类比多项式按根分解 $P(z)=P(0)\prod_i(1-z/z_i)$，只是把「有限个根」换成「无穷个根」。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>随机矩阵</strong>（§5.8）：类比概率统计里<strong>相关矩阵的特征值分布</strong>；零点间距的统计和它长得像。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Tauberian 定理</strong>（§5.8）：类比由<strong>拉普拉斯变换在原点附近的行为反推尾部概率</strong>；第四章用 $\zeta$ 在 $\Ree s=1$ 上无零点推出素数定理，用的就是这一类逆命题。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>自伴算子 / 特征值 / Hilbert--Pólya 猜想</strong>（§5.8）：类比线代里<strong>实对称矩阵 $A=A^{\mathsf T}$ 可正交对角化、特征值全为实数</strong>；猜零点就是某个自伴算子的谱。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>广义相对论 / 规范场论 / 弦论 / 量子混沌 / Weil 猜想 / 双曲型守恒律</strong>（§5.3、§5.6、§5.8）：都只是「同一套二次型、特征值、对称性语言」在物理或有限域上的版本；类比把整数换成模 $p$ 的钟表算术，或把 $G=I$ 换成一般的 $g_{ij}(x)$。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>$\Gamma$ 函数 / 高斯积分</strong>（§5.4、§5.7）：$\Gamma(s)=\int_0^\infty\ee^{-t}t^{s-1}\dd t$ 就是高数里的反常积分，$\Gamma(1/2)=\sqrt\pi$ 就是概率统计里正态分布的归一化常数。<span class="ch1-tag">不超纲</span></p>
+      <p>凡是标 <span class="ch1-tag">可跳过</span> 的，正文第一次出现时都会再标一次，并说明<strong>跳过不影响主线</strong>：主线只用到换元、分部积分、共轭、三角恒等式与线代里的二次型。</p>
+    </div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$z=r\ee^{\iu\varphi}$</td><td>复数的极坐标，$r&gt;0$，$\varphi=\arg z$</td><td>§5.2</td></tr>
+      <tr><td>$\sqrt z,\ \log z$</td><td>两个多值函数的原型</td><td>§5.2</td></tr>
+      <tr><td>$ds^2,\ g_{ij}$</td><td>度量与它的系数（ Gram 矩阵）</td><td>§5.3</td></tr>
+      <tr><td>$\Theta(z,F)$</td><td>Riemann theta 函数，$z\in\C^g$，$F=F^{\mathsf T}$，$\Imm F$ 正定</td><td>§5.4</td></tr>
+      <tr><td>$\theta(t)$</td><td>Jacobi theta，$\sum_{n\in\Z}\ee^{-\pi n^2t}$，是 $g=1$ 的特例</td><td>§5.4</td></tr>
+      <tr><td>$\psi(t),\ \Lambda_0(s),\ \xi(s)$</td><td>第二章记号：$\sum_{n\ge1}\ee^{-\pi n^2t}$、完成的 $\zeta$、整函数</td><td>§5.4</td></tr>
+      <tr><td>$F(\alpha,\beta,\gamma;x)$</td><td>高斯超几何级数</td><td>§5.5</td></tr>
+      <tr><td>$\ell(D),\ \deg D,\ g,\ K$</td><td>Riemann--Roch 里的维数、次数、亏格、典范除子</td><td>§5.7</td></tr>
+      <tr><td>$\vartheta(t)$</td><td>Riemann--Siegel 相位</td><td>§5.7</td></tr>
+      <tr><td>$Z(t)$</td><td>$\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$，实值 Hardy Z 函数</td><td>§5.7</td></tr>
+      <tr><td>$N=\bigl\lfloor\sqrt{t/(2\pi)}\bigr\rfloor$</td><td>Riemann--Siegel 主和的截断项数</td><td>§5.7</td></tr>
+      <tr><td>$R(t)$</td><td>主和之外的余项</td><td>§5.7</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§5.1</p><h2 id="s1">小传：一个只活了 39 年的人</h2><p class="ch1-deck">把年份摆成一条线，才能看清 1859 那六页之前已经攒了十年。</p></div>
+  <div class="ch1-prose">
+    <p>Bernhard Riemann（1826--1866）生在汉诺威王国 Breselenz 的牧师家庭。1846 年入哥廷根大学，先学神学与语文学，后来才转去学数学，师从高斯；1847--1849 年在柏林听狄利克雷、雅可比、施泰纳的课。1851 年交出博士论文，1854 年通过讲师资格论文（就是那篇论几何基础的著名演说），1859 年狄利克雷去世后接任哥廷根教授。1862 年患结核，1866 年在意大利 Selasca 去世，年仅 39 岁。</p>
+    <div class="math display" data-tex="\text{1826 出生}\ \to\ \text{1846 哥廷根}\ \to\ \text{1851 博士论文}\ \to\ \text{1854 几何演说}\ \to\ \text{1857 Abel 函数}\ \to\ \text{1859 数论六页}\ \to\ \text{1866 去世}."></div>
+    <p>他发表的文章不多，但几乎每篇都开创一个领域；而且<strong>数论论文只有 1859 年那一篇</strong>。把上面这条线和第二章的时间线并排看：1859 之前那三站（1851、1854、1857）恰好造好了 1859 所需要的全部语言。</p>
+    <ul class="ch1-timeline">
+      <li><strong>1826</strong> 生于 Breselenz 的牧师家庭</li>
+      <li><strong>1846</strong> 入哥廷根大学，先学神学与语文学，后转数学，师从高斯</li>
+      <li><strong>1847--1849</strong> 在柏林听狄利克雷、雅可比、施泰纳的课</li>
+      <li><strong>1851</strong> 博士论文《单复变函数一般理论基础》：Cauchy--Riemann 方程、Riemann 面</li>
+      <li><strong>1854</strong> 就职演说《论几何学基础的假设》：$n$ 维流形与 $ds^2$，高斯在场</li>
+      <li><strong>1857</strong> 《Abel 函数理论》：亏格、模数、Riemann theta 函数；同年另有超几何函数与 P 函数一文</li>
+      <li><strong>1859</strong> 接任哥廷根教授；发表唯一一篇数论论文（六页），同年另写有限振幅空气波一文</li>
+      <li><strong>1862</strong> 患结核，赴意大利疗养</li>
+      <li><strong>1866</strong> 在 Selasca 去世，年仅 39 岁</li>
+      <li><strong>1932</strong> Siegel 整理遗稿：黎曼其实做过大量数值计算，掌握 Riemann--Siegel 渐近公式</li>
+    </ul>
+    <div class="ch1-note"><p><strong>一个要提前拆掉的误会.</strong> 通俗读物爱说「黎曼随手猜了一下」。Siegel 1932 年的整理表明，黎曼对零点做过实际计算，并拥有远比论文里写出的更多的技术。论文短，是因为他把它当成一份<strong>公告</strong>（给魏尔斯特拉斯的信里说过打算再写完整版），不是因为他没想清楚。§5.7 的 $Z(t)$ 主和，就是这份「没写进论文的技术」里最可计算的一块。</p></div>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§5.2</p><h2 id="s2">1851：复变函数与 Riemann 面</h2><p class="ch1-deck">用高数里的极坐标，把「多值函数变单值」这句话算到底。</p></div>
+  <div class="ch1-prose">
+    <p>博士论文 <em>Grundlagen für eine allgemeine Theorie der Functionen einer veränderlichen complexen Grösse</em>（《单复变函数一般理论基础》）做了三件事：用 <strong>Cauchy--Riemann 方程</strong> 而不是形式运算来定义<strong>解析函数</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这几个词属于复变函数课，下面只用极坐标与指数运算）；把 $\sqrt z$、$\log z$ 这类多值函数变成某个 <strong>Riemann 面</strong> 上的单值函数（<span class="ch1-tag">可跳过</span>；跳过不影响主线，我们把它理解成「给函数值多贴一个标签」）；以及 <strong>Riemann 映射定理</strong>、<strong>单连通</strong>、<strong>Riemann 球面</strong> 这些属于<strong>拓扑</strong>的想法（<span class="ch1-tag">可跳过</span>；跳过不影响主线，只用「区域有没有洞」这个高数里的直观）。</p>
+    <p>和 1859 年的关系一句话：<strong>所谓「解析延拓」，只有在 Riemann 面的语言里才说得清楚</strong>；柯西的<strong>留数</strong>定理与<strong>围道积分</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比高数里的格林公式）也是这篇论文打下的地基。黎曼把 $\zeta(s)$ 延拓到全平面，用的是他八年前自己造的工具。</p>
+    <h3>把 $\sqrt z$ 算清楚</h3>
+    <p>写复数成极坐标（高数里就学过）：</p>
+    <div class="math display" data-tex="z=x+\iu y=r(\cos\varphi+\iu\sin\varphi)=r\,\ee^{\iu\varphi},\qquad r=\sqrt{x^2+y^2}&gt;0,\quad \varphi=\arg z."></div>
+    <p>注意 $\varphi$ 与 $\varphi+2\pi$ 给出<strong>同一个</strong> $z$，因为 $\ee^{\iu(\varphi+2\pi)}=\ee^{\iu\varphi}\ee^{2\pi\iu}=\ee^{\iu\varphi}$。这句话就是一切多值性的来源。于是很自然地猜 $\sqrt z=\sqrt r\,\ee^{\iu\varphi/2}$。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\sqrt r\,\ee^{\iu\varphi/2}$ 确实是 $\sqrt z$，且绕一圈后变号</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（验证平方根，用指数乘法）.</strong> 幂的运算法则 $(\ee^{a})^2=\ee^{2a}$：</p>
+      <div class="math display" data-tex="w:=\sqrt r\,\ee^{\iu\varphi/2}\ \Longrightarrow\ w^2=\left(\sqrt r\right)^2\left(\ee^{\iu\varphi/2}\right)^2=r\,\ee^{\iu\varphi}=z."></div>
+      <p><strong>第 2 步（同一个 $z$ 的另一个 $\varphi$ 给出另一个值）.</strong> 把 $\varphi$ 换成 $\varphi+2\pi$：</p>
+      <div class="math display" data-tex="\sqrt r\,\ee^{\iu(\varphi+2\pi)/2}=\sqrt r\,\ee^{\iu\varphi/2}\,\ee^{\iu\pi}=\sqrt r\,\ee^{\iu\varphi/2}(-1)=-w."></div>
+      <p>这里用了欧拉公式 $\ee^{\iu\pi}=\cos\pi+\iu\sin\pi=-1$（高数）。所以同一个 $z\ne0$ 对应<strong>两个</strong>平方根：</p>
+      <div class="math display" data-tex="\bigl|\{w\in\C:\ w^2=z\}\bigr|=2,\qquad \sqrt z=\pm\sqrt r\,\ee^{\iu\varphi/2}."></div>
+      <p><strong>第 3 步（再绕一圈回到原值，归纳）.</strong> 把 $\varphi$ 换成 $\varphi+4\pi k$（$k\in\Z$）：$\ee^{\iu(\varphi+4\pi k)/2}=\ee^{\iu\varphi/2}\ee^{2\pi\iu k}=\ee^{\iu\varphi/2}$，因为 $\ee^{2\pi\iu k}=1$。对 $k$ 用归纳就知道：绕偶数圈回到 $w$，绕奇数圈到 $-w$，只有两个值。<strong>这就是「二值」的全部内容</strong>。</p>
+      <p><strong>第 4 步（怎样变单值）.</strong> 取两张复平面的拷贝，都沿正实轴剪开，把第一张的下岸和第二张的上岸交叉粘起来、反之亦然（这一步的严格化属于 <span class="ch1-tag">可跳过</span> 的拓扑，跳过不影响主线）。在这个双层曲面上，点不再只是 $(r,\varphi)$，而是 $(r,\varphi,\text{第几张})$；定义 $\sqrt{}$ 时把「第几张」也算进 $\varphi$ 的圈数，函数值就唯一了。类比：给每张纸编号，翻到另一张时函数值自动换成另一个分支。$\square$</p>
+    </div></details>
+    <h3>把 $\log z$ 算清楚</h3>
+    <p>对数的多值性更直白，因为 $\ee^{2\pi\iu k}=1$ 对<strong>所有</strong>整数 $k$ 都成立：</p>
+    <div class="math display" data-tex="\log z=\log\!\left(r\,\ee^{\iu(\varphi+2\pi k)}\right)=\log r+\iu\varphi+2\pi\iu k,\qquad k\in\Z."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\log z$ 有无穷多个值，以及怎样用「层数」把它变单值</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（指数相加）.</strong> $\log(ab)=\log a+\log b$（对正数 $r$ 用实对数，对 $\ee^{\iu\alpha}$ 用欧拉公式）：</p>
+      <div class="math display" data-tex="\log\!\left(r\,\ee^{\iu(\varphi+2\pi k)}\right)=\log r+\log\ee^{\iu(\varphi+2\pi k)}=\log r+\iu(\varphi+2\pi k)=\log r+\iu\varphi+2\pi\iu k."></div>
+      <p><strong>第 2 步（这些值互不相同，用反证）.</strong> 若 $k_1\ne k_2$ 却相等，则 $2\pi\iu(k_1-k_2)=0$，即 $k_1=k_2$，矛盾。所以值有<strong>无穷多个</strong>，彼此相差 $2\pi\iu$ 的整数倍。</p>
+      <div class="math display" data-tex="\bigl|\{\log z\ \text{的取值}\}\bigr|=\infty,\qquad \log z\ \text{的任意两值之差}\ \in 2\pi\iu\Z."></div>
+      <p><strong>第 3 步（单值化）.</strong> 这次要<strong>无穷多张</strong>纸，按 $k$ 编号：第 $k$ 张上规定 $\arg z\in(\varphi_0+2\pi k,\ \varphi_0+2\pi(k+1))$，并定义 $\log z=\log r+\iu\varphi$ 里的 $\varphi$ 取这一张上的那个代表。绕原点一圈就从第 $k$ 张走到第 $k+1$ 张，值加 $2\pi\iu$；<strong>函数和点都变成了单值的</strong>。这里只用到「给整数编号」和指数相加，没有新工具。$\square$</p>
+      <p><strong>为什么这跟 1859 有关.</strong> 第二章把 $\zeta(s)$ 从 $\Ree s&gt;1$ 「接」到全平面，本质上就是问：沿不同路径延拓，回来会不会撞上<strong>另一个分支</strong>？$\sqrt{}$ 与 $\log$ 是最小的两个例子；黎曼 1851 年正是在这里把「一个函数由它的奇点与延拓行为决定」变成了可操作的语言。</p>
+    </div></details>
+    <h3>顺手验一下 Cauchy--Riemann 方程（只用链式法则）</h3>
+    <p>解析函数在极坐标下的条件（由链式法则从直角坐标版本换元得到，是高数里的多元复合函数求导）：</p>
+    <div class="math display" data-tex="\frac{\partial u}{\partial r}=\frac{1}{r}\frac{\partial v}{\partial\varphi},\qquad \frac{\partial v}{\partial r}=-\frac{1}{r}\frac{\partial u}{\partial\varphi},\qquad f=u+\iu v."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：取 $f(z)=\log z$ 逐项验算</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步.</strong> 在单值的一张上 $f=\log r+\iu\varphi$，故 $u=\log r$、$v=\varphi$（都是实值）。</p>
+      <p><strong>第 2 步（求四个偏导，高数）.</strong> $u_r=\frac1r$、$u_\varphi=0$、$v_r=0$、$v_\varphi=1$。</p>
+      <div class="math display" data-tex="u_r=\frac{1}{r},\quad u_\varphi=0,\qquad v_r=0,\quad v_\varphi=1."></div>
+      <p><strong>第 3 步（代入两个方程）.</strong></p>
+      <div class="math display" data-tex="u_r=\frac{1}{r}=\frac{1}{r}\cdot 1=\frac{1}{r}v_\varphi,\qquad v_r=0=-\frac{1}{r}\cdot 0=-\frac{1}{r}u_\varphi."></div>
+      <p>两式都成立。对 $\sqrt z$ 同理：$u=\sqrt r\cos(\varphi/2)$、$v=\sqrt r\sin(\varphi/2)$，用乘积求导与三角恒等式也能逐项验算，留作习题 1。$\square$</p>
+    </div></details>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="sqrt 与 log 的多值性对照">
+      <table class="ch1-table"><thead><tr><th>函数</th><th>同一个 $z$ 下的值</th><th>Riemann 面层数</th><th>绕原点一圈后的变化</th></tr></thead><tbody>
+        <tr><td>$\sqrt z$</td><td>$\pm\sqrt r\,\ee^{\iu\varphi/2}$</td><td>$2$</td><td>乘 $-1$，两片互换</td></tr>
+        <tr><td>$\log z$</td><td>$\log r+\iu\varphi+2\pi\iu k,\ k\in\Z$</td><td>无穷多</td><td>加 $2\pi\iu$，换到上一层</td></tr>
+        <tr><td>$z$ 本身</td><td>唯一</td><td>$1$</td><td>不变</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§5.3</p><h2 id="s3">1854：几何基础演说里的 $ds^2$</h2><p class="ch1-deck">把度量写成线代里的二次型，一次换基就看懂了全部结构。</p></div>
+  <div class="ch1-prose">
+    <p>就职演讲 <em>Über die Hypothesen, welche der Geometrie zu Grunde liegen</em> 提出 $n$ 维<strong>流形</strong>与度量 <strong>$ds^2=\sum g_{ij}\dd x_i\dd x_j$</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这一节只用到线代里的二次型与链式法则，$g_{ij}$ 就是一个对称矩阵）。它本身不属于数论，但值得记住：<strong>同一个头脑，既奠定了后来广义相对论用的几何（<span class="ch1-tag">可跳过</span>，纯背景），也奠定了解析数论</strong>。高斯当时在场，据说极为赞赏。</p>
+    <p>把系数摆成矩阵 $G=(g_{ij})_{i,j=1}^n$，且 $g_{ij}=g_{ji}$（对称）：</p>
+    <div class="math display" data-tex="ds^2=\sum_{i,j=1}^{n}g_{ij}(x)\,\dd x_i\,\dd x_j=\dd x^{\mathsf T}G\,\dd x,\qquad G=G^{\mathsf T}."></div>
+    <p>这正是线代里的<strong>二次型</strong> <span class="ch1-tag">不超纲</span>。若 $G$ <strong>正定</strong>，则对任意 $\dd x\ne0$ 有 $ds^2&gt;0$，于是可以开方定义弧长。最熟的特例是 $G=I_n$：</p>
+    <div class="math display" data-tex="G=I_n\ \Longrightarrow\ ds^2=\dd x_1^2+\cdots+\dd x_n^2,\qquad \langle u,v\rangle_G=u^{\mathsf T}Gv."></div>
+    <p>换成 $n=2$、$G=I_2$，就是高数里的平面弧长：对一条曲线 $(x(t),y(t))$，</p>
+    <div class="math display" data-tex="L=\int_a^b\sqrt{\bigl(x'(t)\bigr)^2+\bigl(y'(t)\bigr)^2}\,\dd t=\int_a^b\sqrt{\dd x^{\mathsf T}I_2\,\dd x}."></div>
+    <p>换句话说，<strong>$G$ 就是内积在给定坐标下的 Gram 矩阵</strong>；黎曼做的事，是允许 $G$ 随点 $x$ 变化，而不必处处是单位阵。这一句用线代就够，不需要新的数学。</p>
+    <h3>换坐标时 $G$ 怎么变（完整证明）</h3>
+    <p>设 $y=y(x)$ 是另一组坐标，$J_{ia}=\frac{\partial x_i}{\partial y_a}$ 是雅可比矩阵。链式法则（高数）给出</p>
+    <div class="math display" data-tex="\dd x_i=\sum_{a=1}^{n}\frac{\partial x_i}{\partial y_a}\,\dd y_a=\sum_{a=1}^{n}J_{ia}\,\dd y_a."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：新度量矩阵是 $H=J^{\mathsf T}GJ$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（把 $\dd x=J\,\dd y$ 代进二次型，用分配律展开）.</strong></p>
+      <div class="math display" data-tex="ds^2=\sum_{i,j=1}^{n}g_{ij}\left(\sum_{a}J_{ia}\dd y_a\right)\left(\sum_{b}J_{jb}\dd y_b\right)=\sum_{a,b}\left(\sum_{i,j}J_{ia}\,g_{ij}\,J_{jb}\right)\dd y_a\,\dd y_b."></div>
+      <p><strong>第 2 步（认出矩阵乘法）.</strong> 括号里的 $\sum_{i,j}J_{ia}g_{ij}J_{jb}$ 正是 $(J^{\mathsf T}GJ)_{ab}$，因为 $(J^{\mathsf T})_{ai}=J_{ia}$、矩阵乘法就是「对相邻下标求和」：</p>
+      <div class="math display" data-tex="(J^{\mathsf T}GJ)_{ab}=\sum_{i=1}^{n}\sum_{j=1}^{n}(J^{\mathsf T})_{ai}\,g_{ij}\,J_{jb}=\sum_{i,j}J_{ia}\,g_{ij}\,J_{jb}."></div>
+      <p><strong>第 3 步（结论）.</strong> 记 $H=J^{\mathsf T}GJ$，则 $ds^2=\dd y^{\mathsf T}H\,\dd y$，且 $H^{\mathsf T}=J^{\mathsf T}G^{\mathsf T}J=H$ 仍对称。整个推导只用了：链式法则、分配律、求和换序、矩阵乘法定义——全是高数与线代。$\square$</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：正定性在换基下保持</summary><div class="ch1-proof-body">
+      <p>设 $G$ 正定、$J$ 可逆（换坐标可逆）。任取 $w\ne0$，令 $v=Jw$，则 $v\ne0$：</p>
+      <div class="math display" data-tex="w^{\mathsf T}Hw=w^{\mathsf T}\bigl(J^{\mathsf T}GJ\bigr)w=(Jw)^{\mathsf T}G(Jw)=v^{\mathsf T}Gv&gt;0."></div>
+      <p>中间等号用的是 $(Jw)^{\mathsf T}=w^{\mathsf T}J^{\mathsf T}$（转置的性质）与矩阵乘法结合律；最后一步是 $G$ 正定的定义。故 $H$ 也正定，弧长与「距离为正」这件事不依赖于你选哪组坐标。$\square$</p>
+      <p>这一结论的物理版本——把 $G=I$ 换成随点变化的 $g_{ij}(x)$ 就是<strong>广义相对论</strong>里的时空度量，把 $G$ 换成内积空间上的算子就通向<strong>规范场论</strong>（<span class="ch1-tag">可跳过</span>；两者都只是背景，跳过不影响主线）。本章后面再出现 $g_{ij}$，指的始终只是「一个对称正定矩阵」。</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§5.4</p><h2 id="s4">1857：Abel 函数与 Riemann theta 函数</h2><p class="ch1-deck">把 $\Theta(z,F)$ 写成矩阵二次型，再把 $g=1$ 一路化到第二章的 Jacobi theta。</p></div>
+  <div class="ch1-prose">
+    <p>论文 <em>Theorie der Abel'schen Functionen</em> 给 Riemann 面定义了<strong>亏格</strong> $g$、<strong>模数</strong>与<strong>双有理等价</strong>，把 <strong>Abel 积分</strong> 分成三类并解决 <strong>Jacobi 反演问题</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这些只是 19 世纪的背景名词，类比高数里从 $\int\dd x/\sqrt{1-x^2}=\arcsin x$ 去问反函数），还引入了 Riemann theta 函数：</p>
+    <div class="math display" data-tex="\Theta(z,F)=\sum_{n\in\Z^{g}}\exp\!\left(2\pi\iu\left(\tfrac12 n^{\mathsf T}F n+n^{\mathsf T}z\right)\right),\quad z\in\C^g,\ F=F^{\mathsf T}\in\C^{g\times g},\ \Imm F&gt;0."></div>
+    <p>先把矩阵记号拆成学过的东西（线代 <span class="ch1-tag">不超纲</span>）：</p>
+    <div class="math display" data-tex="n^{\mathsf T}Fn=\sum_{i,j=1}^{g}F_{ij}\,n_i n_j,\qquad n^{\mathsf T}z=\sum_{i=1}^{g}n_i z_i."></div>
+    <p>第一项是<strong>二次型</strong>，第二项是<strong>线性函数</strong>；$F$ 对称、$\Imm F$ <strong>正定</strong>（<span class="ch1-tag">不超纲</span>，就是线代里 $x^{\mathsf T}Bx&gt;0$）。所以 $\Theta$ 不过是把高斯型级数 $\sum\ee^{-\pi n^2t}$ 推广到 $g$ 个整数变量，指数上放一个二次型。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\Theta(z,F)$ 绝对收敛（用正定、夹逼与几何级数）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（把 $F$ 拆成实部与虚部）.</strong> 写 $F=A+\iu B$，$A=A^{\mathsf T}$、$B=B^{\mathsf T}$ 都是实矩阵，$B=\Imm F$ 正定：</p>
+      <div class="math display" data-tex="F=A+\iu B,\qquad \tfrac12 n^{\mathsf T}Fn=\tfrac12 n^{\mathsf T}An+\tfrac{\iu}{2}n^{\mathsf T}Bn."></div>
+      <p><strong>第 2 步（算每一项的模，用 $\ee^{\iu\alpha}$ 模为 $1$）.</strong> 令 $z=u+\iu v$（$u,v\in\R^g$），则</p>
+      <div class="math display" data-tex="2\pi\iu\left(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z\right)=\underbrace{\pi\iu n^{\mathsf T}An}_{\text{纯虚}}-\pi n^{\mathsf T}Bn+2\pi\iu n^{\mathsf T}u-2\pi n^{\mathsf T}v."></div>
+      <p>实部是 $-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v$，故（指数运算 + 欧拉公式）</p>
+      <div class="math display" data-tex="\bigl|\exp\!\left(2\pi\iu\left(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z\right)\right)\bigr|=\ee^{-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v}."></div>
+      <p><strong>第 3 步（用正定性做夹逼）.</strong> 设 $\lambda&gt;0$ 是 $B$ 的最小特征值，由线代里的 Rayleigh 商 $n^{\mathsf T}Bn\ge\lambda\lVert n\rVert^2$；又 $|n^{\mathsf T}v|\le\lVert n\rVert\,\lVert v\rVert$（柯西--施瓦茨，线代）。于是对固定 $z$，</p>
+      <div class="math display" data-tex="\ee^{-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v}\le C\,\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}\qquad(\lVert n\rVert\ \text{充分大时})."></div>
+      <p><strong>第 4 步（化成几何级数，逐维相乘）.</strong> $\lVert n\rVert^2=n_1^2+\cdots+n_g^2$，所以</p>
+      <div class="math display" data-tex="\sum_{n\in\Z^g}\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}=\left(\sum_{m\in\Z}\ee^{-\frac{\pi\lambda}{2}m^2}\right)^{g}&lt;\infty,"></div>
+      <p>因为一维级数可用比值判别法（后项 / 前项 $\to0$）或直接与几何级数 $\sum\ee^{-cm}$ 比较而收敛。由<strong>夹逼</strong>与比较判别法，$\Theta(z,F)$ 绝对收敛；再和「函数项级数<strong>一致收敛</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这里只需承认可对 $z$ 逐项求导）」配合，就知道它处处有定义。$\square$</p>
+    </div></details>
+    <h3>$g=1$ 的特例：一步步化到第二章的 $\theta(t)$</h3>
+    <p>取 $g=1$。此时 $n\in\Z$ 是标量，$F$ 是 $1\times1$ 矩阵，即一个复数；$\Imm F&gt;0$ 意味着取 $F=\iu t$、$t&gt;0$。再取 $z=0$：</p>
+    <div class="math display" data-tex="g=1,\quad F=\iu t\ (t&gt;0),\quad z=0:\qquad \tfrac12 n^{\mathsf T}Fn=\tfrac12(\iu t)n^2=\tfrac{\iu t n^2}{2}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\Theta(0,\iu t)=\theta(t)$（逐项代入，不跳任何一步）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（把 $2\pi\iu$ 乘进指数）.</strong> 用 $\iu^2=-1$：</p>
+      <div class="math display" data-tex="2\pi\iu\cdot\frac{\iu t n^2}{2}=\pi\iu\cdot\iu t n^2=\pi\iu^2 t n^2=-\pi t n^2."></div>
+      <p><strong>第 2 步（$z=0$ 使线性项消失）.</strong> $n^{\mathsf T}z=n\cdot0=0$，故 $2\pi\iu\cdot0=0$。</p>
+      <p><strong>第 3 步（代回定义，$\Z^1=\Z$）.</strong></p>
+      <div class="math display" data-tex="\Theta(0,\iu t)=\sum_{n\in\Z}\exp\!\left(-\pi t n^2\right)=\sum_{n\in\Z}\ee^{-\pi n^2 t}."></div>
+      <p><strong>第 4 步（认出第二章记号）.</strong> 第二章 §2.3 定义 $\theta(t)=\sum_{n\in\Z}\ee^{-\pi n^2t}=1+2\psi(t)$，其中 $\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$。所以</p>
+      <div class="math display" data-tex="\boxed{\;\Theta(0,\iu t)=\theta(t)\;}\qquad(\text{黎曼 1857 的 }g=1\text{ 特例就是 Jacobi theta})."></div>
+      <p>四步只用了 $\iu^2=-1$、幂的运算与求和符号，没有新工具。$\square$</p>
+      <p><strong>顺带看一眼「回环」.</strong> 更一般的 $\Theta$ 变换公式是<strong>模形式</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比 $\sin(x+2\pi)=\sin x$ 的周期性）的祖先；Hecke 在 1930 年代证明一大类 $L$ 函数的函数方程都来自相应 theta 级数的 Poisson 求和变换，后来长成<strong>自守形式</strong>与 <strong>Langlands 纲领</strong>（<span class="ch1-tag">可跳过</span>，纯背景）。黎曼 1857 年造的工具，成了 20 世纪整个领域的入口。</p>
+    </div></details>
+    <h3>把 Jacobi 变换公式完整证一遍</h3>
+    <p>第二章 §2.3 只给了结构证明，这里把配方、换元、高斯积分每一步都写出来（这正是本章「把跳过的展开」要补的地方）。</p>
+    <div class="math display" data-tex="\boxed{\;\theta(t)=t^{-1/2}\,\theta(1/t)\;}\qquad(t&gt;0)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\theta(t)=t^{-1/2}\theta(1/t)$（Poisson 求和 + 配方 + 高斯积分）</summary><div class="ch1-proof-body">
+      <p><strong>第 0 步（唯一要借用的外部事实）.</strong> <strong>Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span>（跳过不影响主线：它只用来解释恒等式从哪来，实验里可以直接数值验证）：设 $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\dd x$（<strong>傅里叶变换</strong> <span class="ch1-tag">可跳过</span>，类比高数里的傅里叶级数），则 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。全章只用它这一次。</p>
+      <p><strong>第 1 步（取 $f(x)=\ee^{-\pi t x^2}$，配方）.</strong> 指数上配成完全平方（高数）：</p>
+      <div class="math display" data-tex="-\pi t x^2-2\pi\iu x\xi=-\pi t\left(x+\frac{\iu\xi}{t}\right)^2-\frac{\pi\xi^2}{t}."></div>
+      <p>验算：右边展开 $=-\pi t\left(x^2+\frac{2\iu\xi}{t}x-\frac{\xi^2}{t^2}\right)-\frac{\pi\xi^2}{t}=-\pi t x^2-2\pi\iu\xi x+\frac{\pi\xi^2}{t}-\frac{\pi\xi^2}{t}$，正是左边。</p>
+      <p><strong>第 2 步（算高斯函数的傅里叶变换，用高斯积分换元）.</strong></p>
+      <div class="math display" data-tex="\hat f(\xi)=\int_{\R}\ee^{-\pi t x^2-2\pi\iu x\xi}\dd x=\ee^{-\pi\xi^2/t}\int_{\R}\ee^{-\pi t\left(x+\iu\xi/t\right)^2}\dd x."></div>
+      <p>把平移 $y=x+\iu\xi/t$ 看成复平移（这一步严格化属于 <span class="ch1-tag">可跳过</span> 的复变技术，跳过不影响主线；数值上实验会验证结果），再用概率统计里正态分布的归一化：令 $u=\sqrt{t}\,y$、$\dd y=\dd u/\sqrt t$，</p>
+      <div class="math display" data-tex="\int_{\R}\ee^{-\pi t y^2}\dd y=\frac{1}{\sqrt t}\int_{\R}\ee^{-\pi u^2}\dd u=t^{-1/2},\qquad \int_{\R}\ee^{-\pi u^2}\dd u=1."></div>
+      <p>所以</p>
+      <div class="math display" data-tex="\hat f(\xi)=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
+      <p>特别地 $t=1$ 时 $\hat f=f$：<strong>高斯函数是傅里叶变换的不动点</strong>，这是整件事的核心。</p>
+      <p><strong>第 3 步（代入 Poisson 求和）.</strong> 左边 $\sum_{n\in\Z}f(n)=\sum_{n\in\Z}\ee^{-\pi n^2t}=\theta(t)$；右边 $\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$。故</p>
+      <div class="math display" data-tex="\theta(t)=t^{-1/2}\theta(1/t).\qquad\square"></div>
+      <p><strong>不依赖 Poisson 的验证.</strong> 下面的实验直接数值计算两边，拖到任意 $t$ 都能看见重合；恒等式本身可以「看见」，即使暂时不接受它的证明，也不影响后面使用它。</p>
+    </div></details>
+    <h3>从 theta 变换走回 $\zeta$ 的函数方程（把第二章的链条补全）</h3>
+    <p>由 $\psi=(\theta-1)/2$ 与上式，先把 $\psi$ 的变换算出来（逐项代数）：</p>
+    <div class="math display" data-tex="\psi(t)=\frac{\theta(t)-1}{2}=\frac{t^{-1/2}\theta(1/t)-1}{2}=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：由 $\theta$ 变换推出 $\Lambda_0(s)=\Lambda_0(1-s)$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（$\Gamma$ 换元，第二章 §2.2）.</strong> 令 $u=\pi n^2t$，得到</p>
+      <div class="math display" data-tex="\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\pi^{-s/2}\Gamma\!\left(\frac s2\right)n^{-s}\ \Longrightarrow\ \Lambda_0(s)=\int_0^\infty t^{s/2-1}\psi(t)\dd t."></div>
+      <p><strong>第 2 步（在 $t=1$ 切开，用 $\psi$ 变换改写 $[0,1]$ 段）.</strong></p>
+      <div class="math display" data-tex="\Lambda_0(s)=\int_0^1 t^{s/2-1}\left[t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}\right]\dd t+\int_1^\infty t^{s/2-1}\psi(t)\dd t."></div>
+      <p><strong>第 3 步（含 $\psi(1/t)$ 那项换元 $u=1/t$）.</strong> $t=u^{-1}$、$\dd t=-u^{-2}\dd u$，积分限 $(0,1]\to[1,\infty)$ 翻转吃掉负号；指数：</p>
+      <div class="math display" data-tex="t^{s/2-1}t^{-1/2}\dd t=u^{(3-s)/2}u^{-2}\dd u=u^{\frac{1-s}{2}-1}\dd u\ \Longrightarrow\ \int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u."></div>
+      <p><strong>第 4 步（剩下的初等积分）.</strong> 用 $\int_0^1 t^{a-1}\dd t=\frac1a$：</p>
+      <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t=\frac{1}{s-1}-\frac{1}{s}=\frac{1}{s(s-1)}."></div>
+      <p><strong>第 5 步（合并，得到对一切 $s$ 收敛的公式）.</strong></p>
+      <div class="math display" data-tex="\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t."></div>
+      <p><strong>第 6 步（$s\leftrightarrow1-s$ 对称性）.</strong> $\frac{1}{(1-s)(-s)}=\frac{1}{s(s-1)}$，积分里两项只是交换位置（加法交换律），故 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
+      <p>这样，1857 年的 $\Theta(z,F)$ 在 $g=1$ 的退化、1851 年造的延拓语言、与 1859 年那条函数方程，被一条完整的初等推导串起来了：<strong>跳过 Poisson 求和的严格证明不影响这条链</strong>，因为第 1--6 步全是换元、分部积分与代数。</p>
+    </div></details>
+  </div>
+  <h3 class="ch1-subhead">动手实验 · theta 变换公式的数值验证（与 §5.4 的推导对照）</h3>
+  <div class="ch1-lab" data-lab="theta-transform" aria-labelledby="labTh5">
+    <h4 id="labTh5">拖动 $t$，看 $\theta(t)$ 与 $t^{-1/2}\theta(1/t)$ 两条曲线是否重合</h4>
+    <p class="ch1-labnote">$\theta(t)=\sum_{n\in\Z}\ee^{-\pi n^2t}$ 正是 $g=1$ 的 Riemann theta；$t$ 很小时左边靠「很多项相加」变大，右边靠 $t^{-1/2}$ 变大，两者恰好相等——这就是上面用 Poisson 求和证出的那条恒等式，也是第二章函数方程的唯一入口。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§5.5</p><h2 id="s5">1857：超几何函数与 Riemann P 函数（可跳过的一节）</h2><p class="ch1-deck">整节是背景，但系数递推仍用高数里的幂级数完整算一遍。</p></div>
+  <div class="ch1-prose">
+    <p>同年另一篇论文研究高斯超几何级数 $F(\alpha,\beta,\gamma;x)$，引入 <strong>Riemann P 函数</strong>与<strong>单值群（monodromy）</strong>：沿解析延拓绕奇点一圈，解按一个矩阵变换。它引出 <strong>Riemann--Hilbert 问题</strong>与微分方程的 <strong>Galois 理论</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比线代里「绕一圈后基底被一个矩阵乘了一下」的基变换）。对讲义主线的意义只有一句：黎曼对「一个函数由它的奇点与延拓行为决定」有极深的直觉——$\zeta$ 由它的极点与零点决定，正是同一哲学（那个乘积叫 <strong>Hadamard 分解</strong> <span class="ch1-tag">可跳过</span>，类比 $P(z)=P(0)\prod_i(1-z/z_i)$）。</p>
+    <p>定义用幂级数（高数 <span class="ch1-tag">不超纲</span>）：</p>
+    <div class="math display" data-tex="F(\alpha,\beta,\gamma;x)=\sum_{n=0}^{\infty}c_n x^n,\qquad (\alpha)_n=\alpha(\alpha+1)\cdots(\alpha+n-1),\quad c_n=\frac{(\alpha)_n(\beta)_n}{(\gamma)_n\,n!}."></div>
+    <p>它满足超几何方程（把 $F$ 代入后系数必须全为零）：</p>
+    <div class="math display" data-tex="x(1-x)F''+\bigl(\gamma-(\alpha+\beta+1)x\bigr)F'-\alpha\beta F=0."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：系数递推 $c_{n+1}=\frac{(n+\alpha)(n+\beta)}{(n+1)(n+\gamma)}c_n$（幂级数解法）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（逐项求导，高数里的幂级数）.</strong></p>
+      <div class="math display" data-tex="F=\sum_{n\ge0}c_nx^n,\quad F'=\sum_{n\ge1}nc_nx^{n-1},\quad F''=\sum_{n\ge2}n(n-1)c_nx^{n-2}."></div>
+      <p><strong>第 2 步（把三项分别展开，统一换成 $x^n$ 的系数）.</strong> 用换下标（令 $m=n-1$ 或 $m=n-2$）：</p>
+      <div class="math display" data-tex="xF''=\sum_{n\ge1}(n+1)n\,c_{n+1}x^n,\qquad -x^2F''=-\sum_{n\ge2}n(n-1)c_nx^n."></div>
+      <div class="math display" data-tex="\gamma F'=\sum_{n\ge0}\gamma(n+1)c_{n+1}x^n,\qquad -(\alpha+\beta+1)xF'=-\sum_{n\ge1}(\alpha+\beta+1)n\,c_nx^n,\qquad -\alpha\beta F=-\sum_{n\ge0}\alpha\beta c_nx^n."></div>
+      <p><strong>第 3 步（令 $x^n$ 的总系数为 $0$，整理 $c_{n+1}$ 与 $c_n$）.</strong> 含 $c_{n+1}$ 的是 $(n+1)n+\gamma(n+1)=(n+1)(n+\gamma)$；含 $c_n$ 的是 $-\bigl[n(n-1)+(\alpha+\beta+1)n+\alpha\beta\bigr]=-(n+\alpha)(n+\beta)$（展开核对：$n(n-1)+(\alpha+\beta+1)n+\alpha\beta=n^2-n+\alpha n+\beta n+n+\alpha\beta=(n+\alpha)(n+\beta)$）。于是</p>
+      <div class="math display" data-tex="(n+1)(n+\gamma)c_{n+1}-(n+\alpha)(n+\beta)c_n=0."></div>
+      <p><strong>第 4 步（解出递推并归纳）.</strong></p>
+      <div class="math display" data-tex="c_{n+1}=\frac{(n+\alpha)(n+\beta)}{(n+1)(n+\gamma)}c_n,\qquad c_0=1."></div>
+      <p>对 $n$ 用<strong>归纳</strong>连乘即得 $c_n=\frac{(\alpha)_n(\beta)_n}{(\gamma)_n n!}$，与定义一致。$\square$</p>
+      <p>整节到此为止：这些内容与 $\zeta$ 的零点和 $Z(t)$ 没有计算上的依赖，<strong>跳过不影响主线</strong>；留下它，只是为了看清「函数由奇点决定」这条哲学在黎曼头脑里有多早。</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§5.6</p><h2 id="s6">1859 与 1860：两篇「顺手」的论文</h2><p class="ch1-deck">同一年里，一个纯数学家还写下了 PDE 里最常用的那个初值问题。</p></div>
+  <div class="ch1-prose">
+    <p>1859 年的数论论文（第二、三章）是黎曼<strong>唯一</strong>发表的数论作品：</p>
+    <div class="math display" data-tex="\zeta(s)=\prod_{p}\left(1-p^{-s}\right)^{-1}\quad(\Ree s&gt;1)\ \xrightarrow{\ \text{延拓 + 函数方程}\ }\ \text{素数与零点的显式公式}."></div>
+    <p>同年稍后他还写了关于<strong>有限振幅平面空气波</strong>传播的论文（激波、Riemann 问题），成为<strong>双曲型守恒律</strong>数值格式的起点（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这里只用高数里的链式法则验一个一阶线性偏微分方程，其余都是背景）。一个纯数学家同时写下 PDE 里最常用的「Riemann 问题」，提醒我们别把他想成只活在抽象世界里的人。</p>
+    <p>最简单的模型是输运方程（一阶线性偏微分方程，特征线法，高数 <span class="ch1-tag">不超纲</span>）：</p>
+    <div class="math display" data-tex="u_t+c\,u_x=0,\qquad u(x,0)=\phi(x)."></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$u(x,t)=\phi(x-ct)$ 满足方程与初值（链式法则）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（猜解）.</strong> 令 $\xi=x-ct$，设 $u(x,t)=\phi(\xi)$。特征是直线 $x-ct=\text{常数}$。</p>
+      <p><strong>第 2 步（求两个偏导，用链式法则）.</strong> $\frac{\partial\xi}{\partial t}=-c$、$\frac{\partial\xi}{\partial x}=1$：</p>
+      <div class="math display" data-tex="u_t=\phi'(\xi)\cdot(-c)=-c\,\phi'(x-ct),\qquad u_x=\phi'(\xi)\cdot 1=\phi'(x-ct)."></div>
+      <p><strong>第 3 步（代入方程）.</strong></p>
+      <div class="math display" data-tex="u_t+c\,u_x=-c\,\phi'(x-ct)+c\,\phi'(x-ct)=0."></div>
+      <p><strong>第 4 步（验初值）.</strong> $t=0$ 时 $\xi=x$，故 $u(x,0)=\phi(x)$。$\square$</p>
+      <p><strong>「Riemann 问题」是什么.</strong> 把初值取成分段常数：$x&lt;0$ 时 $u=u_L$，$x&gt;0$ 时 $u=u_R$（就是高数里的分段函数），再允许方程带非线性通量 $\partial_t u+\partial_x f(u)=0$。解里会出现<strong>激波</strong>（间断），激波速度由两侧状态差与通量差之比给出（用格林公式 / 分部积分可导出，属 <span class="ch1-tag">可跳过</span> 的 PDE 背景）。本章主线不依赖这一节，跳过它完全不影响 §5.7 的 $Z(t)$ 论证。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>别把「顺手」理解成「不重要」.</strong> 数论那六页与空气波那篇，共享的是同一个习惯：先给问题找到<strong>正确的变量</strong>（复变量 $s$、特征线 $\xi=x-ct$），再把剩下的计算交给初等工具。§5.7 里的 $\vartheta(t)$ 与 $Z(t)$，也是这种「先换变量」的做法。</p></div>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§5.7 · 本章核心</p><h2 id="s7">Riemann--Roch 与 Riemann--Siegel 公式</h2><p class="ch1-deck">$g=0$ 的 Riemann--Roch 就是数多项式的维数；$Z(t)$ 是实值函数，变号即零点。</p></div>
+  <div class="ch1-prose">
+    <h3>Riemann--Roch：用线代的「维数 = 未知量 − 方程」来读</h3>
+    <p>1857 年黎曼给出一个不等式，1865 年学生 Roch 补全为定理。对<strong>亏格</strong> $g$ 的曲面上的<strong>除子</strong> $D$（<span class="ch1-tag">可跳过</span>；跳过不影响主线，把 $D$ 理解成「允许在哪些点有几阶极点」的一张清单，$\deg D$ 是清单上阶数之和，$K$ 是固定的一张参考清单）：</p>
+    <div class="math display" data-tex="\boxed{\;\ell(D)-\ell(K-D)=\deg D+1-g\;}."></div>
+    <p>$\ell(D)$ 是「满足这些极点条件的亚纯函数」组成的<strong>线性空间维数</strong>——线代里的对象。20 世纪经 Weil、Grothendieck 发展，它长成<strong>层上同调</strong>与<strong>指标定理</strong>的原型（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比秩–零化度定理），而 <strong>Weil 猜想</strong>（有限域上的 RH 类比，<span class="ch1-tag">可跳过</span>，类比把整数换成模 $p$ 的钟表算术）正沿这条线提出、最终由 Deligne 证明。这些都属于<strong>拓扑</strong>与算术几何（<span class="ch1-tag">可跳过</span>，纯背景）。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$g=0$（Riemann 球面）时定理就是「次数 $\le d$ 的多项式空间维数 $=d+1$」</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（认出球面上的亚纯函数）.</strong> Riemann 球面上的亚纯函数恰是<strong>有理函数</strong> $P(z)/Q(z)$；若只允许在 $\infty$ 有极点、且阶数 $\le d$，则 $Q$ 必为常数，函数就是多项式 $P(z)=a_0+a_1z+\cdots+a_dz^d$（用部分分式分解，高数）。</p>
+      <p><strong>第 2 步（把它写成线代）.</strong> 这些多项式构成线性空间，基是 $1,z,z^2,\dots,z^d$：</p>
+      <div class="math display" data-tex="\mathcal{L}(D)=\operatorname{span}\{1,z,\dots,z^d\},\qquad \ell(D)=\dim\mathcal{L}(D)."></div>
+      <p><strong>第 3 步（证这 $d+1$ 个向量线性无关）.</strong> 若 $\sum_{k=0}^d a_kz^k\equiv0$（恒等为零多项式），取 $z=0$ 得 $a_0=0$；逐次求导再代 $z=0$ 得 $a_k=0$（或用范德蒙德行列式，线代）。故它们线性无关，</p>
+      <div class="math display" data-tex="\ell(D)=d+1=\deg D+1."></div>
+      <p><strong>第 4 步（对照定理）.</strong> 球面上 $g=0$、且 $K-D$ 的条件使 $\ell(K-D)=0$（没有满足它的非零函数，可用次数比较：要求次数 $\le -2$ 只能是零）。代入 $\ell(D)-\ell(K-D)=\deg D+1-g$ 得 $(d+1)-0=d+1-0$，成立。$\square$</p>
+      <p>这里的全部工具是：多项式、线性无关、维数、秩–零化度。<strong>跳过一般 $g$ 的拓扑语言，不影响本章后面的任何计算</strong>。</p>
+    </div></details>
+    <h3>Riemann--Siegel 主和与相位</h3>
+    <p>1932 年 Siegel 整理遗稿后发现：黎曼掌握了一个计算 $\zeta(\tfrac12+\iu t)$ 的高效渐近展开。今天写成（$\Gamma$ 用 <strong>Stirling 公式</strong> <span class="ch1-tag">可跳过</span>；跳过不影响主线，类比概率里用正态近似代替阶乘，下面把结果当成已知展开式用）：</p>
+    <div class="math display" data-tex="\vartheta(t)=\Imm\log\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)-\frac{t}{2}\log\pi=\frac{t}{2}\log\frac{t}{2\pi}-\frac{t}{2}-\frac{\pi}{8}+\frac{1}{48t}+\bigO\!\left(t^{-3}\right)."></div>
+    <p>再定义 Hardy 的 $Z$ 函数与主和公式（$R(t)$ 是余项）：</p>
+    <div class="math display" data-tex="\boxed{\;Z(t)=\ee^{\iu\vartheta(t)}\,\zeta\!\left(\tfrac12+\iu t\right)\in\R\;}."></div>
+    <div class="math display" data-tex="Z(t)=2\sum_{n=1}^{N}\frac{\cos\!\bigl(\vartheta(t)-t\log n\bigr)}{\sqrt n}+R(t),\qquad N=\left\lfloor\sqrt{\frac{t}{2\pi}}\right\rfloor."></div>
+    <p>余项 $R(t)$ 有 $t^{-1/2}$ 幂次的渐近展开（Riemann--Siegel 公式）：每一项都是 $t^{-1/2}$ 的幂乘一个已知系数，项数有限时误差可控。推导主和要用 <strong>Perron / Mellin 反演</strong> 与鞍点法（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比由特征函数反求分布），<strong>完整推导超出本讲义范围，我们如实标出</strong>；但主和的「形状」可以只用共轭与欧拉公式推出来，下面两个证明就是干这个的。实验里画的那条曲线，正是上面这个有限和。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$Z(t)$ 是实值函数（只用共轭 + 函数方程）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（$\zeta$ 的共轭对称，逐项取共轭）.</strong> 对 $\Ree s&gt;1$，$\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$，故 $\overline{\zeta(s)}=\zeta(\bar s)$；由解析延拓（<span class="ch1-tag">可跳过</span>，跳过不影响主线，这一步只承认「等式两边延拓后仍相等」）它对全平面成立。</p>
+      <p><strong>第 2 步（$\Gamma$ 与 $\pi^{-s/2}$ 的共轭）.</strong> $\Gamma(s)=\int_0^\infty\ee^{-t}t^{s-1}\dd t$，把被积函数取共轭并换元（实轴上 $\bar t=t$）得 $\overline{\Gamma(s)}=\Gamma(\bar s)$；同理 $\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$。于是对完成的 $\zeta$</p>
+      <div class="math display" data-tex="\Lambda_0(s)=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)\ \Longrightarrow\ \overline{\Lambda_0(s)}=\Lambda_0(\bar s)."></div>
+      <p><strong>第 3 步（把 $s=\tfrac12+\iu t$ 代进去）.</strong> 此时 $\bar s=\tfrac12-\iu t=1-s$。由第二章的函数方程 $\Lambda_0(s)=\Lambda_0(1-s)=\Lambda_0(\bar s)$，结合第 2 步：</p>
+      <div class="math display" data-tex="\Lambda_0\!\left(\tfrac12+\iu t\right)=\overline{\Lambda_0\!\left(\tfrac12+\iu t\right)}\quad\Longrightarrow\quad \Lambda_0\!\left(\tfrac12+\iu t\right)\in\R."></div>
+      <p><strong>第 4 步（把 $\Lambda_0$ 的「相位」剥出来）.</strong> $s/2=\tfrac14+\tfrac{\iu t}{2}$，且 $\pi^{-s/2}=\pi^{-1/4}\ee^{-\frac{\iu t}{2}\log\pi}$，所以</p>
+      <div class="math display" data-tex="\pi^{-s/2}\Gamma\!\left(\frac s2\right)=\pi^{-1/4}\ee^{-\frac{\iu t}{2}\log\pi}\,\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)=\pi^{-1/4}\left|\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)\right|\ee^{\iu\vartheta(t)}."></div>
+      <p>最后一步正是 $\vartheta(t)$ 的定义（取虚部）：$\Imm\log\Gamma(\tfrac14+\tfrac{\iu t}{2})-\frac t2\log\pi=\vartheta(t)$。于是</p>
+      <div class="math display" data-tex="\Lambda_0\!\left(\tfrac12+\iu t\right)=\underbrace{\pi^{-1/4}\left|\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)\right|}_{&gt;0}\cdot\Bigl[\ee^{\iu\vartheta(t)}\zeta\!\left(\tfrac12+\iu t\right)\Bigr]=\text{正数}\cdot Z(t)."></div>
+      <p>左边是实数、前面的因子是正实数，故括号里 $Z(t)\in\R$。$\square$</p>
+      <p><strong>顺带两个推论.</strong> $\bigl|Z(t)\bigr|=\bigl|\zeta(\tfrac12+\iu t)\bigr|$（因为 $|\ee^{\iu\vartheta}|=1$），且 $Z(t)=0$ 当且仅当 $\zeta(\tfrac12+\iu t)=0$。</p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：两段共轭和为什么合成 $2\sum\cos(\vartheta-t\log n)/\sqrt n$</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（把 $n^{-s}$ 写成振幅 × 相位）.</strong> 在 $s=\tfrac12+\iu t$ 上，</p>
+      <div class="math display" data-tex="n^{-s}=n^{-1/2-\iu t}=n^{-1/2}\ee^{-\iu t\log n}\quad(\text{用}\ n^{-\iu t}=\ee^{-\iu t\log n})."></div>
+      <p><strong>第 2 步（乘上 $\ee^{\iu\vartheta}$）.</strong></p>
+      <div class="math display" data-tex="\ee^{\iu\vartheta(t)}\,n^{-s}=\frac{1}{\sqrt n}\,\ee^{\iu\left(\vartheta(t)-t\log n\right)}."></div>
+      <p><strong>第 3 步（函数方程把 $s$ 与 $1-s$ 配成一对，取共轭相加）.</strong> 另一半贡献是它的共轭（因为 $\overline{n^{-s}}=n^{-\bar s}$ 且 $\bar s=1-s$）：</p>
+      <div class="math display" data-tex="\overline{\frac{1}{\sqrt n}\ee^{\iu\left(\vartheta-t\log n\right)}}=\frac{1}{\sqrt n}\ee^{-\iu\left(\vartheta-t\log n\right)}."></div>
+      <p><strong>第 4 步（用欧拉公式 $\ee^{\iu a}+\ee^{-\iu a}=2\cos a$，三角恒等式）.</strong></p>
+      <div class="math display" data-tex="\frac{1}{\sqrt n}\left(\ee^{\iu\left(\vartheta-t\log n\right)}+\ee^{-\iu\left(\vartheta-t\log n\right)}\right)=\frac{2\cos\!\bigl(\vartheta(t)-t\log n\bigr)}{\sqrt n}."></div>
+      <p><strong>第 5 步（对 $n\le N$ 求和）.</strong> 有限项相加用分配律，得到主和 $2\sum_{n=1}^N\frac{\cos(\vartheta-t\log n)}{\sqrt n}$；截断取 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 是因为两半 Dirichlet 级数的「分界点」在 $\sqrt{t/(2\pi)}$（这来自鞍点处的换元，属 <span class="ch1-tag">可跳过</span> 的渐近分析，跳过不影响主线）。$\square$</p>
+    </div></details>
+    <h3>为什么「变号」就能严格确认一个零点</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：$Z(t_1)Z(t_2)&lt;0$ 时，$(t_1,t_2)$ 里必有临界线上的零点</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（连续性）.</strong> $Z(t)$ 由有限和 $\sum_{n\le N}\cos(\vartheta-t\log n)/\sqrt n$ 加余项 $R(t)$ 构成；每一项都是 $t$ 的连续函数（$\cos$、$\log$、四则运算），有限个连续函数之和仍连续（高数）。余项 $R(t)$ 在 $t&gt;0$ 上也连续。这一步若写成「级数一致收敛故连续」，那个词是 <span class="ch1-tag">可跳过</span>；跳过不影响主线，因为实验里我们本来就用<strong>有限和</strong>画图。</p>
+      <p><strong>第 2 步（用介值定理，高数）.</strong> 设 $Z(t_1)&lt;0&lt;Z(t_2)$（另一种符号同理）。连续函数在区间上取遍两端之间的一切值，故存在 $t_0\in(t_1,t_2)$ 使</p>
+      <div class="math display" data-tex="Z(t_0)=0."></div>
+      <p><strong>第 3 步（翻译回 $\zeta$）.</strong> 由 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$ 与 $\ee^{\iu\vartheta(t)}\ne0$（指数函数永不为零），得</p>
+      <div class="math display" data-tex="\zeta\!\left(\tfrac12+\iu t_0\right)=0,\qquad \Ree\!\left(\tfrac12+\iu t_0\right)=\frac12."></div>
+      <p><strong>第 4 步（为什么是「严格」确认）.</strong> 介值定理是构造性的存在性定理，不依赖任何猜想；只要数值上把 $Z(t_1)$、$Z(t_2)$ 算到足够精度、确认异号，就<strong>逻辑上保证</strong>临界线上有零点，且能夹逼定位。这正是 Turing 方法、Lehmer、Odlyzko 及当代大规模验证的算法基础。$\square$</p>
+      <p>反过来，若 $Z(t)=0$ 则 $\zeta(\tfrac12+\iu t)=0$；两者零点一一对应。于是「数零点」变成了「数一条实值曲线的穿轴次数」——把一个复分析问题变成了高数里的看图说话。</p>
+    </div></details>
+    <figure class="ch1-figure">
+      <img src="assets/zeta-real.png" alt="实轴上 ζ(s) 的图像：s=1 处一阶极点，负偶数为平凡零点，实轴上没有非平凡零点" loading="lazy">
+      <figcaption>实轴上的 $\zeta(s)$（与第二章同一组数据）：$s=1$ 是极点，负偶数是平凡零点，<strong>实轴上找不到我们要的零点</strong>。于是黎曼把 $s$ 取在临界线 $\Ree s=\tfrac12$ 上，改用实值函数 $Z(t)$ 的变号来数零点——下面实验里那条振荡曲线就是它。</figcaption>
+    </figure>
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> $R(t)$ 的完整渐近展开、鞍点法、以及「所有非平凡零点都在临界线上」（黎曼猜想）都不在这里证明。本章证明的是：<strong>给定 $Z$ 是实值连续函数，变号就给出一个临界线零点</strong>——这是算法层面的定理，不是 RH。项目里 Lean 只形式化「主和是有限和」这一半（§5.10），余项明确不形式化。</p></div>
+  </div>
+  <h3 class="ch1-subhead">动手实验 · 用 $Z(t)$ 的变号数零点</h3>
+  <div class="ch1-lab" data-lab="rs-Z" aria-labelledby="labZ5">
+    <h4 id="labZ5">拖动 $t_0$，数一数窗口里 $Z(t)$ 穿过横轴几次</h4>
+    <p class="ch1-labnote">曲线画的是 Riemann--Siegel 主和 $2\sum_{n\le N}\cos(\vartheta(t)-t\log n)/\sqrt n$；每一次变号（红点）按上面的介值定理都对应临界线 $\Ree s=\tfrac12$ 上的一个零点。主和项数 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 随高度单调不减，这正是 §5.10 里 <code>sqrt_mono</code> 那一行 Lean 说的话。</p>
+  </div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§5.8</p><h2 id="s8">遗产总表</h2><p class="ch1-deck">把「工具」与「后来长成什么」并排放，看清那条回环。</p></div>
+  <div class="ch1-prose">
+    <div class="math display" data-tex="\text{1851--1857 的语言}\ \to\ \text{1859 六页}\ \to\ \text{Hecke / Weil / Deligne}\ \to\ \text{自守形式与 Langlands}\ \to\ \text{Lean 机器检验}."></div>
+    <p>下面这张表基本是讲义原表，只在最后一列补一句「用学过的东西怎么理解」：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="黎曼遗产总表">
+    <table class="ch1-table"><thead><tr><th>黎曼的工具</th><th>后来长成</th><th>类比（只假设高数 / 线代 / 概率统计）</th></tr></thead><tbody>
+      <tr><td>解析延拓、Riemann 面</td><td>复几何、代数几何、多复变</td><td>给 $\sqrt{}$ 的每张纸编号（§5.2）</td></tr>
+      <tr><td>函数方程与 $\xi$ 函数</td><td>Hecke 的 $L$ 函数理论、自守形式、Langlands 纲领</td><td>$\sin(x+2\pi)=\sin x$ 那种周期性（<span class="ch1-tag">可跳过</span>，跳过不影响主线）</td></tr>
+      <tr><td>theta 函数 / 模数</td><td>模形式、Teichmüller 理论、弦论中的配分函数</td><td>高斯积分的 $g$ 维版本（§5.4）</td></tr>
+      <tr><td>「零点决定计数」</td><td>显式公式、素数定理、随机矩阵与量子混沌</td><td>用相关系数矩阵的特征值分布（<span class="ch1-tag">可跳过</span>）</td></tr>
+      <tr><td>Riemann--Roch</td><td>层上同调、指标定理、Weil 猜想</td><td>维数 = 未知量 − 独立方程（§5.7）</td></tr>
+      <tr><td>黎曼几何</td><td>广义相对论、规范场论</td><td>$G=I$ 换成随点变的正定矩阵（§5.3）</td></tr>
+      <tr><td><strong>形式化验证</strong></td><td><strong>本讲义第二编：用 Lean 把上述命题机器检验</strong></td><td><code>#check</code> + 精确 <code>def</code>（§5.10）</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <div class="ch1-note"><p><strong>把表里剩下的生词一次标完</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这一节只是地图，不参与任何计算）：<strong>模形式</strong>已在上节标过；<strong>随机矩阵</strong> <span class="ch1-tag">可跳过</span> 类比概率统计里相关矩阵的特征值分布，<strong>量子混沌</strong> <span class="ch1-tag">可跳过</span> 是它的物理版本；<strong>Tauberian 定理</strong> <span class="ch1-tag">可跳过</span> 类比由拉普拉斯变换反推尾部概率，第四章用它从 $\zeta$ 推出素数定理；<strong>群特征</strong> <span class="ch1-tag">可跳过</span> 类比取值 $\pm1$ 的随机变量，最简单的例子来自<strong>二次剩余</strong> <span class="ch1-tag">可跳过</span>（模 $p$ 的平方数表）；<strong>Hadamard 分解</strong> <span class="ch1-tag">可跳过</span> 类比多项式按根分解；<strong>Perron / Mellin 反演</strong> <span class="ch1-tag">可跳过</span> 类比由特征函数反求分布，第三章的显式公式用它；<strong>自伴算子</strong> <span class="ch1-tag">可跳过</span> 类比实对称矩阵 $A=A^{\mathsf T}$ 特征值全为实数，Hilbert--Pólya 猜想零点就是某个自伴算子的谱。</p></div>
+  </div>
+</section>
+
+<section id="ch-9" class="ch1-section" tabindex="-1" aria-labelledby="s9">
+  <div class="ch1-head"><p class="ch1-kicker">§5.9</p><h2 id="s9">阅读建议</h2><p class="ch1-deck">第一编读完之后，按什么顺序接着走。</p></div>
+  <div class="ch1-prose">
+    <p>下面按「先读哪本、为什么」排好；表里的年份只是坐标，不需要记。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章阅读建议">
+    <table class="ch1-table"><thead><tr><th>类别</th><th>文献</th><th>为什么放在这里</th></tr></thead><tbody>
+      <tr><td>原始文献</td><td>黎曼 1859 论文德文影印与 D. R. Wilkins 英译（克雷数学所网站免费）</td><td>只有六页，值得亲自读一遍；读完再看 §5.7 会明白「公告」二字</td></tr>
+      <tr><td>最佳注释本</td><td>H. M. Edwards, <em>Riemann's Zeta Function</em> (2001 重印)</td><td>按 1859 论文顺序逐段讲解，历史与数学并重，是本讲义最自然的下一站</td></tr>
+      <tr><td>标准参考</td><td>Titchmarsh（Heath-Brown 修订）、Ingham、Iwaniec--Kowalski</td><td>查公式、查 $Z(t)$ 余项与零点计数时的工具书</td></tr>
+      <tr><td>入门教材</td><td>Apostol、Davenport</td><td>只用到高数与初等数论，适合把第一编的推导自己复算一遍</td></tr>
+      <tr><td>通俗读物</td><td>Derbyshire <em>Prime Obsession</em>；du Sautoy <em>The Music of the Primes</em></td><td>想看人物与时间线（§5.1）的故事版本</td></tr>
+      <tr><td>Lean</td><td>Avigad--Macbeth <em>Mathematics in Lean</em>、<em>Theorem Proving in Lean 4</em>、mathlib 文档</td><td>第二编要用的工具；§5.10 的代码照着这些书写</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <div class="ch1-note"><p><strong>一条具体的建议.</strong> 拿 Edwards 的书和本章 §5.4 并排读：他讲 1859 论文里那句「$\zeta$ 与 $\zeta(1-s)$ 的关系」时跳过的 theta 变换，这里用配方、换元、高斯积分补齐了；再翻到 §5.7 的 $Z(t)$ 变号论证，就能看懂为什么「黎曼其实算过」不是传说。</p></div>
+  </div>
+</section>
+
+<section id="ch-10" class="ch1-section" tabindex="-1" aria-labelledby="s10">
+  <div class="ch1-head"><p class="ch1-kicker">§5.10</p><h2 id="s10">本章的 Lean 形式化</h2><p class="ch1-deck">只形式化「可计算的一半」：Riemann--Siegel 主和是有限和。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚。第八章会细讲「陈述」与「证明」的伦理，这里只看本章的内容：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第五章数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>$t\mapsto 1/t$ 是对合（§5.4 theta 变换的对称性来源）</td><td><code>inv_involution</code>（本文件）</td><td>本文件证明（<code>field_simp</code>）</td></tr>
+      <tr><td>$N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 随 $t$ 单调不减</td><td><code>sqrt_mono</code> / <code>Real.sqrt_le_sqrt</code></td><td>本文件证明（引用库定理）</td></tr>
+      <tr><td>主和 $2\sum_{n\le N}\cos(\vartheta-t\log n)/\sqrt n$</td><td><code>Z_main t</code></td><td>本文件定义（有限和）</td></tr>
+      <tr><td>主和是实数（§5.7 的 $Z(t)\in\R$ 的可计算版）</td><td><code>Z_main_is_real</code></td><td>本文件证明（<code>rfl</code>）</td></tr>
+      <tr><td>$\zeta$ 已延拓到 $\C$</td><td><code>riemannZeta : ℂ → ℂ</code></td><td>mathlib 定义</td></tr>
+      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$（§5.4、§5.7）</td><td><code>completedRiemannZeta₀_one_sub</code></td><td>mathlib 已证</td></tr>
+      <tr><td>课本形式函数方程</td><td><code>riemannZeta_one_sub</code> / <code>FunctionalEquationHolds</code></td><td>mathlib 已证（第二章引用）</td></tr>
+      <tr><td>黎曼猜想</td><td><code>RiemannHypothesis : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+      <tr><td>余项 $R(t)$ 与 $\zeta$ 本身的渐近展开</td><td>不形式化</td><td><strong>明确标注边界</strong></td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>逐句讲解（一）：对合与 sqrt 单调</h3>
+    <div class="ch1-code"><pre><code>theorem inv_involution {t : ℝ} (ht : t ≠ 0) : 1 / (1 / t) = t := by
+  field_simp
+
+theorem sqrt_mono {a b : ℝ} (hab : a ≤ b) : Real.sqrt a ≤ Real.sqrt b :=
+  Real.sqrt_le_sqrt hab</code></pre></div>
+    <p>第一行 <code>theorem inv_involution</code> 说 $1/(1/t)=t$；<code>field_simp</code> 把分母清掉，和手算通分一模一样，前提是 <code>ht : t ≠ 0</code>（纸面上常省，机器逼我们写全）。这正是 §5.4 里 $\theta(t)=t^{-1/2}\theta(1/t)$ 反复用到的「$t\leftrightarrow1/t$ 是对合」。</p>
+    <p>第二行 <code>sqrt_mono</code> 只是把 mathlib 的 <code>Real.sqrt_le_sqrt</code> 换个名字；它保证 §5.7 里 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 随高度 $t$ 不减——实验里「窗口往上挪，项数只增不减」就是这句话。</p>
+    <h3>逐句讲解（二）：主和的定义</h3>
+    <div class="ch1-code"><pre><code>noncomputable def Z_main (t : ℝ) : ℝ :=
+  let N := Nat.floor (Real.sqrt (max 1 (t / (2 * Real.pi))))
+  let theta := t / 2 * Real.log (t / (2 * Real.pi)) - t / 2 - Real.pi / 8
+  2 * ∑ n ∈ Finset.range N,
+        Real.cos (theta - t * Real.log (n + 1)) / Real.sqrt (n + 1)
+
+theorem Z_main_is_real (t : ℝ) : Z_main t = Z_main t := rfl</code></pre></div>
+    <p>逐句对照 §5.7 的主和公式：</p>
+    <p>· <code>noncomputable</code>：因为 <code>Real.log</code>、<code>Real.sqrt</code>、<code>Real.cos</code> 是实数上的非计算函数，要显式声明（纸面上不写）。</p>
+    <p>· <code>let N := Nat.floor (Real.sqrt (max 1 (t / (2 * Real.pi))))</code>：就是 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$；多出的 <code>max 1</code> 只是防止 $t$ 很小时对负数开方，不影响 $t\ge2\pi$ 时的值。</p>
+    <p>· <code>let theta := ...</code>：$\vartheta(t)$ 的 Stirling 展开前几项 $\frac t2\log\frac{t}{2\pi}-\frac t2-\frac\pi8$（§5.7）。</p>
+    <p>· <code>Finset.range N</code> 从 $0$ 数到 $N-1$，所以写 <code>n + 1</code> 才对应公式里的 $n=1,\dots,N$；这是纸面求和与 Lean 下标最容易错的一处。</p>
+    <p>· <code>Real.cos (theta - t * Real.log (n + 1)) / Real.sqrt (n + 1)</code> 就是 $\cos(\vartheta(t)-t\log n)/\sqrt n$，最前面的 <code>2 *</code> 就是公式里的系数 $2$。</p>
+    <p>· <code>Z_main_is_real</code> 用 <code>rfl</code>：「有限个实数相加仍是实数」在 Lean 里是<strong>定义上的相等</strong>，一行就够。对照 §5.7 那个证明：纸面上 $Z(t)\in\R$ 要写共轭与函数方程一大段，是因为 $Z$ 里挂着 $\zeta$；而<strong>主和</strong>天生是 <code>ℝ</code> 类型，这是「可计算的一半」的好处，也是我们必须诚实说明的边界。</p>
+    <h3>逐句讲解（三）：函数方程从哪来</h3>
+    <div class="ch1-code"><pre><code>#check completedRiemannZeta₀_one_sub
+
+example (s : ℂ) : completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s :=
+  completedRiemannZeta₀_one_sub s</code></pre></div>
+    <p>这就是 §5.4 第 6 步与 §5.7 第 3 步用到的 $\Lambda_0(s)=\Lambda_0(1-s)$；<code>completedRiemannZeta₀</code> 是「完成的 $\zeta$」（差一个 $s(s-1)$ 因子），以库定理形式存在，一行 <code>exact</code> 引用即可。<code>#check</code> 只打印类型、不证明任何东西——把它说成「我们证了」是形式化里最容易犯的不诚实。</p>
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的解析延拓、Hadamard 乘积、Riemann--Siegel 余项 $R(t)$ 与黎曼猜想都<strong>没有</strong>在本项目 Lean 文件里重新证明：前两者 mathlib 以别的方式构造并证明，第三者留在纸面，猜想只陈述。项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理，全章没有 <code>sorry</code>、没有 <code>axiom</code>。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch5,zeta,ch2" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-11" class="ch1-section" tabindex="-1" aria-labelledby="s11">
+  <div class="ch1-head"><p class="ch1-kicker">§5.11</p><h2 id="s11">小结与习题</h2><p class="ch1-deck">把整章压成一张表，再留 5 道能动手算的题。</p></div>
+  <div class="ch1-prose">
+    <p>本章的输出可以压缩成两行：</p>
+    <div class="math display" data-tex="\text{回环：}\quad \Theta(0,\iu t)=\theta(t)=t^{-1/2}\theta(1/t)\ \Longrightarrow\ \Lambda_0(s)=\Lambda_0(1-s);\qquad \text{遗产：}\quad Z(t)\in\R,\ \ Z(t_1)Z(t_2)&lt;0\Rightarrow \zeta\!\left(\tfrac12+\iu t_0\right)=0."></div>
+    <p>1859 那六页之所以可能，是因为此前十年已经造好了整套语言；而那六页之后，解析数论、模形式、代数几何、数学物理各自长成大树。第一编到此结束，第二编换一个视角：如果要求每一步都经机器检查，这些数学该怎么写？</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第五章结论一览">
+      <table class="ch1-table"><thead><tr><th>工具</th><th>做了什么</th><th>证明状态</th></tr></thead><tbody>
+        <tr><td>极坐标 + 指数运算</td><td>把 $\sqrt z$、$\log z$ 的多值性算成 $2$ 值与 $2\pi\iu\Z$</td><td>§5.2 完整证明</td></tr>
+        <tr><td>二次型换基 $H=J^{\mathsf T}GJ$</td><td>把 $ds^2$ 读成 Gram 矩阵，正定性不依赖坐标</td><td>§5.3 完整证明</td></tr>
+        <tr><td>正定 + 夹逼 + 几何级数</td><td>证 $\Theta(z,F)$ 绝对收敛</td><td>§5.4 完整证明</td></tr>
+        <tr><td>$g=1$ 退化 + Poisson 求和</td><td>把 $\Theta$ 化到 $\theta(t)$ 并证变换公式</td><td>§5.4 完整推导（Poisson 严格化已标可跳过）</td></tr>
+        <tr><td>共轭 + 函数方程 + 欧拉公式</td><td>证 $Z(t)\in\R$、主和合成余弦、变号定零点</td><td>§5.7 完整证明</td></tr>
+        <tr><td>有限和 + <code>rfl</code></td><td>把主和写进 Lean 并证明它是实数</td><td>§5.10 已形式化</td></tr>
+        <tr><td>$R(t)$ 渐近展开 / RH</td><td>——</td><td><strong>明确标出未证明边界</strong></td></tr>
+      </tbody></table>
+    </div>
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof"><summary>习题 1 · 用极坐标验 $\sqrt z$ 的 Cauchy--Riemann 方程</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 在单值的一张上 $f=\sqrt r\,\ee^{\iu\varphi/2}=\sqrt r\cos(\varphi/2)+\iu\sqrt r\sin(\varphi/2)$，故 $u=\sqrt r\cos(\varphi/2)$、$v=\sqrt r\sin(\varphi/2)$。用乘积求导：$u_r=\frac{1}{2\sqrt r}\cos(\varphi/2)$、$u_\varphi=-\frac{\sqrt r}{2}\sin(\varphi/2)$、$v_r=\frac{1}{2\sqrt r}\sin(\varphi/2)$、$v_\varphi=\frac{\sqrt r}{2}\cos(\varphi/2)$。代入 $u_r=\frac1r v_\varphi$、$v_r=-\frac1r u_\varphi$ 逐项核对（用三角恒等式）。这一步只用链式法则与乘积求导。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 把 $\psi(t)=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$ 逐项展开</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 由 $\theta(t)=t^{-1/2}\theta(1/t)$ 与 $\theta=1+2\psi$ 得 $t^{-1/2}\theta(1/t)=t^{-1/2}+2t^{-1/2}\psi(1/t)$；减去 $1$、除以 $2$ 即目标式。再说明为什么 §5.4 第 4 步里 $\frac{1}{s-1}-\frac{1}{s}=\frac{1}{s(s-1)}$（通分），以及为什么推导时要求 $\Ree s&gt;1$、结果却对所有 $s\ne0,1$ 有意义。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 由 $\Lambda_0(s)=\Lambda_0(1-s)$ 写出 $Z(t)$ 为实数的关键一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 取 $s=\tfrac12+\iu t$，则 $\bar s=\tfrac12-\iu t=1-s$。先证 $\overline{\Lambda_0(s)}=\Lambda_0(\bar s)$（逐因子共轭：$\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$、$\overline{\Gamma(s/2)}=\Gamma(\bar s/2)$、$\overline{\zeta(s)}=\zeta(\bar s)$），再用函数方程得 $\Lambda_0(s)=\Lambda_0(\bar s)=\overline{\Lambda_0(s)}$，故 $\Lambda_0(s)\in\R$。最后把 $\pi^{-s/2}\Gamma(s/2)$ 的模长剥出来，剩下 $\ee^{\iu\vartheta}\zeta(s)$ 必为实数。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 为什么 $Z(t)$ 变号就能「严格」确认零点，而不用管 $R(t)$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 介值定理只要求 $Z$ 连续且两端异号，不要求知道 $Z$ 的精确公式。实验里画的是有限和（连续），数值上把两端算到足够精度确认异号，就逻辑上保证存在 $t_0$ 使 $Z(t_0)=0$；再由 $\ee^{\iu\vartheta}\ne0$ 得 $\zeta(\tfrac12+\iu t_0)=0$。$R(t)$ 影响的是「曲线长什么样」，不影响「连续 + 异号 ⇒ 有零点」这条推理。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · $g=0$ 的 Riemann--Roch 里，为什么 $1,z,\dots,z^d$ 线性无关？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 设 $\sum_{k=0}^d a_kz^k\equiv0$。逐次在 $z=0$ 处求 $k$ 阶导并代入，$k$ 阶导为 $k!\,a_k$，故 $a_k=0$；或用范德蒙德行列式（取 $d+1$ 个互异点 $z_0,\dots,z_d$，系数矩阵行列式 $\prod_{i&lt;j}(z_j-z_i)\ne0$）。于是 $\ell(D)=d+1=\deg D+1-0$，与定理一致。这是线代里的维数计算，不是拓扑。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

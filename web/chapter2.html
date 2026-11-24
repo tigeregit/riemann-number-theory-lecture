@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第二章：1859 年那篇六页论文。Γ 函数、theta 变换、解析延拓与函数方程的完整推导，附 Lean 4 形式化。">
+<title>第二章 · 1859 年：那篇六页的论文</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="2">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§2.1 背景</a>
+      <a href="#ch-2">§2.2 Γ 与 Mellin</a>
+      <a href="#ch-3">§2.3 theta</a>
+      <a href="#ch-4">§2.4 延拓与函数方程</a>
+      <a href="#ch-5">§2.5 ξ 与零点</a>
+      <a href="#ch-6">§2.6 Hadamard</a>
+      <a href="#ch-7">§2.7 Lean</a>
+      <a href="#ch-8">§2.8 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第二章 · 独立详解版</p>
+  <h1 id="ch-title">1859 年：那篇六页的论文</h1>
+  <p class="ch1-sub">把 $\zeta(s)$ 从半平面 $\Ree s&gt;1$ 延拓到整个复平面，并造出整函数 $\xi(s)$</p>
+  <p class="ch1-lead">第一章的欧拉乘积只在 $\Ree s&gt;1$ 成立，而素数信息藏在 $\zeta$ 的<strong>零点</strong>里——它们不在这块半平面上。黎曼 1859 年那篇六页论文做的事，就是给 $\zeta$ 找到一张「全平面图」。本章把讲义里被一句「计算可得」「由 Poisson 求和」跳过的地方<strong>全部展开</strong>：换元积分、逐项求和的合法性、$\int_0^1$ 那一段的指数、$\xi$ 为什么是整函数、零点为什么成四元组。最后给出可由 Lean 内核检查的形式化版本。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-2">从工具箱开始 ↓</a><a class="ch1-btn" href="#ch-7">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§2.0</p><h2 id="s0">本章地图与预备知识</h2></div>
+  <div class="ch1-prose">
+    <p>全章链条（每一步的目的都写在括号里）：</p>
+    <div class="math display" data-tex="\text{欧拉乘积}\ \xrightarrow{\ \text{只在}\ \Ree s&gt;1\ }\ \zeta(s)\ \xrightarrow{\ \Gamma+\text{theta}\ }\ \Lambda_0(s)=\Lambda_0(1-s)\ \xrightarrow{\ \times s(s-1)\ }\ \xi(s)\ \xrightarrow{\ \text{零点}\ \rho\ }\ \text{下一章的显式公式}."></div>
+    <p>本章主体真正用到的只有：<strong>换元积分、分部积分、高斯积分 $\int_{-\infty}^{\infty}\ee^{-x^2}\dd x=\sqrt\pi$（高数 / 概率统计里的正态分布归一化）、几何级数、以及复数的基本概念</strong>。凡是超出这个范围的都单独标出并给出「用学过的东西怎么理解」。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计）.</strong></p>
+      <p>· <strong>$\Gamma$ 函数</strong>（§2.2）：定义就是一个反常积分 $\int_0^\infty \ee^{-t}t^{s-1}\dd t$，递推 $\Gamma(s+1)=s\Gamma(s)$ 用<strong>分部积分</strong>就能证（高数），$\Gamma(1/2)=\sqrt\pi$ 就是<strong>高斯积分</strong>（概率统计）。<span class="ch1-tag">不超纲</span></p>
+      <p>· <strong>Mellin 变换 / Poisson 求和 / 傅里叶变换</strong>（§2.2、§2.3）：把「伸缩」变成「乘幂」、把「求和」与「积分」交换。可跳过——本章所有结论都写成了可以直接验算的初等积分恒等式，Poisson 求和只用来解释 theta 变换公式从哪来。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>一致收敛 / 全纯 / 亚纯 / 留数</strong>（§2.4）：复变函数课的内容。可跳过：只需承认「一个积分对所有复数 $s$ 都收敛」这一步，后面的代数推导完全是初等的。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>整函数 / 函数的阶 / Weierstrass 乘积</strong>（§2.5、§2.6）：把多项式按根分解推广到无穷次。可跳过：Hadamard 乘积只作陈述，第三章才用。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>解析延拓</strong>（全章）：指「把只在半平面有定义的函数，用另一个处处有定义的公式接上，并且在原来那块地方两者相等」。类比：概率里 $\sum_{n\ge0}x^n=1/(1-x)$ 原本只在 $|x|&lt;1$ 成立，但右边在 $x=2$ 也有值 $=-1$；我们不说级数的和是 $-1$，而说<strong>那个函数</strong>被延拓了。<span class="ch1-tag">不超纲</span></p>
+      <p>另外，$s=\sigma+\iu t$ 里 $\sigma=\Ree s$、$t=\Imm s$；$\Lambda_0$ 在文献里常记作 $\Lambda$；本章第一次出现的记号都在下面表里给定义。</p>
+    </div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$\Gamma(s)$</td><td>$\int_0^\infty \ee^{-t}t^{s-1}\dd t$，$\Ree s&gt;0$</td><td>§2.2</td></tr>
+      <tr><td>$\psi(t)$</td><td>$\sum_{n\ge1}\ee^{-\pi n^2t}$</td><td>§2.2</td></tr>
+      <tr><td>$\theta(t)$</td><td>$\sum_{n\in\Z}\ee^{-\pi n^2t}=1+2\psi(t)$</td><td>§2.3</td></tr>
+      <tr><td>$\Lambda_0(s)$</td><td>$\pi^{-s/2}\Gamma(s/2)\zeta(s)$（「完成的 $\zeta$」）</td><td>§2.2</td></tr>
+      <tr><td>$\xi(s)$</td><td>$\tfrac12 s(s-1)\Lambda_0(s)$（整函数）</td><td>§2.5</td></tr>
+      <tr><td>$\rho$</td><td>$\zeta$ 的非平凡零点</td><td>§2.5</td></tr>
+      <tr><td>$N(T)$</td><td>$0&lt;\Imm\rho\le T$ 的非平凡零点个数</td><td>§2.6</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§2.1</p><h2 id="s1">论文的背景与三个步骤</h2><p class="ch1-deck">先弄清「六页」里到底要做哪三件事。</p></div>
+  <div class="ch1-prose">
+    <p>1859 年 11 月，33 岁的黎曼当选柏林科学院通讯院士，宣读了 <em>Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse</em>（《论小于给定值的素数的个数》）。论文正文约六页，几乎没有详细证明，更像一份研究提纲。他在给魏尔斯特拉斯的信中说，原本打算随后再写一篇更完整的文章，但未能完成。</p>
+    <p>论文开篇第一句便引用欧拉乘积，接着说：要研究 $\pit$，就应该把 $\zeta(s)$ 看作<strong>复变量</strong>的函数。这句话是全篇的转折点：第一章我们把素数装进级数，现在要把级数变成一个可以「绕到左边去看」的复变函数。</p>
+    <div class="ch1-note"><p><strong>黎曼自己怎么说那个「猜想」.</strong> 在讨论零点之后，他写道（据 D. R. Wilkins 英译转译）：「当然，人们很希望对此有一个严格的证明；但我在几次仓促而徒劳的尝试之后，暂时把这一探索搁置一旁，因为它对我这项研究的直接目的并非必要。」这句「顺便一提」就是后来的黎曼猜想。<strong>黎曼的目标不是证明猜想，而是给出 $\pit$ 的精确公式</strong>；猜想只是公式里那个「最好如此」的附加条件。</p></div>
+    <h3>三个步骤</h3>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="1859 论文三个步骤">
+      <table class="ch1-table"><thead><tr><th>步骤</th><th>工具</th><th>产出</th><th>本章位置</th></tr></thead><tbody>
+        <tr><td>1</td><td>$\Gamma$ + theta 函数</td><td>解析延拓、函数方程 $\Lambda_0(s)=\Lambda_0(1-s)$</td><td>§2.2–§2.4</td></tr>
+        <tr><td>2</td><td>乘上 $s(s-1)$</td><td>整函数 $\xi(s)$，其零点 $=\zeta$ 的非平凡零点</td><td>§2.5</td></tr>
+        <tr><td>3</td><td>对 $\log\zeta$ 做 Perron 反演</td><td>$J(x)$ 的显式公式</td><td>第三章</td></tr>
+      </tbody></table>
+    </div>
+    <p>本章完成前两步；第三步需要「从级数把系数取回来」的积分反演（Perron / Mellin），留到第三章。这里只需记住：<strong>步骤 1、2 的产物是一张「零点表」</strong>，第三章把这张表翻译成素数计数公式。</p>
+    <ul class="ch1-timeline">
+      <li><strong>1737</strong> 欧拉：$\zeta(s)=\prod_p(1-p^{-s})^{-1}$（第一章）</li>
+      <li><strong>1851</strong> 黎曼博士论文：复变函数与 Riemann 面（第五章会讲它怎样为这里铺路）</li>
+      <li><strong>1859</strong> 六页论文：延拓、函数方程、$\xi$、显式公式、那个猜想</li>
+      <li><strong>1893</strong> Hadamard：补上 $\xi$ 乘积分解的严格证明</li>
+      <li><strong>1896</strong> Hadamard、de la Vallée Poussin：$\Ree s=1$ 上无零点 $\Rightarrow$ 素数定理（第四章）</li>
+      <li><strong>1932</strong> Siegel 整理遗稿：黎曼其实做过大量数值计算（第五章）</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§2.2</p><h2 id="s2">工具箱：$\Gamma$ 函数与 Mellin 换元</h2><p class="ch1-deck">这一节只需要分部积分和换元积分；两个关键性质当场证明。</p></div>
+  <div class="ch1-prose">
+    <h3>定义与两条性质（完整证明）</h3>
+    <p><strong>定义.</strong> 对 $\Ree s&gt;0$，</p>
+    <div class="math display" data-tex="\Gamma(s)=\int_0^\infty \ee^{-t}\,t^{s-1}\,\dd t."></div>
+    <p>先说明它收敛：$t\to0$ 时 $t^{s-1}$ 可积（需要 $\Ree s&gt;0$），$t\to\infty$ 时 $\ee^{-t}$ 压倒任何幂次。这两点都是高数里反常积分的判别法。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$\Gamma(s+1)=s\Gamma(s)$ 与 $\Gamma(1/2)=\sqrt\pi$</summary><div class="ch1-proof-body">
+      <p><strong>(i) 递推 $\Gamma(s+1)=s\Gamma(s)$（分部积分）.</strong> 取 $u=t^{s}$、$\dd v=\ee^{-t}\dd t$，则 $\dd u=s\,t^{s-1}\dd t$、$v=-\ee^{-t}$：</p>
+      <div class="math display" data-tex="\Gamma(s+1)=\int_0^\infty \ee^{-t}t^{s}\dd t=\Bigl[-\ee^{-t}t^{s}\Bigr]_{0}^{\infty}+s\int_0^\infty \ee^{-t}t^{s-1}\dd t=s\,\Gamma(s)."></div>
+      <p>边界项在 $\infty$ 处因指数衰减为 $0$，在 $0$ 处因 $\Ree s&gt;0$ 为 $0$。于是 $\Gamma(n)=(n-1)!$（从 $\Gamma(1)=1$ 反复用递推），这就是阶乘的连续版本。</p>
+      <p><strong>(ii) $\Gamma(1/2)=\sqrt\pi$（高斯积分，概率统计里的正态分布归一化）.</strong> 令 $t=u^2$，$\dd t=2u\,\dd u$：</p>
+      <div class="math display" data-tex="\Gamma\!\left(\tfrac12\right)=\int_0^\infty \ee^{-t}t^{-1/2}\dd t=2\int_0^\infty \ee^{-u^2}\dd u=\int_{-\infty}^{\infty}\ee^{-u^2}\dd u."></div>
+      <p>记 $I=\int_{-\infty}^{\infty}\ee^{-u^2}\dd u$。用二重积分与极坐标（高数）：</p>
+      <div class="math display" data-tex="I^2=\iint_{\R^2}\ee^{-(u^2+v^2)}\dd u\,\dd v=\int_0^{2\pi}\!\!\int_0^\infty \ee^{-r^2}r\,\dd r\,\dd\theta=2\pi\cdot\frac12=\pi,"></div>
+      <p>其中 $\int_0^\infty \ee^{-r^2}r\,\dd r=\tfrac12$（换元 $w=r^2$）。故 $I=\sqrt\pi$，$\Gamma(1/2)=\sqrt\pi$。$\square$</p>
+      <p><strong>还要用到的（标「可跳过」）.</strong> $\Gamma$ 可延拓到整个复平面，在 $s=0,-1,-2,\dots$ 有一阶极点、没有零点；还有反射公式 $\Gamma(z)\Gamma(1-z)=\pi/\sin\pi z$ 与倍元公式。这些用来把函数方程改写成课本常见形状（§2.4 末尾），不影响主线推导。</p>
+    </div></details>
+
+    <h3>关键换元：把 $n^{-s}$ 写成一个积分（完整计算）</h3>
+    <p>对整数 $n\ge1$ 与 $\Ree s&gt;0$，在积分 $\int_0^\infty t^{s/2-1}\ee^{-\pi n^2 t}\dd t$ 里令 $u=\pi n^2t$，即 $t=u/(\pi n^2)$、$\dd t=\dd u/(\pi n^2)$：</p>
+    <div class="math display" data-tex="\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\int_0^\infty \left(\frac{u}{\pi n^2}\right)^{s/2-1}\ee^{-u}\frac{\dd u}{\pi n^2}=(\pi n^2)^{-s/2}\int_0^\infty u^{s/2-1}\ee^{-u}\dd u=\pi^{-s/2}\Gamma\!\left(\frac s2\right)n^{-s}."></div>
+    <p>逐项检查：<strong>①</strong> $\left(\frac{u}{\pi n^2}\right)^{s/2-1}=u^{s/2-1}(\pi n^2)^{1-s/2}$；<strong>②</strong> 再乘 $\frac1{\pi n^2}=(\pi n^2)^{-1}$，合起来是 $(\pi n^2)^{-s/2}$；<strong>③</strong> 剩下的积分按定义正是 $\Gamma(s/2)$；<strong>④</strong> $(\pi n^2)^{-s/2}=\pi^{-s/2}n^{-s}$。四步全是幂的运算法则，没有新工具。</p>
+
+    <h3>对 $n$ 求和：得到 $\Lambda_0$ 的积分表示</h3>
+    <p>设 $\psi(t)=\sum_{n=1}^{\infty}\ee^{-\pi n^2t}$（$t&gt;0$）。当 $\Ree s&gt;1$ 时，把上式对 $n$ 求和并交换求和与积分（合法性来自绝对收敛 + 一致收敛，<span class="ch1-tag">可跳过</span>；直观是每一项都是正的，且 $\sum_n n^{-\sigma}$ 收敛）：</p>
+    <div class="math display" data-tex="\sum_{n\ge1}\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\int_0^\infty t^{s/2-1}\psi(t)\dd t=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)."></div>
+    <p>把左边这个组合<strong>定义</strong>为</p>
+    <div class="math display" data-tex="\boxed{\;\Lambda_0(s):=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\int_0^\infty t^{s/2-1}\psi(t)\dd t\;}\qquad(\Ree s&gt;1)."></div>
+    <div class="ch1-note warn"><p><strong>为什么这一步是「钥匙」.</strong> 原级数 $\sum n^{-s}$ 只在 $\Ree s&gt;1$ 收敛，一动就坏；而右边这个积分里，$\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$ 在 $t\to\infty$ 时像 $\ee^{-\pi t}$ 一样<strong>指数衰减</strong>（第一项就压住其余所有项），所以 $t\to\infty$ 那段对<strong>任何</strong>复数 $s$ 都收敛。麻烦只剩 $t\to0$ 那一小段——下一节的 theta 变换正是专门用来处理它的。</p></div>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 A · 实轴上的 $\zeta(s)$：级数与延拓</h3>
+  <div class="ch1-lab" data-lab="zeta-real" aria-labelledby="labA2">
+    <h4 id="labA2">拖动 $s$，看 $\sum n^{-s}$ 只在 $s&gt;1$ 收敛，而延拓后的 $\zeta(s)$ 处处有值</h4>
+    <p class="ch1-labnote">蓝线是延拓后的 $\zeta(s)$（数值由 eta 级数 + 函数方程算出，与 <code>scripts/gen_data.py</code> 同一算法）；红色虚线是 $s=1$ 处的一阶极点；$s=-2,-4$ 与 $s=0$ 是可以直接读出的特殊值。</p>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§2.3</p><h2 id="s3">Jacobi theta 与 Poisson 求和</h2><p class="ch1-deck">处理 $t\to0$ 的唯一工具：$\theta(t)=t^{-1/2}\theta(1/t)$。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定义.</strong> 把 $\psi$ 补上 $n=0$ 与负整数项：</p>
+    <div class="math display" data-tex="\theta(t)=\sum_{n\in\Z}\ee^{-\pi n^2t}=1+2\psi(t),\qquad t&gt;0."></div>
+    <p>例如 $\theta(1)\approx1.0864$（因为 $\ee^{-\pi}\approx0.0432$，其余项可忽略），$\theta(0.01)\approx10$（项数多、每项接近 $1$）。</p>
+
+    <h3>引理 2.1（Jacobi 变换公式）</h3>
+    <p>对一切 $t&gt;0$，</p>
+    <div class="math display" data-tex="\boxed{\;\theta(t)=t^{-1/2}\,\theta(1/t)\;}."></div>
+    <details class="ch1-proof" open><summary>展开证明（结构 + 可跳过的 Poisson 求和）</summary><div class="ch1-proof-body">
+      <p><strong>来源：Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span>. 设 $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\dd x$，则 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。它在高数里的类比是<strong>傅里叶级数</strong>：一个周期函数展开成 $\sum c_m\ee^{2\pi\iu mx}$，把周期趋于无穷就得到「整数点上的采样之和 = 频谱之和」。这里不作严格证明，只用它一次。</p>
+      <p><strong>第 1 步：算高斯函数的傅里叶变换.</strong> 取 $f(x)=\ee^{-\pi t x^2}$。配方（高数）：</p>
+      <div class="math display" data-tex="\int_{\R}\ee^{-\pi t x^2-2\pi\iu x\xi}\dd x=\ee^{-\pi\xi^2/t}\int_{\R}\ee^{-\pi t\left(x+\iu\xi/t\right)^2}\dd x=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
+      <p>最后一步用了 $\int_{\R}\ee^{-\pi t y^2}\dd y=t^{-1/2}$（正是 §2.2 的高斯积分）。特别地 $t=1$ 时 $\hat f=f$：<strong>高斯函数是傅里叶变换的不动点</strong>——这是整件事的核心。</p>
+      <p><strong>第 2 步：代入 Poisson 求和.</strong> 左边 $\sum_{n\in\Z}f(n)=\theta(t)$；右边 $\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$。故 $\theta(t)=t^{-1/2}\theta(1/t)$。$\square$</p>
+      <p><strong>不依赖 Poisson 的验证.</strong> 下面实验 B 直接数值计算两边，可以拖到任意 $t$ 看它们是否相等；这条恒等式本身就是一个可以「看见」的事实，即使暂时不接受它的证明，也不影响后面使用。</p>
+    </div></details>
+
+    <h3>推论 2.2（$\psi$ 的变换公式，本章真正要用的形式）</h3>
+    <p>由 $\psi=(\theta-1)/2$ 与 $\theta(1/t)=1+2\psi(1/t)$：</p>
+    <div class="math display" data-tex="\psi(t)=\frac{\theta(t)-1}{2}=\frac{t^{-1/2}\theta(1/t)-1}{2}=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}."></div>
+    <details class="ch1-proof"><summary>展开逐项代数</summary><div class="ch1-proof-body">
+      <p>$t^{-1/2}\theta(1/t)=t^{-1/2}\bigl(1+2\psi(1/t)\bigr)=t^{-1/2}+2t^{-1/2}\psi(1/t)$。减去 $1$、除以 $2$：$t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$。证毕。</p>
+      <p>这项 $\frac12(t^{-1/2}-1)$ 看起来不起眼，但 §2.4 里 $\frac{1}{s(s-1)}$ 这个<strong>极点结构</strong>完全由它产生。</p>
+    </div></details>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 B · theta 变换公式的数值验证</h3>
+  <div class="ch1-lab" data-lab="theta-transform" aria-labelledby="labB2">
+    <h4 id="labB2">拖动 $t$，看 $\theta(t)$ 与 $t^{-1/2}\theta(1/t)$ 两条曲线是否重合</h4>
+    <p class="ch1-labnote">$\theta(t)=\sum_{n\in\Z}\ee^{-\pi n^2t}$；$t$ 很小时左边靠「很多项相加」变大，右边靠 $t^{-1/2}$ 变大，两者恰好相等。</p>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§2.4 · 本章核心</p><h2 id="s4">解析延拓与函数方程（完整推导）</h2><p class="ch1-deck">把积分在 $t=1$ 切开，用 theta 变换把 $[0,1]$ 段翻到 $[1,\infty)$。</p></div>
+  <div class="ch1-prose">
+    <p>从 §2.2 的盒子公式出发，把 $\int_0^\infty$ 切成两段：</p>
+    <div class="math display" data-tex="\Lambda_0(s)=\int_0^1 t^{s/2-1}\psi(t)\dd t+\int_1^\infty t^{s/2-1}\psi(t)\dd t."></div>
+    <p>第二段对一切 $s\in\C$ 都收敛（$\psi(t)=\bigO(\ee^{-\pi t})$，指数衰减压倒任何幂）。第一段在 $t\to0$ 发散，必须改写。对 $t\in(0,1)$ 用推论 2.2：</p>
+    <div class="math display" data-tex="\int_0^1 t^{s/2-1}\psi(t)\dd t=\int_0^1 t^{s/2-1}\left[t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}\right]\dd t."></div>
+
+    <h3>第 1 步：含 $\psi(1/t)$ 的那一项（换元 $u=1/t$，完整指数计算）</h3>
+    <details class="ch1-proof" open><summary>展开完整证明（每一步的指数都写出来）</summary><div class="ch1-proof-body">
+      <p>令 $u=1/t$，则 $t=u^{-1}$、$\dd t=-u^{-2}\dd u$；当 $t:0\to1$ 时 $u:\infty\to1$。被积函数里</p>
+      <div class="math display" data-tex="t^{s/2-1}\cdot t^{-1/2}=t^{s/2-3/2}=\left(u^{-1}\right)^{s/2-3/2}=u^{(3-s)/2}."></div>
+      <p>再乘上 $\dd t=-u^{-2}\dd u$，并注意积分限翻转吃掉负号：</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\dd t=\int_1^\infty u^{(3-s)/2}\,u^{-2}\,\psi(u)\dd u=\int_1^\infty u^{(3-s)/2-2}\psi(u)\dd u."></div>
+      <p>而 $\frac{3-s}{2}-2=\frac{3-s-4}{2}=\frac{-1-s}{2}=\frac{1-s}{2}-1$，所以</p>
+      <div class="math display" data-tex="=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u."></div>
+      <p>这正是「把 $s$ 换成 $1-s$ 后的第二段积分」。$\square$</p>
+    </div></details>
+
+    <h3>第 2 步：剩下的初等积分（完整计算）</h3>
+    <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
+      <p>剩下的是</p>
+      <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t."></div>
+      <p>用 $\int_0^1 t^{a-1}\dd t=\frac1a$（$\Ree a&gt;0$）：</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\dd t=\frac{1}{s/2-1/2}=\frac{2}{s-1},\qquad \int_0^1 t^{s/2-1}\dd t=\frac{1}{s/2}=\frac{2}{s}."></div>
+      <p>于是</p>
+      <div class="math display" data-tex="\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac{1}{s}=\frac{s-(s-1)}{s(s-1)}=\frac{1}{s(s-1)}."></div>
+      <p>注意这里要求 $\Ree s&gt;1$ 才能让 $t^{s/2-3/2}$ 在 $0$ 处可积；但<strong>结果 $\frac{1}{s(s-1)}$ 本身对所有 $s\ne0,1$ 都有意义</strong>——这正是「延拓」发生的地方。$\square$</p>
+    </div></details>
+
+    <h3>第 3 步：合并，得到关键恒等式</h3>
+    <p>把两段放回一起：</p>
+    <div class="math display" data-tex="\boxed{\;\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t\;}."></div>
+    <details class="ch1-proof"><summary>展开合并的逐项检查</summary><div class="ch1-proof-body">
+      <p>原式 $=\underbrace{\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u}_{\text{第 1 步}}+\underbrace{\frac{1}{s(s-1)}}_{\text{第 2 步}}+\underbrace{\int_1^\infty t^{s/2-1}\psi(t)\dd t}_{\text{原来的第二段}}$。把两个积分合并（哑变量改名不影响值），得到盒中公式。</p>
+    </div></details>
+
+    <h3>定理 2.3（Riemann 1859：解析延拓与函数方程）</h3>
+    <p><strong>(i)</strong> 右端积分对所有 $s\in\C$ 收敛并给出整函数；故 $\zeta(s)$ 可亚纯延拓到整个 $\C$，唯一极点是 $s=1$ 处的一阶极点、留数为 $1$；此外 $\zeta(0)=-1/2$。</p>
+    <p><strong>(ii)</strong> 盒中公式右端在 $s\leftrightarrow1-s$ 下不变，所以</p>
+    <div class="math display" data-tex="\Lambda_0(s)=\Lambda_0(1-s),\qquad \pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\pi^{-\frac{1-s}{2}}\Gamma\!\left(\frac{1-s}{2}\right)\zeta(1-s)."></div>
+    <details class="ch1-proof" open><summary>展开 (ii) 的完整证明（对称性逐项验证）</summary><div class="ch1-proof-body">
+      <p>把盒中公式里的 $s$ 换成 $1-s$：</p>
+      <div class="math display" data-tex="\frac{1}{(1-s)((1-s)-1)}=\frac{1}{(1-s)(-s)}=\frac{1}{s(s-1)}."></div>
+      <p>积分里的两项交换位置：</p>
+      <div class="math display" data-tex="t^{\frac{1-s}{2}-1}+t^{\frac{1-(1-s)}{2}-1}=t^{\frac{1-s}{2}-1}+t^{s/2-1},"></div>
+      <p>与原来完全相同（加法交换律）。$\psi(t)$ 与积分限都没变。故 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
+      <p><strong>为什么 (i) 里的极点只在 $s=1$.</strong> $\Lambda_0(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$。显式公式里 $\Lambda_0$ 的奇点只有 $\frac{1}{s(s-1)}$ 带来的 $s=0,1$。但 $\Gamma(s/2)$ 在 $s=0$ 已有极点，会把 $s=0$ 那个「抵消」掉（$\zeta(0)=-1/2\ne\infty$）；真正留给 $\zeta$ 的只有 $s=1$。这个「谁抵消谁」的论证在 §2.5 用 $\xi$ 写得最干净。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>课本常见形状</strong> <span class="ch1-tag">可跳过</span>. 用 $\Gamma$ 的反射公式与倍元公式，(ii) 可改写成 $\zeta(s)=2^{s}\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$，或等价地</p>
+      <div class="math display" data-tex="\zeta(1-s)=2\,(2\pi)^{-s}\cos\!\left(\frac{\pi s}{2}\right)\Gamma(s)\,\zeta(s)."></div>
+      <p>请记住这一条：第八章会看到，mathlib 的定理 <code>riemannZeta_one_sub</code> 陈述的正是它（连「避开 $\Gamma$ 的极点」这种附加条件都写出来了）。</p></div>
+    <figure class="ch1-figure">
+      <img src="assets/zeta-real.png" alt="实轴上 ζ(s) 的图像：s=1 处一阶极点，s=-2、-4 处为零，s=0 处取值 -1/2" loading="lazy">
+      <figcaption>实轴上的 $\zeta(s)$（与实验 A 同一组数据）。$s=1$ 是极点；负偶数是平凡零点；$\zeta(0)=-1/2$。真正有意思的零点不在实轴上。</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="ch1-subhead">动手实验 C · 函数方程的数值检验</h3>
+  <div class="ch1-lab" data-lab="lambda-symmetry" aria-labelledby="labC2">
+    <h4 id="labC2">拖动 $s\in(0,1)$，比较 $\Lambda_0(s)$ 与 $\Lambda_0(1-s)$</h4>
+    <p class="ch1-labnote">$\Lambda_0(u)=\pi^{-u/2}\Gamma(u/2)\zeta(u)$。函数方程说它关于 $u=1/2$ 左右对称；两个红色标记应当等高，差值约为 $0$。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§2.5</p><h2 id="s5">$\xi$ 函数与零点</h2><p class="ch1-deck">乘上 $s(s-1)$ 消掉极点，把零点变成主角。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定义.</strong></p>
+    <div class="math display" data-tex="\xi(s)=\frac12\,s(s-1)\,\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\frac12\,s(s-1)\Lambda_0(s)."></div>
+    <p>为什么乘 $s(s-1)$、还多除个 $2$？看 §2.4 的盒中公式：$\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty(\cdots)$。乘上 $s(s-1)$ 后</p>
+    <div class="math display" data-tex="s(s-1)\Lambda_0(s)=1+s(s-1)\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\dd t,"></div>
+    <p>那个 $\frac{1}{s(s-1)}$ 被消成常数 $1$；再取一半，就得到 $\xi(0)=\xi(1)=\tfrac12$（一个方便的归一化，没有数学上的必要性）。</p>
+
+    <h3>定理 2.4（$\xi$ 的性质，完整证明）</h3>
+    <p>(i) $\xi$ 是整函数（处处有定义、可导）；(ii) $\xi(s)=\xi(1-s)$；(iii) $\xi$ 的零点恰好是 $\zeta$ 的非平凡零点。</p>
+    <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
+      <p><strong>(i) 整函数.</strong> 上式右端只剩「常数 + $\int_1^\infty(\cdots)\psi(t)\dd t$」。积分上限 $\infty$ 处 $\psi(t)$ 指数衰减，被积函数中的 $t^{s/2-1}$ 虽随 $s$ 变化，但对<strong>任意固定</strong>的 $s$ 都只是 $t$ 的一个幂，指数衰减仍然压得住；积分下限是 $1$ 不是 $0$，所以没有 $t\to0$ 的麻烦。因此该积分对所有 $s\in\C$ 收敛，且可对 $s$ 求导（在紧集上一致收敛，<span class="ch1-tag">可跳过</span>）。故 $\xi$ 处处解析。<span class="ch1-tag">可跳过</span> 的严格化：把 $t^{s/2-1}$ 写成 $\ee^{(s/2-1)\log t}$，用 $\bigabs{\ee^{z\log t}}\le t^{\Ree z/2-1}$ 控制，再用支配收敛；思路与高数里「含参变量积分求导」完全一样。</p>
+      <p><strong>(ii) 对称性.</strong> 由定理 2.3 的 $\Lambda_0(s)=\Lambda_0(1-s)$，以及 $s(s-1)=(1-s)((1-s)-1)$（展开：$s^2-s$ 与 $(1-s)(-s)=s^2-s$，相等）：</p>
+      <div class="math display" data-tex="\xi(1-s)=\tfrac12(1-s)(-s)\Lambda_0(1-s)=\tfrac12 s(s-1)\Lambda_0(s)=\xi(s).\qquad\square"></div>
+      <p><strong>(iii) 零点.</strong> 把 $\xi=\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 逐因子看：
+      <br>· $s=0$ 与 $s=1$：因子 $s(s-1)$ 在这里为 $0$，但 $\Lambda_0$ 在这两点有极点，两者相乘得 $\tfrac12\ne0$（见上面归一化），所以不是零点；
+      <br>· $\Gamma(s/2)$ 在 $s=0,-2,-4,\dots$ 有极点、<strong>没有零点</strong>，所以不会制造 $\xi$ 的零点；
+      <br>· $\pi^{-s/2}$ 永远非零；
+      <br>· 于是 $\xi(s)=0$ 当且仅当 $\zeta(s)=0$ 且 $s$ 不是 $\Gamma$ 的极点、也不是 $0,1$。而 $\zeta(-2),\zeta(-4),\dots=0$ 恰好被 $\Gamma$ 的极点抵消（这叫<strong>平凡零点</strong>），剩下的零点就是<strong>非平凡零点</strong> $\rho$。$\square$</p>
+    </div></details>
+
+    <h3>定理 2.5（零点的位置与对称性，完整论证）</h3>
+    <p>设 $\zeta(\rho)=0$ 且 $\rho$ 不是平凡零点。则：</p>
+    <p><strong>(i) $0&lt;\Ree\rho&lt;1$（临界带）。</strong> 分三块：
+    <br>· $\Ree s&gt;1$：由第一章的欧拉乘积，每个因子 $(1-p^{-s})^{-1}\ne0$ 且乘积绝对收敛，故 $\zeta(s)\ne0$；
+    <br>· $\Ree s&lt;0$：由函数方程 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$，此时 $\Ree(1-s)&gt;1$ 故 $\zeta(1-s)\ne0$，$\Gamma$ 无零点，所以零点只能来自 $\sin(\pi s/2)=0$，即 $s=-2,-4,\dots$（平凡零点）；
+    <br>· $\Ree s=1$ 与 $\Ree s=0$：前者是 Hadamard / de la Vallée Poussin 1896 的深定理（第四章给完整证明），后者由 $\xi(s)=\xi(1-s)$ 从前者的结论推出。<span class="ch1-tag">可跳过</span>（这一步是本讲义中唯一一个「本章证不了、留到第四章」的环节，我们如实标出）。</p>
+    <p><strong>(ii) 零点成四元组：</strong> $\rho,\ 1-\rho,\ \bar\rho,\ 1-\bar\rho$。</p>
+    <details class="ch1-proof" open><summary>展开完整证明（只用共轭与对称性）</summary><div class="ch1-proof-body">
+      <p>由 $\xi(s)=\xi(1-s)$：$\xi(\rho)=0\Rightarrow\xi(1-\rho)=0$，即 $1-\rho$ 也是零点。</p>
+      <p>又因为 $\zeta$ 的级数系数 $n^{-s}$ 是实数，$\overline{\zeta(s)}=\zeta(\bar s)$（逐项取共轭：$\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$）。故 $\zeta(\bar\rho)=\overline{\zeta(\rho)}=0$，即 $\bar\rho$ 也是零点。</p>
+      <p>再对 $\bar\rho$ 用一次 $\xi(s)=\xi(1-s)$，得 $1-\bar\rho$ 也是零点。四点可能重合：若 $\Ree\rho=\tfrac12$，则 $\rho=1-\bar\rho$、$\bar\rho=1-\rho$，四元组退化成一对共轭点。<strong>黎曼猜想说的就是：永远退化。</strong> $\square$</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>黎曼猜想（教科书形式）.</strong> 所有非平凡零点都满足 $\Ree\rho=\tfrac12$（<em>临界线</em>）。<br><strong>黎曼的原始记号.</strong> 他令 $s=\tfrac12+\iu t$，定义 $\Xi(t)=\xi(\tfrac12+\iu t)$。由 $\xi(s)=\xi(1-s)$ 知 $\Xi(t)=\Xi(-t)$ 是偶函数，且是 $t^2$ 的整函数。他写道 $\Xi(t)$ 的全部零点「很可能都是实数 $t$」——用现代语言，这恰恰就是 $\Ree\rho=\tfrac12$。</p></div>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§2.6</p><h2 id="s6">Hadamard 乘积（陈述 + 解释）</h2><p class="ch1-deck">黎曼「猜对了但没证明」的那一步，这里如实标注边界。</p></div>
+  <div class="ch1-prose">
+    <p>黎曼在论文里猜测 $\xi$ 可以像多项式一样按零点作乘积分解：</p>
+    <div class="math display" data-tex="\xi(s)=\xi(0)\prod_{\rho}\left(1-\frac{s}{\rho}\right)=\frac12\prod_\rho\left(1-\frac{s}{\rho}\right),"></div>
+    <p>其中 $\rho$ 跑遍非平凡零点（按对称方式配对）。类比：多项式 $P(z)=P(0)\prod_i(1-z/z_i)$ 由它的根决定；这里把「有限个根」换成了「无穷个根」。</p>
+    <div class="ch1-note warn"><p><strong>这为什么不显然</strong> <span class="ch1-tag">可跳过</span>. $\xi$ 是整函数而非多项式，无穷乘积是否收敛、要不要补一个指数因子 $\ee^{as+b}$，需要 <em>Weierstrass / Hadamard 整函数分解理论</em>。Hadamard 1893 年证明 $\xi$ 的阶为 $1$，从而上式成立（严格形式含 $\ee^{s/\rho}$ 因子，配对后简化）。<strong>黎曼本人只写了这个乘积，没有证明它</strong>；这是讲义里少数「先借用、后补证」的地方，我们明确标出，不假装已经证完。</p></div>
+    <p><strong>为什么它是第三章的唯一入口.</strong> 对 $\xi$ 取对数导数：左边是 $\zeta$ 的对数导数（含素数信息，第一章 §1.3），右边是 $\sum_\rho\frac{1}{s-\rho}$（含零点信息）。再对两边做 Mellin 反演，就得到素数与零点的等式——显式公式。</p>
+    <p>顺便记一个计数公式（Riemann–von Mangoldt）：</p>
+    <div class="math display" data-tex="N(T):=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)."></div>
+    <p>它说明零点有无穷多个，且越来越密。实验 D（第四章）会把前 14 个零点与这条光滑曲线画在一起。</p>
+  </div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§2.7</p><h2 id="s7">本章的 Lean 形式化</h2><p class="ch1-deck">机器里已经有延拓后的 $\zeta$ 与函数方程；我们做的是「精确陈述 + 引用证明」。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚。第八章会详细讲「陈述」与「证明」的伦理，这里先看本章的内容：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第二章数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>$\zeta$ 已延拓到 $\C$</td><td><code>riemannZeta : ℂ → ℂ</code></td><td>mathlib 定义</td></tr>
+      <tr><td>$\Ree s&gt;1$ 时等于欧拉级数</td><td><code>zeta_eq_tsum_one_div_nat_cpow</code></td><td>mathlib 已证</td></tr>
+      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$</td><td><code>completedRiemannZeta₀_one_sub</code></td><td>mathlib 已证</td></tr>
+      <tr><td>函数方程的课本形式</td><td><code>riemannZeta_one_sub</code></td><td>mathlib 已证（带附加条件）</td></tr>
+      <tr><td>平凡零点 $\zeta(-2(n+1))=0$</td><td><code>riemannZeta_neg_two_mul_nat_add_one</code></td><td>mathlib 已证</td></tr>
+      <tr><td>$s\mapsto1-s$ 是对合</td><td><code>one_sub_one_sub</code>（本文件）</td><td>本文件证明（<code>ring</code>）</td></tr>
+      <tr><td>「函数方程成立」这个命题</td><td><code>FunctionalEquationHolds : Prop</code></td><td>精确陈述 + 一行引用证明</td></tr>
+      <tr><td>零点在临界线上</td><td><code>RiemannHypothesis : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>版本 A：一行引用（这就是「证明」与「陈述」的区别）</h3>
+    <p>把课本形式连同它<strong>必须满足的附加条件</strong>写成一个 <code>Prop</code>，然后 <code>exact</code> mathlib 的定理：</p>
+    <div class="ch1-code"><pre><code>def FunctionalEquationHolds : Prop :=
+  ∀ s : ℂ, (∀ n : ℕ, s ≠ -n) → s ≠ 1 →
+    riemannZeta (1 - s) =
+      2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s *
+        Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s
+
+example : FunctionalEquationHolds := by
+  intro s hs hs'
+  exact riemannZeta_one_sub hs hs'</code></pre></div>
+    <p>两点值得停下来看：<strong>①</strong> 纸面上常省略「避开 $\Gamma$ 的极点」（$s\ne0,-1,-2,\dots$）与 $s\ne1$，机器逼我们写全；<strong>②</strong> 纸面写 $\pi$，机器写 <code>(Real.pi : ℂ)</code>（把实数 $\pi$ 强制转成复数），写 $\Gamma(s)$ 机器写 <code>Complex.Gamma s</code>。这些「强制转换」在纸面上通常省略，在类型里躲不掉。</p>
+    <h3>版本 B：本文件自己证的小引理</h3>
+    <div class="ch1-code"><pre><code>theorem one_sub_one_sub (s : ℂ) : 1 - (1 - s) = s := by ring</code></pre></div>
+    <p>这就是 §2.5 (ii) 里用到的 $s(s-1)=(1-s)(-s)$ 的代数核心：<code>ring</code> 把括号展开成多项式恒等式，和手算分配律一样。整章没有 <code>sorry</code>、没有 <code>axiom</code>。</p>
+    <div class="ch1-note"><p><strong>诚实的边界.</strong> 本章的解析延拓（定理 2.3 (i)）、Hadamard 乘积、以及「$\Ree s=1$ 上无零点」都<strong>没有</strong>在本项目的 Lean 文件里重新证明：前两者 mathlib 以别的方式（Hurwitz zeta / Mellin 变换）构造并证明了 $\zeta$ 的性质，第三者留在第四章。把「引用库定理」说成「我们证明了」，是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch2,zeta,ch1" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-8" class="ch1-section" tabindex="-1" aria-labelledby="s8">
+  <div class="ch1-head"><p class="ch1-kicker">§2.8</p><h2 id="s8">小结与习题</h2></div>
+  <div class="ch1-prose">
+    <p>本章的输出可以压缩成两行：</p>
+    <div class="math display" data-tex="\text{函数方程：}\quad \pi^{-s/2}\Gamma(s/2)\zeta(s)=\pi^{-\frac{1-s}{2}}\Gamma\!\left(\frac{1-s}{2}\right)\zeta(1-s);\qquad \text{整函数化：}\quad \xi(s)=\tfrac12 s(s-1)\Lambda_0(s),\ \ \xi(s)=\xi(1-s)."></div>
+    <p>再加上 Hadamard 乘积 $\xi(s)=\frac12\prod_\rho(1-s/\rho)$，我们就有了「零点表」。下一章把这张表翻译成素数计数函数 $J(x)$ 与 $\pit$ 的公式。</p>
+    <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第二章结论一览">
+      <table class="ch1-table"><thead><tr><th>工具</th><th>做了什么</th><th>证明状态</th></tr></thead><tbody>
+        <tr><td>$\Gamma$ 与 Mellin 换元</td><td>把 $n^{-s}$ 变成 $\int t^{s/2-1}\ee^{-\pi n^2t}$</td><td>本章完整证明</td></tr>
+        <tr><td>theta 变换</td><td>把 $t\to0$ 的发散翻成 $t\to\infty$ 的收敛</td><td>结构证明 + 数值实验</td></tr>
+        <tr><td>切开 $t=1$</td><td>得到 $\Lambda_0=\frac{1}{s(s-1)}+\int_1^\infty(\cdots)$</td><td>本章完整证明</td></tr>
+        <tr><td>乘 $s(s-1)$</td><td>消掉极点，得到整函数 $\xi$</td><td>本章完整证明</td></tr>
+        <tr><td>Hadamard 乘积</td><td>按零点分解 $\xi$</td><td>陈述，第三章借用</td></tr>
+      </tbody></table>
+    </div>
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="第二章习题">
+      <details class="ch1-proof"><summary>习题 1 · 补全 §2.4 换元 $u=1/t$ 的指数计算</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $t^{s/2-3/2}=u^{(3-s)/2}$，$\dd t=-\dd u/u^2$，合起来是 $u^{(3-s)/2-2}=u^{(1-s)/2-1}$。注意积分限由 $(0,1]$ 变成 $[1,\infty)$，负号恰好把方向翻回来。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 验证 $\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s(s-1)}$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 通分：$\frac{1}{s-1}-\frac{1}{s}=\frac{s-(s-1)}{s(s-1)}$。并说明为什么推导时要求 $\Ree s&gt;1$，而结果却对所有 $s\ne0,1$ 有意义。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 由 $\xi(s)=\xi(1-s)$ 推出 $\Xi(t)=\xi(\tfrac12+\iu t)$ 是偶函数</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $\Xi(-t)=\xi(\tfrac12-\iu t)=\xi\bigl(1-(\tfrac12+\iu t)\bigr)=\xi(\tfrac12+\iu t)=\Xi(t)$。中间等号用 $1-s$ 当 $s=\tfrac12+\iu t$。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 为什么 $\Gamma$ 的极点不会给 $\xi$ 制造零点？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $\Gamma$ 只有极点、没有零点；$1/\Gamma$ 才有零点。$\xi=\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 里 $\Gamma$ 在分子上，因此它只会「放大」或「抵消」，不会让乘积为 $0$。详见定理 2.4 (iii)。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 若 $\Ree\rho=\tfrac12$，四元组退化成什么？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 设 $\rho=\tfrac12+\iu\gamma$，则 $\bar\rho=\tfrac12-\iu\gamma$、$1-\rho=\tfrac12-\iu\gamma=\bar\rho$、$1-\bar\rho=\rho$。四个点只剩一对共轭点，这正是 RH 的几何含义。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>

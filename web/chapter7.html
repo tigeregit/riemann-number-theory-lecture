@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
+<meta name="description" content="第七章：把欧几里得定理、有限几何和、Möbius 反演与素数定理逐行写成 Lean 可检验的证明，附目标状态变化表与常见坑清单。">
+<title>第七章 · 把初等数论写成可检验的证明</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="chapter1.css">
+<script src="vendor/katex.min.js" defer></script>
+<script src="vendor/auto-render.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="chapter.js" defer></script>
+</head>
+<body data-chapter="7">
+<a class="skip-link" href="#ch-main">跳到正文</a>
+<div id="ch1-progress" aria-hidden="true"></div>
+
+<header class="ch1-header">
+  <div class="ch1-header-inner">
+    <a class="ch1-brand" href="index.html" aria-label="返回总讲义">← 总讲义</a>
+    <nav class="ch1-toc" aria-label="本章目录">
+      <a href="#ch-0">地图</a>
+      <a href="#ch-1">§7.1 欧几里得</a>
+      <a href="#ch-2">§7.2 有限和与积</a>
+      <a href="#ch-3">§7.3 Möbius</a>
+      <a href="#ch-4">§7.4 π(n) 与 PNT</a>
+      <a href="#ch-5">§7.5 常见坑</a>
+      <a href="#ch-6">§7.6 Lean</a>
+      <a href="#ch-7">§7.7 小结</a>
+    </nav>
+    <button type="button" id="ch1-settings-open" class="ch1-icon" aria-label="打开阅读设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="ch-main">
+
+<nav id="chapter-nav" class="ch1-chapters" aria-label="全书章节"></nav>
+
+<section id="ch-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch-title">
+  <p class="ch1-kicker">第七章 · 独立详解版</p>
+  <h1 id="ch-title">把初等数论写成可检验的证明</h1>
+  <p class="ch1-sub">欧几里得定理、有限几何和、Möbius 反演、素数定理，一行一行拆成 Lean 内核能检查的步骤</p>
+  <p class="ch1-lead">前面几章用解析方法数素数，这一章换个角度：把讲义里「显然」「计算可得」「证明思路」跳过的地方全部展开成机器也要逐条核对的步骤。你会看到 $\exists p\ge n$ 这样的存在命题怎样被 <code>refine</code> 拆成更小的目标，有限几何和 $\sum_{k&lt;n}x^k$ 的归纳怎样落到 <code>ring</code>，Möbius 反演怎样变成「卷积逆」，以及素数定理怎样被写成一个类型正确的 <code>example</code>。全章只假设你学过高等数学、线性代数、概率统计；超纲的名词都在 §7.0 给了「用学过的东西怎么理解」的类比，标了「可跳过」的地方不影响主线。</p>
+  <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从欧几里得开始 ↓</a><a class="ch1-btn" href="#ch-6">直接看 Lean →</a></p>
+</section>
+
+<section id="ch-0" class="ch1-section" tabindex="-1" aria-labelledby="s0">
+  <div class="ch1-head"><p class="ch1-kicker">§7.0</p><h2 id="s0">本章地图与预备知识</h2><p class="ch1-deck">先看清整章要拆开哪四个真实文件，再把超纲名词一一安顿好。</p></div>
+  <div class="ch1-prose">
+    <p>全章链条（每一步的目的写在括号里）：把「存在大素数」这个初等命题，经过有限几何和与卷积，一路写成机器能逐条核对的证明。</p>
+    <div class="math display" data-tex="\text{欧几里得：}\ \exists p\ge n\ \text{是素数}\ \xrightarrow{\ \text{有限和}\ }\ \sum_{k&lt;n}x^k=\frac{1-x^n}{1-x}\ \xrightarrow{\ \text{卷积}\ }\ \mu*\mathbf{1}=\varepsilon\ \xrightarrow{\ \pi(n)\ }\ \pi(x)\sim\frac{x}{\log x}\ \xrightarrow{\ \text{Lean 内核}\ }\ \text{可检验的证明}."></div>
+    <p>本章主体真正用到的只有：<strong>整数整除与阶乘、数学归纳法、分配律、有限和的换序、以及「把一句话拆成更小的话」这种逻辑</strong>。凡是超出「高数 + 线代 + 概率统计」的，都在下面这个框里列出并给出类比。</p>
+    <div class="ch1-note">
+      <p><strong>预备知识对照（只假设高数、线代、概率统计；超纲名词都给一个类比）.</strong> 下面每个词在正文第一次出现时都会再标一次 <span class="ch1-tag">可跳过</span>，并说明跳过去不影响本章主线——本章主线只是「把一个初等证明逐行写成机器能检查的步骤」，不依赖这些词的严格定义。</p>
+      <p>· <strong>依赖类型 / 内核（kernel）判定</strong>：Lean 把「命题」当成一种类型，「证明」当成能构造出该类型的项，最后由一小段内核代码逐条核对。类比概率统计：把「随机变量」严格写成「可测函数」，写完之后一切运算都受测度论公理管着；这里则是把「证明」写成受类型规则管着的项。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>战术（tactic）：omega、ring、native_decide、induction</strong>：不是新数学，是固定的解题动作。类比高数：换元、分部积分、通分都是「按固定套路把式子变形」；<code>omega</code> 只做整数线性算术（相当于解不等式组），<code>ring</code> 只做多项式展开（相当于分配律 + 合并同类项），<code>induction</code> 就是数学归纳法。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Dirichlet 卷积 / 算术函数环 / 卷积逆</strong>：两个定义在正整数上的函数用 $(f*g)(n)=\sum_{d\mid n}f(d)g(n/d)$ 相乘。类比线代里的「矩阵乘法」或概率里「两个独立随机变量之和的分布 = 卷积」：都是把两组指标配对求和；「卷积逆」就是找一个 $g$ 使 $f*g=\varepsilon$（$\varepsilon(1)=1$，其余为 $0$），相当于可逆矩阵的逆。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>滤子（Filter）/ atTop / 渐近等价 $\sim$ / IsEquivalent</strong>：「$x$ 充分大以后怎样」的严格说法。类比高数里的数列极限：$x\to\infty$ 就是「对任意 $\varepsilon&gt;0$，存在 $X$，当 $x&gt;X$ 时……」；$\pi(x)\sim x/\log x$ 就是两者之比趋于 $1$。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>拓扑</strong>：给「邻近」「连续」下定义的语言。本章只在 <code>atTop</code> 这个记号里间接碰到，把它当成「$n$ 足够大」的集合族即可，不需要开集、闭集的定义。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Tauberian 定理</strong>：从「某个级数或积分的行为」反推「系数渐近」的一类定理，mathlib 证明素数定理时用到了它。类比概率里「由特征函数在原点附近的行为反推分布尾部」：都是从一个变换后的对象还原原对象；本章只引用结论、不进入证明。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>全纯 / 亚纯 / 留数 / Perron–Mellin 反演 / 一致收敛</strong>：前面章节（第二、三章）处理 $\zeta$ 延拓与显式公式的复分析工具。本章讲初等数论的形式化，完全用不到它们；把它们当成「别处的黑箱」即可。<span class="ch1-tag">可跳过</span></p>
+      <p>· <strong>Stirling 公式 / Hadamard 分解 / 随机矩阵 / 自伴算子 / 群特征 / 二次剩余</strong>：分别是阶乘渐近、整函数按零点分解、零点统计的矩阵模型、希尔伯特空间上的对称算子、有限阿贝尔群上的特征标、模 $p$ 的平方数——都是后面章节或附录里的背景，本章主线一步也不需要。<span class="ch1-tag">可跳过</span></p>
+      <p>换句话说：<strong>本章真正要动手的只有</strong> 整数除法与整除、阶乘、数学归纳法、分配律、以及「把一句话拆成更小的话」这种逻辑。</p>
+    </div>
+    <ul class="ch1-timeline">
+      <li><strong>1737</strong> 欧拉：把素数装进 $\prod_p(1-p^{-s})^{-1}$（第一章）</li>
+      <li><strong>1859</strong> 黎曼：$\zeta$ 的零点决定 $\pi(x)$（第二章）</li>
+      <li><strong>1896</strong> Hadamard、de la Vallée Poussin：首次证明素数定理（第四章）</li>
+      <li><strong>1949</strong> Selberg、Erdős：不用复分析的「初等」证明，说明本章的初等路线并非走不通</li>
+      <li><strong>v4.36</strong> mathlib：把 <code>Nat.isEquivalent_primeCounting</code> 变成内核检查过的定理，本章直接引用</li>
+    </ul>
+    <h3 class="ch1-subhead">符号表（记号 / 定义 / 首次出现）</h3>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第七章符号表">
+    <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
+      <tr><td>$n!$</td><td>$n$ 的阶乘，$n!=1\cdot2\cdots n$</td><td>§7.1</td></tr>
+      <tr><td>$\operatorname{minFac}(m)$</td><td>$m$ 的最小素因子（$m&gt;1$ 时）</td><td>§7.1</td></tr>
+      <tr><td>$p\mid m$</td><td>$p$ 整除 $m$，即 $\exists k,\ m=pk$</td><td>§7.1</td></tr>
+      <tr><td>$\sum_{k&lt;n}x^k$</td><td>有限几何和 $\sum_{k=0}^{n-1}x^k$</td><td>§7.2</td></tr>
+      <tr><td>$(f*g)(n)$</td><td>Dirichlet 卷积 $\sum_{d\mid n}f(d)g(n/d)$</td><td>§7.3</td></tr>
+      <tr><td>$\mu(d)$</td><td>Möbius 函数</td><td>§7.3</td></tr>
+      <tr><td>$\mathbf{1},\ \varepsilon$</td><td>常值函数 $1$ 与卷积单位（$\varepsilon(1)=1$ 其余 $0$）</td><td>§7.3</td></tr>
+      <tr><td>$\pi(n)$</td><td>不超过 $n$ 的素数个数</td><td>§7.4</td></tr>
+      <tr><td>$f\sim g$</td><td>渐近等价 $\lim f/g=1$</td><td>§7.4</td></tr>
+      <tr><td>$\lfloor x\rfloor_+$</td><td>实数 $x$ 的下取整（自然数）</td><td>§7.4</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section id="ch-1" class="ch1-section" tabindex="-1" aria-labelledby="s1">
+  <div class="ch1-head"><p class="ch1-kicker">§7.1</p><h2 id="s1">欧几里得定理：从「显然」到「逐步」</h2><p class="ch1-deck">逐行讲 <code>Euclid.lean</code>：每个「显然」对应哪个库定理，目标状态怎么变。</p></div>
+  <div class="ch1-prose">
+    <p>第一编用解析方法证过素数无穷多。这一节做更初等的版本，而且把它写到机器也能核对的粒度。要证的数学命题是：</p>
+    <div class="math display" data-tex="\forall n\in\N,\ \exists p\ge n,\ p\ \text{是素数}."></div>
+    <p>想法（欧几里得）：取 $p=\operatorname{minFac}(n!+1)$，即 $n!+1$ 的最小素因子，则必有 $p&gt;n$。否则若 $p\le n$，那么 $p$ 既整除 $n!$、又整除 $n!+1$，于是整除两者之差 $1$，而素数不可能整除 $1$。写成 Lean 是：</p>
+    <div class="ch1-code"><pre><code>theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by
+  let p := Nat.minFac (n.factorial + 1)
+  have hpos : 0 &lt; p := Nat.minFac_pos (n.factorial + 1)
+  have hne : n.factorial + 1 ≠ 1 := by
+    have hf : 0 &lt; n.factorial := Nat.factorial_pos n
+    omega
+  have hp : p.Prime := Nat.minFac_prime hne
+  refine ⟨p, ?_, hp⟩
+  by_contra hnot
+  have hpn : p ≤ n := by omega
+  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn
+  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)
+  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ
+  exact hp.not_dvd_one hpdvd_one</code></pre></div>
+    <p>这里的 <code>minFac</code>、<code>Prime</code>、<code>dvd_factorial</code> 都是 mathlib 里具名的定义或定理；<code>omega</code>、<code>ring</code> 这类战术 <span class="ch1-tag">可跳过</span> 只负责把整数线性算术和多项式恒等式算掉，跳过它们的内部实现并不影响本章主线——主线是「哪一步引用了哪条库定理」。</p>
+    <h3>目标状态怎么变（完整表）</h3>
+    <p>把 <code>euclid</code> 的 <code>by</code> 块逐条放进 InfoView，会看到下面这条链。每一行都对应上面代码里的一行，括号里写明用的是哪条库定理：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="euclid 目标状态变化表">
+    <table class="ch1-table"><thead><tr><th>战术</th><th>之后的目标 / 说明</th></tr></thead><tbody>
+      <tr><td><code>let p := ...</code></td><td>上下文多出 <code>p := Nat.minFac (n.factorial + 1)</code></td></tr>
+      <tr><td><code>have hp : p.Prime</code></td><td>由 <code>Nat.minFac_prime hne</code> 得到；<code>hne</code> 用 <code>Nat.factorial_pos</code> + <code>omega</code> 证出</td></tr>
+      <tr><td><code>refine ⟨p, ?_, hp⟩</code></td><td>只剩一个目标 <code>⊢ n ≤ p</code></td></tr>
+      <tr><td><code>by_contra hnot</code></td><td>上下文多 <code>hnot : ¬ n ≤ p</code>，目标 <code>⊢ False</code></td></tr>
+      <tr><td><code>have hpn : p ≤ n := by omega</code></td><td><code>omega</code> 从 <code>¬ n ≤ p</code> 推出 <code>p ≤ n</code></td></tr>
+      <tr><td><code>hpdvd_fact</code></td><td><code>Nat.dvd_factorial hpos hpn</code>：$0&lt;p$ 且 $p\le n$ $\Rightarrow$ $p\mid n!$</td></tr>
+      <tr><td><code>hpdvd_succ</code></td><td><code>Nat.minFac_dvd</code>：$p\mid n!+1$</td></tr>
+      <tr><td><code>hpdvd_one</code></td><td><code>(Nat.dvd_add_iff_right hpdvd_fact).2</code>：由上面两条得 $p\mid 1$</td></tr>
+      <tr><td><code>exact hp.not_dvd_one ...</code></td><td><code>Nat.Prime.not_dvd_one</code>：素因子不整除 $1$，矛盾</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <details class="ch1-proof" open><summary>展开完整证明：为什么 $p&gt;n$（把「显然」逐步拆开）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（候选）.</strong> 令 $m=n!+1$，$p=\operatorname{minFac}(m)$。<code>minFac</code> 的定义是「$m$ 的大于等于 $2$ 的最小因子」，由 <code>Nat.minFac_dvd</code> 立刻有 $p\mid m$。这一步只用到阶乘与整除的定义。</p>
+      <div class="math display" data-tex="m=n!+1,\qquad p=\operatorname{minFac}(m)\ \Longrightarrow\ p\mid m."></div>
+      <p><strong>第 2 步（$p$ 真是素数）.</strong> $n!\ge1$（对 $n\ge0$ 用归纳：$0!=1$，$(n+1)!=(n+1)\,n!\ge n!\ge1$），所以 $m=n!+1\ge2$，即 $m\ne1$。库定理 <code>Nat.minFac_prime</code> 说：若 $m\ne1$，则 $\operatorname{minFac}(m)$ 是素数。这正是把「最小因子必为素数」这句常识变成可查引用。</p>
+      <div class="math display" data-tex="n!\ge 1\ \Longrightarrow\ m=n!+1\ge 2\ \Longrightarrow\ m\ne 1\ \Longrightarrow\ p\ \text{是素数}."></div>
+      <p>其中 $n!\ge1$ 的归纳：$0!=1$；设 $n!\ge1$，则 $(n+1)!=(n+1)\cdot n!\ge 1\cdot 1=1$。用的是<strong>归纳法</strong>与 $n+1\ge1$。</p>
+      <p><strong>第 3 步（反设）.</strong> 要证 $n\le p$。用反证法（<code>by_contra</code>）：假设 $\neg(n\le p)$，在自然数上这等价于 $p+1\le n$，于是 $p\le n$；<code>omega</code> 把这句线性算术算掉。</p>
+      <div class="math display" data-tex="\neg(n\le p)\ \Longleftrightarrow\ p+1\le n\ \Longrightarrow\ p\le n."></div>
+      <p><strong>第 4 步（$p\mid n!$）.</strong> 因为 $p\le n$ 且 $0&lt;p$，而 $n!=1\cdot2\cdots n$ 里含有因子 $p$，所以 $p\mid n!$。库定理 <code>Nat.dvd_factorial hpos hpn</code> 把这句话打包了。逐步看：$n!=p\cdot\bigl(1\cdot2\cdots(p-1)\cdot(p+1)\cdots n\bigr)$，用的是<strong>乘法结合律与交换律</strong>。</p>
+      <div class="math display" data-tex="n!=1\cdot2\cdots n=p\cdot\Bigl(\prod_{1\le j\le n,\ j\ne p}j\Bigr)\ \Longrightarrow\ p\mid n!."></div>
+      <p><strong>第 5 步（$p\mid 1$）.</strong> 由第 1 步 $p\mid n!+1$ 与第 4 步 $p\mid n!$，用整除的减法引理（下面单独证）得 $p\mid(n!+1)-n!=1$。</p>
+      <div class="math display" data-tex="p\mid(n!+1),\ p\mid n!\ \Longrightarrow\ p\mid\bigl[(n!+1)-n!\bigr]=1."></div>
+      <p><strong>第 6 步（矛盾）.</strong> 素数 $p\ge2$，而 $p\mid1$ 意味着存在 $k$ 使 $1=pk\ge2k\ge2$，即 $1\ge2$，矛盾。库定理 <code>Nat.Prime.not_dvd_one</code> 就是这条。于是反设不成立，$n\le p$ 得证，进而 $\exists p\ge n$ 为素数。$\square$</p>
+      <div class="math display" data-tex="p\mid 1\ \Rightarrow\ \exists k,\ 1=p k\ge 2 k\ge 2\ \Rightarrow\ 1\ge 2\ (\text{矛盾})."></div>
+      <p>回头看：讲义里「取最小素因子，则显然 $p&gt;n$」这一句，被拆成了「阶乘归纳 → 整除定义 → 减法引理 → 素数不整除 $1$」四段，每段都能在纸上验算。<strong>跳过 <code>omega</code> 的内部，不影响这条主线。</strong></p>
+    </div></details>
+    <details class="ch1-proof" open><summary>展开完整证明：整除减法引理 $p\mid a,\ p\mid a+b\ \Rightarrow\ p\mid b$</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> 若 $p\mid a$ 且 $p\mid a+b$，则 $p\mid b$。</p>
+      <p><strong>第 1 步（写出整除的定义）.</strong> $p\mid a$ 表示 $\exists u,\ a=pu$；$p\mid a+b$ 表示 $\exists v,\ a+b=pv$。用的是整除的定义（把「$\mid$」翻译成等式）。</p>
+      <div class="math display" data-tex="a=p u,\qquad a+b=p v."></div>
+      <p><strong>第 2 步（相减）.</strong> 把两式相减：$b=(a+b)-a=pv-pu=p(v-u)$。用的是<strong>分配律</strong>（提取公因子 $p$）与等式两边同时减去 $a$。</p>
+      <div class="math display" data-tex="b=(a+b)-a=pv-pu=p\,(v-u)."></div>
+      <p><strong>第 3 步（回到定义）.</strong> $v-u$ 是整数，故存在 $w=v-u$ 使 $b=pw$，即 $p\mid b$。$\square$</p>
+      <p>把 $a=n!$、$b=1$ 代入，就得到上面第 5 步。mathlib 里对应的就是 <code>Nat.dvd_add_iff_right hpdvd_fact</code>：它把「$p\mid a$」当作已知，给出「$p\mid a+b\iff p\mid b$」。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>三个值得停下来的点.</strong> ① 每个「显然」都对应一个具名库定理（<code>Nat.factorial_pos</code>、<code>Nat.dvd_factorial</code>、<code>Nat.minFac_prime</code>、<code>Nat.Prime.not_dvd_one</code>）；形式化把「数学常识」变成「可查的引用」。② <code>omega</code> 只负责线性算术（把 $\neg(n\le p)$ 变成 $p\le n$），<strong>整除推理仍由人选择正确引理</strong>——战术替你算，不替你想。③ 文件末尾的 <code>euclid_library</code> 直接调用 <code>Nat.exists_infinite_primes</code>，是 mathlib 自己的版本，思路几乎相同；先自己写一遍，再对照库，是最好的学法。</p></div>
+  </div>
+
+<script type="application/json" id="step-data">
+[{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":1,"goal":"⊢ ∃ p : ℕ, n ≤ p ∧ p.Prime","ctx":"n : ℕ\np := Nat.minFac (n.factorial + 1)"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":6,"goal":"⊢ ∃ p : ℕ, n ≤ p ∧ p.Prime","ctx":"hp : p.Prime（Nat.minFac_prime hne；hne 由 Nat.factorial_pos + omega 证出）"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":7,"goal":"⊢ n ≤ p","ctx":"hp : p.Prime；p := Nat.minFac (n.factorial + 1)"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":8,"goal":"⊢ False","ctx":"hnot : ¬ n ≤ p（反设 p 不大于 n）"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":9,"goal":"⊢ False","ctx":"hpn : p ≤ n（omega 把 ¬ n ≤ p 变成 p ≤ n）"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":10,"goal":"⊢ False","ctx":"hpdvd_fact : p ∣ n.factorial（Nat.dvd_factorial hpos hpn）"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":11,"goal":"⊢ False","ctx":"hpdvd_succ : p ∣ n.factorial + 1（Nat.minFac_dvd）"},{"lines":["theorem euclid (n : ℕ) : ∃ p : ℕ, n ≤ p ∧ p.Prime := by","  let p := Nat.minFac (n.factorial + 1)","  have hpos : 0 \u003c p := Nat.minFac_pos (n.factorial + 1)","  have hne : n.factorial + 1 ≠ 1 := by","    have hf : 0 \u003c n.factorial := Nat.factorial_pos n","    omega","  have hp : p.Prime := Nat.minFac_prime hne","  refine ⟨p, ?_, hp⟩","  by_contra hnot","  have hpn : p ≤ n := by omega","  have hpdvd_fact : p ∣ n.factorial := Nat.dvd_factorial hpos hpn","  have hpdvd_succ : p ∣ n.factorial + 1 := Nat.minFac_dvd (n.factorial + 1)","  have hpdvd_one : p ∣ 1 := (Nat.dvd_add_iff_right hpdvd_fact).2 hpdvd_succ","  exact hp.not_dvd_one hpdvd_one"],"active":13,"goal":"（目标已消掉：由 False 得证）","ctx":"hpdvd_one : p ∣ 1；hp.not_dvd_one hpdvd_one : False"}]
+</script>
+  <h3 class="ch1-subhead">交互 · 逐战术拆解 …</h3>
+  <div class="ch1-lab" aria-labelledby="stepTitle">
+    <h4 id="stepTitle">按「下一步」观察目标状态（goal state）怎样被消掉</h4>
+    <div class="ch1-stepper">
+      <div class="ch1-step-code"><pre id="ch-step-src"></pre></div>
+      <div class="ch1-step-state" aria-live="polite">
+        <div class="ch1-state-label">当前目标</div><pre id="ch-step-goal"></pre>
+        <div class="ch1-state-label">上下文</div><pre id="ch-step-ctx"></pre>
+      </div>
+    </div>
+    <div class="ch1-step-buttons">
+      <button type="button" class="ch1-btn small" id="ch-step-prev" disabled>← 上一步</button>
+      <span id="ch-step-count">1 / N</span>
+      <button type="button" class="ch1-btn small primary" id="ch-step-next">下一步 →</button>
+    </div>
+  </div>
+</section>
+
+<section id="ch-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
+  <div class="ch1-head"><p class="ch1-kicker">§7.2</p><h2 id="s2">有限和与有限积：欧拉乘积的「胚胎」</h2><p class="ch1-deck">把 <code>geom_sum_mul</code> 的归纳逐步展开，讲清 <code>eq_div_iff</code> 为什么要 <code>hx</code>。</p></div>
+  <div class="ch1-prose">
+    <p>第一章的欧拉乘积是无穷乘积。在 Lean 里要陈述它，先得会把「有限个几何级数相乘」说清楚。核心恒等式是：</p>
+    <div class="math display" data-tex="\Bigl(\sum_{k&lt;n}x^k\Bigr)(1-x)=1-x^n."></div>
+    <p>这里 $x$ 取有理数 $\Q$（或任何交换环），$n$ 是自然数，$\sum_{k&lt;n}$ 是 <code>Finset.range n</code> 上的有限和——每一项都写得出，没有收敛问题。</p>
+    <div class="ch1-code"><pre><code>theorem geom_sum_mul (x : ℚ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+      rw [Finset.sum_range_succ, add_mul, ih]
+      ring</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：geom_sum_mul 的归纳（sum_range_succ + rw[ih] + ring）</summary><div class="ch1-proof-body">
+      <p><strong>命题.</strong> 对一切 $n\in\N$，记 $S_n=\sum_{k&lt;n}x^k$，要证 $S_n(1-x)=1-x^n$。方法是<strong>对 $n$ 做数学归纳法</strong>。</p>
+      <p><strong>基例 $n=0$.</strong> <code>Finset.range 0</code> 是空集，故 $S_0=0$；而 $x^0=1$。于是</p>
+      <div class="math display" data-tex="S_0(1-x)=0\cdot(1-x)=0=1-1=1-x^0."></div>
+      <p>这正是代码里 <code>| zero =&gt; simp</code> 干的事：<code>simp</code> 把空和与 $x^0$ 化简掉。</p>
+      <p><strong>归纳假设.</strong> 设对某个 $n$ 已有 $S_n(1-x)=1-x^n$（代码里的 <code>ih</code>）。</p>
+      <p><strong>归纳步：拆掉最后一项.</strong> 库定理 <code>Finset.sum_range_succ</code> 说</p>
+      <div class="math display" data-tex="S_{n+1}=\sum_{k&lt;n+1}x^k=\Bigl(\sum_{k&lt;n}x^k\Bigr)+x^n=S_n+x^n."></div>
+      <p>这一步只是「把前 $n$ 项与第 $n$ 项分开」，用的是<strong>有限和的定义</strong>。</p>
+      <p><strong>归纳步：乘 $(1-x)$ 并分配.</strong> 两边乘 $(1-x)$，用<strong>分配律</strong> <code>add_mul</code>：</p>
+      <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^n)(1-x)=S_n(1-x)+x^n(1-x)."></div>
+      <p><strong>归纳步：代入归纳假设.</strong> <code>rw [ih]</code> 把 $S_n(1-x)$ 换成 $1-x^n$：</p>
+      <div class="math display" data-tex="S_{n+1}(1-x)=(1-x^n)+x^n(1-x)."></div>
+      <p><strong>归纳步：ring 收尾.</strong> 把 $x^n(1-x)=x^n-x^{n+1}$ 代进去（仍是分配律），再合并同类项：</p>
+      <div class="math display" data-tex="(1-x^n)+(x^n-x^{n+1})=1-x^n+x^n-x^{n+1}=1-x^{n+1}."></div>
+      <p>这正是 <code>ring</code> 做的事：把式子展开成多项式、合并同类项。于是 $S_{n+1}(1-x)=1-x^{n+1}$，归纳完成。$\square$</p>
+      <p>把这几步倒过来看，<code>rw [Finset.sum_range_succ, add_mul, ih]</code> 一行里塞了三件事：拆最后一项、分配律、代入归纳假设；最后 <code>ring</code> 把纯代数算完。<strong>整个证明只用归纳法、分配律、幂的运算法则</strong>，没有分析。</p>
+    </div></details>
+    <h3>把和写成闭式：eq_div_iff 为什么需要 hx</h3>
+    <div class="math display" data-tex="\sum_{k&lt;n}x^k=\frac{1-x^n}{1-x}."></div>
+    <div class="ch1-code"><pre><code>theorem geom_sum_eq (x : ℚ) (n : ℕ) (hx : 1 - x ≠ 0) :
+    (∑ k ∈ Finset.range n, x ^ k) = (1 - x ^ n) / (1 - x) := by
+  exact (eq_div_iff hx).2 (geom_sum_mul x n)</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么分母不为零是必须提供的参数</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> 由 $S_n(1-x)=1-x^n$ 推出 $S_n=(1-x^n)/(1-x)$。</p>
+      <p><strong>第 1 步（把除法翻译成乘法）.</strong> 在有理数里，$A=B/C$ 等价于 $A\cdot C=B$，<strong>但前提是 $C\ne0$</strong>——否则 $B/C$ 没有定义，等价式不成立。这里 $C=1-x$。库定理 <code>eq_div_iff hx</code> 正是这条等价，且要求传入 $hx:1-x\ne0$。</p>
+      <div class="math display" data-tex="S_n=\frac{1-x^n}{1-x}\ \Longleftrightarrow\ S_n\,(1-x)=1-x^n\qquad(\text{要求 }1-x\ne0)."></div>
+      <p><strong>第 2 步（验证等价式右边）.</strong> 右边恰好是 <code>geom_sum_mul x n</code> 已经证过的恒等式，于是 <code>(eq_div_iff hx).2 (geom_sum_mul x n)</code> 直接得到结论。用的是<strong>等价命题的反向代入</strong>（$\Leftarrow$ 方向）。</p>
+      <p><strong>第 3 步（为什么纸面上「显然 $x\ne1$」不够）.</strong> 纸面上常写「显然 $x\ne1$」，机器里除法对全体 $x$ 都有定义（Lean 里 $a/0=0$ 是被定义好的），所以若不把 $1-x\ne0$ 写成显式参数 <code>hx</code>，<code>eq_div_iff</code> 这一步就无法通过类型检查。换句话说，<strong>纸面省略的前提，机器逼你写出来</strong>。</p>
+      <div class="math display" data-tex="x=1\ \Longrightarrow\ 1-x=0\ \Longrightarrow\ \frac{1-x^n}{1-x}=\frac{0}{0}\ (\text{无定义});\quad\text{此时 }S_n=n\ne\text{右端}."></div>
+      <p>例如 $x=1$ 时左边 $S_n=n$，右边是 $0/0$；只有补上 $hx$ 才把这种退化情形排除。$\square$</p>
+    </div></details>
+    <h3>计算验证：{2,3,5} 上的有限欧拉乘积</h3>
+    <p>两个 <code>example</code> 用 <code>native_decide</code> 直接把 $\prod_{p\in\{2,3,5\}}(1+\frac1p)$ 与 $\sum_{d\mid30}\frac1d$ 算出来比较：</p>
+    <div class="ch1-code"><pre><code>example :
+    (∏ p ∈ ({2, 3, 5} : Finset ℕ), eulerFactor 1 (1 / (p : ℚ)))
+      = ∑ d ∈ Nat.divisors 30, (1 : ℚ) / d := by
+  native_decide</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：展开乘积 = 对因子求和（分配律 + 算术基本定理）</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> $\prod_{p\in\{2,3,5\}}\bigl(1+\frac1p\bigr)=\sum_{d\mid30}\frac1d$。</p>
+      <p><strong>第 1 步（展开乘积）.</strong> 用<strong>分配律</strong>：从每个括号里选 $\frac1p$ 或 $1$，把所有选法加起来：</p>
+      <div class="math display" data-tex="\prod_{p\in P}\Bigl(1+\frac1p\Bigr)=\sum_{S\subseteq P}\ \prod_{p\in S}\frac1p\qquad(P=\{2,3,5\})."></div>
+      <p>$P$ 有 $3$ 个元素，故共有 $2^3=8$ 种选法，对应 $8$ 个乘积。</p>
+      <p><strong>第 2 步（把选法对应到因子）.</strong> 每个子集 $S$ 给出 $d_S=\prod_{p\in S}p$，它是 $30=2\cdot3\cdot5$ 的一个因子；<strong>算术基本定理</strong>（每个整数的素因子分解唯一）保证 $S\mapsto d_S$ 是 $\{2,3,5\}$ 的子集与 $30$ 的因子之间的一一对应。用的仍是「唯一分解」这一初等事实。</p>
+      <div class="math display" data-tex="\prod_{p\in S}\frac1p=\frac1{d_S},\qquad \{d_S\}=\{1,2,3,5,6,10,15,30\}=\text{30 的因子}."></div>
+      <p><strong>第 3 步（两边都算出来）.</strong> 左边：</p>
+      <div class="math display" data-tex="\Bigl(1+\frac12\Bigr)\Bigl(1+\frac13\Bigr)\Bigl(1+\frac15\Bigr)=\frac32\cdot\frac43\cdot\frac65=\frac{12}{5}."></div>
+      <p>右边（通分到 $30$）：</p>
+      <div class="math display" data-tex="1+\frac12+\frac13+\frac15+\frac16+\frac1{10}+\frac1{15}+\frac1{30}=\frac{30+15+10+6+5+3+2+1}{30}=\frac{72}{30}=\frac{12}{5}."></div>
+      <p>两边相等。代码里 <code>native_decide</code> 让内核把这两串有理数直接算出来比对，不需要人写这八行通分。<strong>跳过 <code>native_decide</code> 的实现细节不影响主线</strong>，主线是「展开乘积 = 对因子求和」这个有限缩影，它正是第一章欧拉乘积的胚胎。$\square$</p>
+    </div></details>
+    <div class="ch1-note warn"><p><strong>一个必须记住的语法细节.</strong> mathlib v4.36 里大算子用<strong>成员关系</strong>绑定：<code>∑ k ∈ Finset.range n, f k</code> 与 <code>∏ p ∈ P, g p</code>。旧教程常见的 <code>∑ k in s, ...</code> 在本版本<strong>不能</strong>解析。同理 <code>atTop</code>、<code>π</code>、<code>μ</code>、<code>ζ</code>、<code>~[atTop]</code> 分别需要 <code>open Filter</code>、<code>open scoped Nat.Prime</code>、<code>open scoped ArithmeticFunction.Moebius</code>、<code>open scoped zeta</code>、<code>open Asymptotics</code>。忘记开 scope 是初学者最常见的报错来源；§7.5 会把这些坑列成表。</p></div>
+  </div>
+  <h3 class="ch1-subhead">动手实验 A · 有限几何和的部分和与闭式解</h3>
+  <div class="ch1-lab" data-lab="geom-sum" aria-labelledby="labG">
+    <h4 id="labG">拖动 $x$ 与项数 $n$，比较 $\sum_{k&lt;n}x^k$ 与 $(1-x^n)/(1-x)$</h4>
+    <p class="ch1-labnote">蓝线是部分和随项数的变化，红色虚线是闭式解 $1/(1-x)$ 的极限；右端读数给出 $\sum_{k&lt;n}x^k$ 与 $(1-x^n)/(1-x)$ 的差，应约为 $0$。这正是 <code>geom_sum_eq</code> 的数值版：只要 $x\ne1$，两者恒等。</p>
+  </div>
+</section>
+
+<section id="ch-3" class="ch1-section" tabindex="-1" aria-labelledby="s3">
+  <div class="ch1-head"><p class="ch1-kicker">§7.3</p><h2 id="s3">Möbius 反演：把「卷积逆」讲透</h2><p class="ch1-deck">卷积逆、divisorsAntidiagonal、以及讲义里「结构证明」跳过的每一步。</p></div>
+  <div class="ch1-prose">
+    <p>第一编用 $\sum_{d\mid n}\mu(d)=[n=1]$ 把 $J$ 变回 $\pi$。mathlib 把这类恒等式放进 <code>ArithmeticFunction</code>（算术函数环，乘法是 Dirichlet 卷积）。先约定记号：</p>
+    <div class="math display" data-tex="(f*g)(n)=\sum_{d\mid n}f(d)\,g\!\left(\frac nd\right),\qquad \mathbf{1}(n)=1,\qquad \varepsilon(n)=[\,n=1\,]."></div>
+    <p>这三个名字 <span class="ch1-tag">可跳过</span>（Dirichlet 卷积 / 算术函数环 / 卷积逆）在 §7.0 已经给过类比：把它当成「把两组因子配对求和」的乘法，$\varepsilon$ 是它的单位元；<strong>跳过这些名词的严格定义不影响本章主线</strong>，主线只是下面这几条可以逐项验算的恒等式。</p>
+    <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=[\,n=1\,],\qquad \mu*\mathbf{1}=\varepsilon."></div>
+    <div class="ch1-code"><pre><code>open scoped BigOperators ArithmeticFunction.Moebius
+open ArithmeticFunction
+
+#check moebius_mul_coe_zeta
+#check sum_eq_iff_sum_smul_moebius_eq
+
+example : (μ * (ArithmeticFunction.zeta : ArithmeticFunction ℤ)) = 1 :=
+  moebius_mul_coe_zeta
+
+example {f g : ℕ → ℤ} :
+    (∀ n &gt; 0, ∑ i ∈ n.divisors, f i = g n) ↔
+      (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
+  ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\mu*\mathbf{1}=\varepsilon$，即 $\sum_{d\mid n}\mu(d)=[n=1]$</summary><div class="ch1-proof-body">
+      <p><strong>先列出 $\mu$ 的取值.</strong> $\mu(1)=1$；若 $p$ 是素数，$\mu(p)=-1$；若 $n$ 含平方因子 $p^2\mid n$，$\mu(n)=0$；一般地 $\mu$ 是积性函数（$\gcd(a,b)=1\Rightarrow\mu(ab)=\mu(a)\mu(b)$）。这些取值由 <code>moebius_apply_one</code>、<code>moebius_apply_prime</code> 等库定理给出，其中 <code>Squarefree</code>（无平方因子）是定义的一部分。</p>
+      <p><strong>第 1 步（把求和拆成每个素数）.</strong> 设 $n&gt;1$，由<strong>算术基本定理</strong>写成 $n=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1$，$a_i\ge1$）。$n$ 的因子 $d$ 形如 $p_1^{b_1}\cdots p_r^{b_r}$，$0\le b_i\le a_i$。</p>
+      <div class="math display" data-tex="n=\prod_{i=1}^{r}p_i^{a_i},\qquad d=\prod_{i=1}^{r}p_i^{b_i}\ (0\le b_i\le a_i)."></div>
+      <p><strong>第 2 步（积性把和变成乘积）.</strong> 由 $\mu$ 的积性，$\mu(d)=\prod_i\mu(p_i^{b_i})$；而 $b_i\ge2$ 时 $\mu(p_i^{b_i})=0$，所以只有 $b_i\in\{0,1\}$ 的项留下。于是</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\prod_{i=1}^{r}\Bigl(\mu(1)+\mu(p_i)+\mu(p_i^2)+\cdots\Bigr)=\prod_{i=1}^{r}(1-1+0+\cdots)=\prod_{i=1}^{r}0=0."></div>
+      <p>用的是<strong>乘法分配律</strong>把 $\sum_{b_1,\dots,b_r}\prod_i\mu(p_i^{b_i})$ 拆成 $\prod_i\sum_{b_i}\mu(p_i^{b_i})$，以及 $\mu(p)=-1$、$\mu(p^k)=0\ (k\ge2)$。</p>
+      <p><strong>第 3 步（$n=1$ 的情形）.</strong> $n=1$ 时只有一个因子 $d=1$，$\mu(1)=1$，故和为 $1$。合起来正是 $[\,n=1\,]$，也就是 $\mu*\mathbf{1}=\varepsilon$：$\mu$ 是常值函数 $\mathbf{1}$ 的<strong>卷积逆</strong>。$\square$</p>
+    </div></details>
+    <h3>反演定理本身：为什么用 divisorsAntidiagonal</h3>
+    <div class="math display" data-tex="g(n)=\sum_{d\mid n}f(d)\quad\Longleftrightarrow\quad f(n)=\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right)."></div>
+    <p><code>sum_eq_iff_sum_smul_moebius_eq</code> 用 <code>n.divisorsAntidiagonal</code>（因子对 $(d,\,n/d)$）而不是单边求和，是为了把 $d$ 与 $n/d$ <strong>同时</strong>摆进式子里；这正好对应卷积 $(f*g)(n)$ 的定义。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：Möbius 反演（代入 + 交换求和顺序 + 卷积）</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> 若对所有 $n&gt;0$ 有 $g(n)=\sum_{d\mid n}f(d)$，则 $f(n)=\sum_{d\mid n}\mu(d)g(n/d)$；反向同理。</p>
+      <p><strong>第 1 步（把 $g$ 的定义代进去）.</strong> 把 $g(n/d)=\sum_{e\mid n/d}f(e)$ 代入右端：</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right)=\sum_{d\mid n}\mu(d)\sum_{e\mid n/d}f(e)."></div>
+      <p><strong>第 2 步（交换两个有限求和的顺序）.</strong> 条件「$d\mid n$ 且 $e\mid n/d$」等价于「$de\mid n$」（因为 $n/d=e\cdot(n/(de))$ 是整数）。把求和变量从 $(d,e)$ 换成「配对 $(d,e)$ 使 $de\mid n$」，用的是<strong>有限和换序</strong>（Fubini，有限情形只是加法交换律与结合律）：</p>
+      <div class="math display" data-tex="=\sum_{de\mid n}\mu(d)\,f(e)=\sum_{e\mid n}f(e)\sum_{d\mid n/e}\mu(d)."></div>
+      <p><strong>第 3 步（用上一节的 delta 恒等式）.</strong> 内层 $\sum_{d\mid n/e}\mu(d)=[\,n/e=1\,]$，只有 $e=n$ 时等于 $1$，其余为 $0$。于是</p>
+      <div class="math display" data-tex="=\sum_{e\mid n}f(e)\,[\,e=n\,]=f(n)."></div>
+      <p>这正是右端。反向（由 $f$ 的公式推回 $g$ 的公式）完全对称：把 $f(n/d)=\sum_{e\mid n/d}\mu(e)g(n/(de))$ 代入 $g(n)=\sum_{d\mid n}f(d)$，再用一次 $\sum\mu=[\,\cdot=1\,]$ 把内层压成 $\mu$ 与 $\mathbf{1}$ 的卷积 $=\varepsilon$。</p>
+      <p>整段只用了<strong>代入、交换有限求和顺序、以及刚证过的 $\sum_{d\mid m}\mu(d)=[m=1]$</strong>。代码里的 <code>n.divisorsAntidiagonal</code> 就是把「$de=n$ 的因子对」直接列出来，免得手写换元；<code>μ x.1 • g x.2</code> 里的 <code>x.1</code>、<code>x.2</code> 就是 $d$ 与 $n/d$。$\square$</p>
+    </div></details>
+    <h3>练习：$\sum_{d\mid12}\mu(d)=0$</h3>
+    <details class="ch1-proof" open><summary>展开完整证明：把 $\sum_{d\mid12}\mu(d)$ 逐项算出来</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（列出 12 的因子）.</strong> $12=2^2\cdot3$，因子为 $1,2,3,4,6,12$。</p>
+      <p><strong>第 2 步（逐个算 $\mu$）.</strong> 用 $\mu(p)=-1$、含平方因子则为 $0$、以及积性：</p>
+      <div class="math display" data-tex="\mu(1)=1,\ \mu(2)=-1,\ \mu(3)=-1,\ \mu(4)=0,\ \mu(6)=1,\ \mu(12)=0."></div>
+      <p>逐个说明：$\mu(2)=\mu(3)=-1$（素数）；$\mu(4)=0$（$2^2\mid4$）；$\mu(6)=\mu(2)\mu(3)=(-1)(-1)=1$（积性，且不含平方因子）；$\mu(12)=0$（$2^2\mid12$）。</p>
+      <p><strong>第 3 步（相加）.</strong></p>
+      <div class="math display" data-tex="\sum_{d\mid12}\mu(d)=1+(-1)+(-1)+0+1+0=0."></div>
+      <p>与 $\mu*\mathbf{1}=\varepsilon$ 在 $12&gt;1$ 时给出 $0$ 一致。代码里把 <code>sorry</code> 换成 <code>by native_decide</code> 即可让内核逐个算这些 $\mu$ 值；<strong>跳过 <code>native_decide</code> 的实现不影响主线</strong>，主线是上面三步的逐项验算。$\square$</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="ch-4" class="ch1-section" tabindex="-1" aria-labelledby="s4">
+  <div class="ch1-head"><p class="ch1-kicker">§7.4</p><h2 id="s4">素数计数函数与素数定理的「陈述」</h2><p class="ch1-deck">定义 / 已证定理 / 自己小引理三层，primeCounting_le 完整证明，~[atTop] 读法。</p></div>
+  <div class="ch1-prose">
+    <p><strong>定义.</strong> $\pi(n)$ 是不超过 $n$ 的素数个数：</p>
+    <div class="math display" data-tex="\pi(n)=\bigl|\{\,p\le n:\ p\ \text{是素数}\,\}\bigr|."></div>
+    <p>这里用了 §7.0 约定的集合基数写法 $\bigl|\{\cdots\}\bigr|$。文件 <code>PrimeCounting.lean</code> 里第一次同时出现三类不同层次的东西，值得分清楚：</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="素数计数函数三层">
+    <table class="ch1-table"><thead><tr><th>层次</th><th>例子</th></tr></thead><tbody>
+      <tr><td><strong>定义</strong></td><td><code>Nat.primeCounting</code>：不超过 $n$ 的素数个数，记作 <code>π n</code></td></tr>
+      <tr><td><strong>已证定理</strong></td><td><code>Nat.monotone_primeCounting</code>、<code>Nat.tendsto_primeCounting</code>、<code>Nat.isEquivalent_primeCounting</code></td></tr>
+      <tr><td><strong>我们自己的小引理</strong></td><td><code>primeCounting_le</code>：$\pi(n)\le n$，把 $\pi$ 换成 <code>Finset.card</code> 再比较</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>小引理 primeCounting_le 的完整证明</h3>
+    <div class="math display" data-tex="\pi(n)\le n."></div>
+    <div class="ch1-code"><pre><code>theorem primeCounting_le (n : ℕ) : π n ≤ n := by
+  rw [← Nat.primesLE_card_eq_primeCounting]
+  calc
+    (Nat.primesLE n).card ≤ (Finset.Icc 2 n).card := Finset.card_le_card (by
+      intro p hp
+      exact Finset.mem_Icc.mpr
+        ⟨Nat.two_le_of_mem_primesLE hp, Nat.le_of_mem_primesLE hp⟩)
+    _ ≤ n := by simp</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：$\pi(n)\le n$（card 比较 + 夹逼）</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> $\pi(n)\le n$。直观：不超过 $n$ 的素数都是 $2,3,\dots,n$ 里的数，一共最多 $n-1&lt;n$ 个。下面把它写成逐步可查的不等式链。</p>
+      <p><strong>第 1 步（把 $\pi$ 换成集合的基数）.</strong> 库定理 <code>Nat.primesLE_card_eq_primeCounting</code> 说 $\pi(n)=(\text{primesLE }n).\text{card}$，其中 <code>primesLE n</code> 是「不超过 $n$ 的素数」这个有限集。<code>rw [← ...]</code> 把目标里的 $\pi(n)$ 换成 <code>card</code>。</p>
+      <div class="math display" data-tex="\pi(n)=\bigl|\{\,p\le n:\ p\ \text{素数}\,\}\bigr|=(\mathrm{primesLE}\ n).\mathrm{card}."></div>
+      <p><strong>第 2 步（集合包含）.</strong> 每个 $p\in\mathrm{primesLE}\ n$ 满足 $2\le p$（素数至少为 $2$，库定理 <code>Nat.two_le_of_mem_primesLE</code>）与 $p\le n$（<code>Nat.le_of_mem_primesLE</code>），即 $p\in\{2,3,\dots,n\}=\mathrm{Icc}\ 2\ n$。于是</p>
+      <div class="math display" data-tex="\mathrm{primesLE}\ n\ \subseteq\ \mathrm{Icc}\ 2\ n=\{2,3,\dots,n\}."></div>
+      <p><strong>第 3 步（基数单调）.</strong> 有限集包含关系下基数不减（<code>Finset.card_le_card</code>）：</p>
+      <div class="math display" data-tex="(\mathrm{primesLE}\ n).\mathrm{card}\ \le\ (\mathrm{Icc}\ 2\ n).\mathrm{card}=n-1."></div>
+      <p>这里 $(\mathrm{Icc}\ 2\ n).\mathrm{card}=n-1$ 是「从 $2$ 数到 $n$ 共 $n-1$ 个整数」，<code>simp</code> 直接算掉。</p>
+      <p><strong>第 4 步（夹逼到 $n$）.</strong> $n-1\le n$，与第 1、3 步连起来：</p>
+      <div class="math display" data-tex="\pi(n)=(\mathrm{primesLE}\ n).\mathrm{card}\le n-1\le n."></div>
+      <p>用的是<strong>夹逼 / 传递性</strong>（$\le$ 的传递）。证毕 $\square$。整条链只用了集合包含、基数定义、以及 $2\le p\le n$ 这两个由素数定义直接给出的不等式。</p>
+    </div></details>
+    <h3>素数定理：只「陈述」，不假装证明</h3>
+    <div class="math display" data-tex="\pi(x)\sim\frac{x}{\log x}\qquad(x\to\infty),\qquad f\sim g\ \Longleftrightarrow\ \lim_{x\to\infty}\frac{f(x)}{g(x)}=1."></div>
+    <p>Lean 里的完整形式化陈述是：</p>
+    <div class="ch1-code"><pre><code>open Filter Asymptotics
+
+example : (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop]
+          (fun x : ℝ =&gt; x / Real.log x) :=
+  Nat.isEquivalent_primeCounting</code></pre></div>
+    <p>符号 <code>~[atTop]</code> 是 <code>Asymptotics.IsEquivalent</code>（渐近等价 <span class="ch1-tag">可跳过</span>），<code>⌊x⌋₊</code> 是实数到自然数的下取整，<code>Real.log</code> 是实对数。<code>atTop</code> 与 <code>Tendsto</code> 来自滤子 / 拓扑的语言（§7.0 已给类比：<code>atTop</code> 就是「$x$ 充分大」），<strong>跳过来不影响本章主线</strong>——本章只把这个事实写成一个类型正确的 <code>example</code> 并引用 mathlib 的定理，不进入它的证明。</p>
+    <details class="ch1-proof" open><summary>展开完整证明：$f\sim g$ 的 $\varepsilon$ 语言与 $[atTop]$ 的读法</summary><div class="ch1-proof-body">
+      <p><strong>要读的命题.</strong> $(\lambda x:\R,\ \pi\lfloor x\rfloor_+)\sim_{[\mathrm{atTop}]}(x/\log x)$，记号 $f\sim g$ 读作「$f$ 与 $g$ 渐近等价」。</p>
+      <p><strong>第 1 步（翻译成 $\varepsilon$ 语言）.</strong> 在高数里，$\lim_{x\to\infty}f(x)/g(x)=1$ 的意思是：对任意 $\varepsilon&gt;0$，存在 $X$，使 $x&gt;X$ 时 $\bigl|f(x)/g(x)-1\bigr|&lt;\varepsilon$。<code>atTop</code> 就是把「$x&gt;X$」这类尾部集合收集起来的滤子（<span class="ch1-tag">可跳过</span>），$[\mathrm{atTop}]$ 只是给 $\sim$ 标注「沿哪个滤子取极限」。</p>
+      <div class="math display" data-tex="f\sim g\ \Longleftrightarrow\ \forall\varepsilon&gt;0,\ \exists X,\ \forall x&gt;X:\ \left|\frac{f(x)}{g(x)}-1\right|&lt;\varepsilon."></div>
+      <p><strong>第 2 步（看清两个函数）.</strong> 左边 $f(x)=(\pi\lfloor x\rfloor_+ : \R)$：先把实数 $x$ 下取整成自然数 $\lfloor x\rfloor_+$，数出不超过它的素数个数，再强制转成实数；右边 $g(x)=x/\log x$。</p>
+      <div class="math display" data-tex="f(x)=\bigl(\pi\lfloor x\rfloor_+:\R\bigr),\qquad g(x)=\frac{x}{\log x}."></div>
+      <p><strong>第 3 步（为什么用下取整）.</strong> $\pi$ 只定义在自然数上，而渐近等价要沿实数 $x\to\infty$ 取极限，于是用 $\lfloor x\rfloor_+$ 把实数「接」到自然数。$x$ 每跨过一个整数，$\pi\lfloor x\rfloor_+$ 才跳一次，是阶梯函数；这不影响 $x\to\infty$ 时的比值极限（夹在相邻整数之间，差一个 $\bigO(1)$）。</p>
+      <p><strong>第 4 步（$\sim$ 比「差趋于 $0$」强）.</strong> 注意 $f\sim g$ 要求<strong>比值</strong>趋于 $1$，不是差 $f-g\to0$；事实上 $\pi(x)-x/\log x$ 通常是发散的。举一个可验算的例子：</p>
+      <div class="math display" data-tex="\frac{x/\log x + c}{x/\log x}=1+\frac{c\log x}{x}\longrightarrow 1,\quad\text{但差}=c\not\to0."></div>
+      <p>用的是<strong>极限的商法则</strong>与 $\frac{\log x}{x}\to0$（高数里的标准极限）。$\square$</p>
+      <p>把这几步合起来，<code>~[atTop]</code> 这串符号就被翻译成了高数里学过的 $\varepsilon$–$X$ 语言。<strong>跳过滤子 / 拓扑 / Tauberian 定理 <span class="ch1-tag">可跳过</span> 的严格定义，不影响本章主线</strong>：主线只是「把第一编的素数定理写成类型正确的 <code>example</code>」。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>一个好问题：这算「证明」了吗？</strong> <code>Nat.isEquivalent_primeCounting</code> 的证明在 mathlib 里是真实的、由内核检查过的（在 <code>WeakPNT.lean</code>，背景用到 Tauberian 定理 <span class="ch1-tag">可跳过</span>，类比 §7.0 给的「由变换还原原函数」；跳过它不影响本章）。但如果你只是 <code>exact</code> 它，你做的是<strong>引用</strong>，不是<strong>理解</strong>。形式化并不替你学数学，它保证你引用的东西没有悄悄出错。前面章节用过的全纯 / 亚纯、留数、Perron–Mellin 反演、一致收敛等复分析工具 <span class="ch1-tag">可跳过</span>，本章一步也用不到。</p></div>
+    <figure class="ch1-figure">
+      <img src="assets/prime-density.png" alt="不超过十万的整数中素数占比随 x 增大缓慢下降，与 1/log x 曲线接近" loading="lazy">
+      <figcaption>素数密度 $\pi(x)/x$ 与 $1/\log x$（与实验 B 同一组数据）。素数定理说两者在 $x\to\infty$ 时比值趋于 $1$；本章只把它写成 Lean 能接受的 <code>example</code>。</figcaption>
+    </figure>
+  </div>
+  <h3 class="ch1-subhead">动手实验 B · 素数计数函数与两条近似曲线</h3>
+  <div class="ch1-lab" data-lab="pnt-error" aria-labelledby="labP">
+    <h4 id="labP">拖动上限 $x$，看 $\pi(x)$、$\operatorname{Li}(x)$ 与 $x/\log x$ 的差距</h4>
+    <p class="ch1-labnote">蓝线是 $\pi(x)$，红虚线是对数积分 $\operatorname{Li}(x)$，绿点线是 $x/\log x$；读数给出当前 $x$、$\pi(x)$、$\operatorname{Li}(x)$ 与 $\operatorname{Li}(x)-\pi(x)$。素数定理说 $\pi(x)\sim x/\log x$，也就是三者比值趋于 $1$；本章只陈述并引用它。</p>
+  </div>
+</section>
+
+<section id="ch-5" class="ch1-section" tabindex="-1" aria-labelledby="s5">
+  <div class="ch1-head"><p class="ch1-kicker">§7.5</p><h2 id="s5">常见坑清单（把报错翻译成人话）</h2><p class="ch1-deck">现象 → 原因 → 处理，附一条逐步论证说明「∈ 绑定」为什么躲不掉。</p></div>
+  <div class="ch1-prose">
+    <p>下面这张表来自实际编译 <code>lean/Riemann/</code> 时最容易撞到的报错。先看表，再挑一条把道理讲透。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第七章常见坑清单">
+    <table class="ch1-table"><thead><tr><th>现象</th><th>原因 / 处理</th></tr></thead><tbody>
+      <tr><td><code>unexpected token 'in'</code></td><td>大算子要写 <code>∈</code> 不是 <code>in</code>（v4.36 用成员关系绑定）</td></tr>
+      <tr><td><code>unknown identifier 'atTop'</code></td><td><code>open Filter</code></td></tr>
+      <tr><td><code>unknown identifier 'π'</code></td><td><code>open scoped Nat.Prime</code></td></tr>
+      <tr><td><code>unknown identifier 'μ'</code></td><td><code>open scoped ArithmeticFunction.Moebius</code></td></tr>
+      <tr><td><code>unknown identifier 'Tendsto'</code></td><td><code>open Filter</code></td></tr>
+      <tr><td><code>declaration uses 'sorry'</code></td><td>有未证明的洞；<code>Exercises.lean</code> 里是故意留的</td></tr>
+      <tr><td><code>type mismatch ... ℕ vs ℤ</code></td><td>显式加类型标注 <code>(n : ℤ)</code> 或 <code>(n : ℝ)</code></td></tr>
+      <tr><td><code>native_decide</code> 失败</td><td>表达式含不可计算定义 / 或前面的文件有错误</td></tr>
+      <tr><td><code>lake build</code> 报 <code>module</code> 建议</td><td>mathlib v4.36 的模块系统提示，纯属建议，不影响结果</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <details class="ch1-proof" open><summary>展开完整证明：为什么大算子必须用 <code>∈</code> 而不是 <code>in</code></summary><div class="ch1-proof-body">
+      <p><strong>要说明.</strong> 在 mathlib v4.36 里，<code>∑ k in s, f k</code> 会报 <code>unexpected token 'in'</code>，而 <code>∑ k ∈ s, f k</code> 能过。</p>
+      <p><strong>第 1 步（大算子是一条语法规则）.</strong> <code>∑</code> 不是函数，是一条 macro：它把后面按特定文法写的东西翻译成 <code>Finset.sum</code>。类比高数里 $\sum_{k=1}^{n}$ 这个记号本身有固定写法——写成 $\sum_{k\in[1,n]}$ 别人也懂，但编译器只认一种拼写。</p>
+      <div class="math display" data-tex="\sum_{k\in s}f(k)\ \equiv\ \texttt{Finset.sum}\ s\ f."></div>
+      <p><strong>第 2 步（v4.36 的文法只接受成员关系）.</strong> 该版本把绑定符定为 <code>∈</code>（Unicode 成员关系），解析器读到 <code>∑ k</code> 之后期望 <code>∈</code> 或 <code>,</code>，读到单词 <code>in</code> 不在产生式里，于是报 <code>unexpected token</code>。这是<strong>语法层</strong>的判定，跟数学内容无关。</p>
+      <p><strong>第 3 步（旧写法为什么曾经能过）.</strong> 更早的 mathlib 把 <code>in</code> 作为另一条产生式；版本升级时这条被删掉了。所以报错不是「你写错了数学」，而是「你用的是上一个版本的拼写」。</p>
+      <p><strong>第 4 步（处理）.</strong> 把所有 <code>∑ k in s</code> / <code>∏ p in P</code> 机械替换成 <code>∑ k ∈ s</code> / <code>∏ p ∈ P</code> 即可，数学含义完全不变：<code>Finset.sum s f</code> 一个字都不差。$\square$</p>
+      <p>同理，<code>π μ ζ</code> 与 <code>~[atTop]</code> 都是「需要打开对应命名空间 / scope 才能查到的名字」；<code>open</code> 的作用只是把名字放进当前查找表，<strong>跳过 <code>open scoped</code> 的底层机制 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p>
+    </div></details>
+    <ul class="ch1-timeline">
+      <li><strong>第 1 步</strong> 先 <code>import Mathlib</code>，再 <code>open scoped BigOperators</code></li>
+      <li><strong>第 2 步</strong> 写 <code>∑ k ∈ Finset.range n, f k</code>，确认没有 <code>in</code></li>
+      <li><strong>第 3 步</strong> 用到 <code>π μ ζ ~[atTop]</code> 时，补齐对应的 <code>open scoped</code> 与 <code>open Filter Asymptotics</code></li>
+      <li><strong>第 4 步</strong> 遇到 <code>ℕ vs ℤ</code>，加 <code>(n : ℤ)</code>；遇到 <code>sorry</code>，换成真证明</li>
+      <li><strong>第 5 步</strong> 最后 <code>native_decide</code> 或 <code>lake build</code> 收尾</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
+  <div class="ch1-head"><p class="ch1-kicker">§7.6</p><h2 id="s6">本章的 Lean 形式化（Chapter7.lean）</h2><p class="ch1-deck">数学 ↔ Lean 对照表、逐句讲解、以及可切换的源码标签页。</p></div>
+  <div class="ch1-prose">
+    <p>先把「纸面数学 → Lean」的对应关系摆清楚。<code>Chapter7.lean</code> 把本章四条真实文件串起来：有限几何和、$\pi(n)\le n$、素数定理陈述，以及把几何和搬到 $\C$ 上。</p>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第七章数学与 Lean 对照表">
+    <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
+      <tr><td>$\bigl(\sum_{k&lt;n}x^k\bigr)(1-x)=1-x^n$</td><td><code>Riemann.geom_sum_mul</code></td><td>本项目已证（归纳 + <code>ring</code>）</td></tr>
+      <tr><td>$\pi(n)\le n$</td><td><code>Riemann.primeCounting_le</code></td><td>本项目已证（<code>card_le_card</code>）</td></tr>
+      <tr><td>$\pi(x)\sim x/\log x$</td><td><code>Nat.isEquivalent_primeCounting</code></td><td>mathlib 已证（<code>WeakPNT.lean</code>）</td></tr>
+      <tr><td>几何和恒等式在 $\C$ 上</td><td><code>geom_sum_mul_complex</code></td><td>本文件证明（同一套 <code>induction</code>+<code>ring</code>）</td></tr>
+      <tr><td>不超过 $100$ 的素数有 $25$ 个</td><td><code>π 100 = 25</code></td><td><code>native_decide</code> 计算</td></tr>
+      <tr><td>大算子符号 / <code>atTop</code></td><td><code>open scoped BigOperators Nat.Prime</code>、<code>open Filter Asymptotics</code></td><td>名字解析（§7.5）</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3>逐句讲解（完整代码块）</h3>
+    <p><strong>第一段：三条引用.</strong> <code>geom_sum_mul</code> 直接引用本项目 <code>EulerProduct.lean</code> 的结果；<code>primeCounting_le_self</code> 引用 <code>PrimeCounting.lean</code>；<code>π 100 = 25</code> 让内核算掉。它们的状态是「引用」，不是「重新证明」，本章前面已经把被引用的证明逐步展开过了。</p>
+    <div class="ch1-code"><pre><code>theorem geom_sum_mul (x : ℚ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n :=
+  Riemann.geom_sum_mul x n
+
+theorem primeCounting_le_self (n : ℕ) : π n ≤ n :=
+  Riemann.primeCounting_le n
+
+example : π 100 = 25 := by native_decide</code></pre></div>
+    <p><strong>第二段：素数定理的陈述.</strong> <code>prime_number_theorem</code> 的类型就是 §7.4 那个 <code>~[atTop]</code> 命题，<code>:= Nat.isEquivalent_primeCounting</code> 是把它交给 mathlib 的定理。注意 <code>(π ⌊x⌋₊ : ℝ)</code> 里的 <code>: ℝ</code> 是强制类型转换，纸面上通常省略。</p>
+    <div class="ch1-code"><pre><code>theorem prime_number_theorem :
+    (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x : ℝ =&gt; x / Real.log x) :=
+  Nat.isEquivalent_primeCounting</code></pre></div>
+    <p><strong>第三段：把恒等式搬到 $\C$.</strong> <code>geom_sum_mul_complex</code> 与有理数情形<strong>逐字相同</strong>：<code>induction n</code> → <code>sum_range_succ</code> → <code>rw [add_mul, ih]</code> → <code>ring</code>。为什么可以逐字搬，下面单独证明。</p>
+    <div class="ch1-code"><pre><code>theorem geom_sum_mul_complex (z : ℂ) (n : ℕ) :
+    (∑ k ∈ Finset.range n, z ^ k) * (1 - z) = 1 - z ^ n := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+      rw [Finset.sum_range_succ, add_mul, ih]
+      ring</code></pre></div>
+    <details class="ch1-proof" open><summary>展开完整证明：为什么同一套 <code>induction</code>+<code>ring</code> 在 $\C$ 上逐字成立</summary><div class="ch1-proof-body">
+      <p><strong>要证.</strong> 把 §7.2 的归纳证明里每个 $x\in\Q$ 换成 $z\in\C$，证明依旧成立。</p>
+      <p><strong>第 1 步（清点证明用了哪些运算）.</strong> §7.2 的每一步只用到：有限和的拆分 $S_{n+1}=S_n+z^n$、分配律 $(a+b)c=ac+bc$、幂的递推 $z^{n+1}=z^n\cdot z$、以及合并同类项。这些全是<strong>交换环的公理</strong>，没有用到「大小比较」「正性」「取整」。</p>
+      <p><strong>第 2 步（$\C$ 是交换环）.</strong> 复数对加法、乘法构成交换环（线代里已学过：$(a+\iu b)+(c+\iu d)$、乘法按 $\iu^2=-1$ 展开，满足结合、交换、分配）。$\Q$ 也是交换环。两者在这些公理上<strong>没有区别</strong>。</p>
+      <div class="math display" data-tex="(1-z^n)+z^n(1-z)=1-z^n+z^n-z^{n+1}=1-z^{n+1}\qquad(z\in\C)."></div>
+      <p><strong>第 3 步（ring 只看环公理）.</strong> <code>ring</code> 把等式两边当作某个交换环上的多项式，用分配律与合并同类项判定相等；它不关心这个环是 $\Q$、$\R$ 还是 $\C$。所以 <code>rw [Finset.sum_range_succ, add_mul, ih]</code> 之后 <code>ring</code> 一样收尾。</p>
+      <p><strong>第 4 步（逐项对照）.</strong> 基例 $S_0=0,z^0=1$；归纳步拆最后一项、分配、代入 <code>ih</code>、合并——四步与 $\Q$ 情形一字不差，只是把 $x$ 写成 $z$。$\square$</p>
+      <p>这也解释了 §7.4 里 <code>π 100 = 25</code> 为什么用 <code>native_decide</code>：那个命题只涉及可计算的有限数据；而 <code>prime_number_theorem</code> 涉及实对数与极限，只能<strong>陈述 + 引用</strong>。<strong>跳过「环公理」的严格表述 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p>
+    </div></details>
+    <div class="ch1-note"><p><strong>诚实的边界.</strong> 本章没有在本项目里重新证明素数定理、也没有重新构造 $\zeta$ 的解析延拓；前者引用 mathlib，后者在别的文件以别的方式处理。把「引用库定理」说成「我们证明了」，是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。<strong>跳过内核 / 类型论的底层细节 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p></div>
+    <h3 class="ch1-subhead">源码（切换标签）</h3>
+  </div>
+  <div class="ch1-tabs" data-lean="ch7,euclid,eulerproduct,moebius,pc" aria-label="本章 Lean 源码"></div>
+</section>
+
+<section id="ch-7" class="ch1-section" tabindex="-1" aria-labelledby="s7">
+  <div class="ch1-head"><p class="ch1-kicker">§7.7</p><h2 id="s7">小结与习题</h2><p class="ch1-deck">把整章压成一张表，再用五道题把「显然」亲手拆一遍。</p></div>
+  <div class="ch1-prose">
+    <p>本章的输出可以压成一行：一个经典初等证明被拆成「库定理 + 战术」，一个无穷乘积退化成可计算的有限恒等式，一个解析数论定理变成类型正确的 <code>example</code>。</p>
+    <div class="math display" data-tex="\text{欧几里得}\ \Rightarrow\ \text{有限几何和}\ \Rightarrow\ \mu*\mathbf{1}=\varepsilon\ \Rightarrow\ \pi(n)\le n\ \text{与}\ \pi(x)\sim x/\log x\ \Rightarrow\ \text{Lean 可检验}."></div>
+  </div>
+  <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="第七章结论一览">
+    <table class="ch1-table"><thead><tr><th>工具 / 文件</th><th>做了什么</th><th>证明状态</th></tr></thead><tbody>
+      <tr><td><code>Euclid.lean</code></td><td>$\exists p\ge n$ 素数，取 $\operatorname{minFac}(n!+1)$</td><td>本章完整证明（8 步 + 库定理表）</td></tr>
+      <tr><td><code>EulerProduct.lean</code></td><td>几何和归纳 + <code>eq_div_iff</code> + <code>native_decide</code></td><td>本章完整证明</td></tr>
+      <tr><td><code>Moebius.lean</code></td><td>$\mu*\mathbf{1}=\varepsilon$ 与反演定理</td><td>本章完整证明</td></tr>
+      <tr><td><code>PrimeCounting.lean</code></td><td>$\pi(n)\le n$；素数定理的陈述</td><td>小引理完整证明；PNT 引用 mathlib</td></tr>
+      <tr><td><code>Chapter7.lean</code></td><td>把恒等式搬到 $\C$，串起四条文件</td><td>本文件证明（induction + ring）</td></tr>
+    </tbody></table>
+  </div>
+  <div class="ch1-prose">
+    <h3 class="ch1-subhead">习题（点击展开提示）</h3>
+    <section class="ch1-accordion" aria-label="本章习题">
+      <details class="ch1-proof"><summary>习题 1 · 把 <code>euclid</code> 里 <code>by_contra hnot</code> 之后的目标状态补全</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 目标变成 <code>⊢ False</code>，上下文多 <code>hnot : ¬ n ≤ p</code>。<code>omega</code> 由此给出 <code>hpn : p ≤ n</code>；再用 <code>Nat.dvd_factorial hpos hpn</code> 得 <code>p ∣ n.factorial</code>。对照 §7.1 的目标状态表，别把「线性算术」和「整除推理」混在一起。</p></div></details>
+      <details class="ch1-proof"><summary>习题 2 · 手算 $\sum_{d\mid30}\mu(d)$，并说明它为什么该等于 $0$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $30=2\cdot3\cdot5$，八个因子 $1,2,3,5,6,10,15,30$ 的 $\mu$ 分别是 $1,-1,-1,-1,1,1,1,-1$，和为 $0$。因为 $30&gt;1$，由 $\mu*\mathbf{1}=\varepsilon$ 直接得 $0$；也可照 §7.3 第 2 步把每个素因子的 $(1-1)$ 乘起来。<code>native_decide</code> 可替你验算。</p></div></details>
+      <details class="ch1-proof"><summary>习题 3 · 证明 $\sum_{k&lt;n}x^k=(1-x^n)/(1-x)$ 时，为什么一定要 $x\ne1$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 分母为零时 $A=B/C\iff AC=B$ 不成立；$x=1$ 时左端 $=n$、右端 $=0/0$。机器里除法对所有 $x$ 都有定义，所以 <code>eq_div_iff hx</code> 必须收到显式的 <code>hx : 1 - x ≠ 0</code>。见 §7.2 第二个完整证明。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 把 <code>geom_sum_mul</code> 的 <code>ring</code> 一步用手算展开</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 从 $(1-x^n)+x^n(1-x)$ 出发：先用分配律得 $1-x^n+x^n-x^{n+1}$，再合并 $-x^n+x^n=0$，剩 $1-x^{n+1}$。这正是 <code>rw [Finset.sum_range_succ, add_mul, ih]</code> 之后 <code>ring</code> 收尾的那一行；把 $x$ 换成 $z\in\C$ 一字不改（§7.6）。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 说明 <code>~[atTop]</code> 里的 <code>atTop</code> 在说什么，以及为什么本章可以跳过它</summary><div class="ch1-proof-body"><p><strong>提示.</strong> <code>atTop</code> 是「$x$ 充分大」的滤子，$f\sim g$ 就是 $\lim f/g=1$ 的 $\varepsilon$–$X$ 说法（§7.4 第一个完整证明）。本章只把素数定理写成 <code>example</code> 并 <code>exact Nat.isEquivalent_primeCounting</code>，不进入它的证明；Tauberian 定理、复分析工具都在别处，标了「可跳过」的地方不影响主线。</p></div></details>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<div id="chapter-pager" class="ch1-pager"></div>
+<footer id="chapter-footer" class="ch1-footer"></footer>
+
+<dialog id="ch1-settings" aria-labelledby="ch-set-title" closedby="any">
+  <h2 id="ch-set-title">阅读设置</h2>
+  <form method="dialog">
+    <fieldset><legend>配色</legend>
+      <label><input type="radio" name="scheme" value="system" checked> 跟随系统</label>
+      <label><input type="radio" name="scheme" value="light"> 浅色</label>
+      <label><input type="radio" name="scheme" value="dark"> 深色</label>
+    </fieldset>
+    <fieldset><legend>字号</legend>
+      <label><input type="radio" name="scale" value="normal" checked> 标准</label>
+      <label><input type="radio" name="scale" value="large"> 大号</label>
+    </fieldset>
+    <menu><button value="cancel">取消</button><button value="apply" class="ch1-btn primary" autofocus>应用</button></menu>
+  </form>
+</dialog>
+
+</body>
+</html>
