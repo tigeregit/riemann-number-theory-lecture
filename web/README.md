@@ -56,7 +56,7 @@
 - meta color-scheme + CSS color-scheme: light dark + light-dark() 颜色令牌，
   支持「跟随系统 / 浅色 / 深色」三态，URL 参数 ?theme=light|dark|system 可强制预览。
 - 原生 scroll-target-group / :target-current 滚动高亮，带 IntersectionObserver 回退与 aria-current。
-- 原生 input[type=range]、details、dialog、focusgroup 标签页（附带键盘回退）。
+- 原生 input[type=range]、details、dialog；标签页使用标准 role=tablist/tab 与 roving tabindex，支持方向键/Home/End。
 - 所有持续动画都可由右上角按钮暂停，并遵守 prefers-reduced-motion。
 - 排版：文字居中；标题用 `text-wrap: balance`、正文用 `text-wrap: pretty` 修复意外分行；`clamp()` 流式字号、容器查询、`pointer: coarse` 触摸目标、安全区适配、响应式表格容器内滚动。
-- 已用无头 Chrome + CDP 在 1440 / 820 / 390 / 320 CSS px 四种视口验证：总讲义 577 处公式、独立第一章 659 处公式，控制台 0 错误、0 个公式解析错误、无真实横向滚动。
+- 已用无头 Chrome + CDP 在 1440 / 820 / 390 / 320 CSS px 四种视口验证：总讲义 577 处公式、独立第一章 680 处公式，控制台 0 错误、0 个公式解析错误、无真实横向滚动。

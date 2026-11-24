@@ -39,7 +39,7 @@
   </div>
 </header>
 
-<main id="ch1-main">
+<main id="ch1-main" tabindex="-1">
 
 <section id="ch1-hero" class="ch1-hero" tabindex="-1" aria-labelledby="ch1-title">
   <p class="ch1-kicker">第一章 · 独立详解版</p>
@@ -70,8 +70,8 @@
   <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="本章符号表">
     <table class="ch1-table"><thead><tr><th>记号</th><th>定义</th><th>首次出现</th></tr></thead><tbody>
       <tr><td>$a\mid b$</td><td>存在整数 $k$ 使 $b=ak$</td><td>§1.1</td></tr>
-      <tr><td>$\zeta(s)$</td><td>$\sum_{n\ge1} n^{-s}$，$\Ree s&gt;1$</td><td>§1.2</td></tr>
-      <tr><td>$\pi(x)$</td><td>不超过 $x$ 的素数个数</td><td>§1.5</td></tr>
+      <tr><td>$\zeta(s)$</td><td>$\sum_{n\ge1} n^{-s}$，$\Ree s&gt;1$</td><td>§1.0</td></tr>
+      <tr><td>$\pi(x)$</td><td>不超过 $x$ 的素数个数</td><td>§1.0</td></tr>
       <tr><td>$\Li(x)$</td><td>$\int_2^x \dd t/\log t$</td><td>§1.5</td></tr>
       <tr><td>$\psi(x)$</td><td>$\sum_{p^k\le x}\log p$</td><td>§1.5</td></tr>
       <tr><td>$\theta(x)$</td><td>$\sum_{p\le x}\log p$</td><td>§1.5</td></tr>
@@ -197,7 +197,7 @@
     <div class="ch1-note warn"><strong>三个常见误区.</strong>
       <br>① 不能把 $s=1$ 代进去：此时 $\prod(1-1/p)^{-1}$ 与调和级数一起发散；这正是 $\zeta$ 的极点。
       <br>② 不能把"有限乘积展开"直接对无限 $P$ 使用——重排合法性来自绝对收敛 + 尾项估计，不是自动的。
-      <br>③ $\prod_p(1-p^{-s})^{-1}$ 的收敛是<strong>条件</strong>于 $\sigma&gt;1$ 的；第二章的解析延拓给出的是另一个（相等的）对象。</div>
+      <br>③ $\prod_p(1-p^{-s})^{-1}$ <strong>只在</strong> $\sigma&gt;1$ 时收敛（且此时为绝对收敛）；第二章的解析延拓给出的是同一个函数在更大区域上的值。</div>
   </div>
 
   <h3 class="ch1-subhead">动手实验 A · 有限欧拉乘积的收敛</h3>
@@ -220,7 +220,7 @@
     <h4 id="labB">$\sum_{k=0}^{K}p^{-k}=\sum_{d\mid p^{K}}1/d$ —— 对每个素数 $p$、每个 $K$ 都成立</h4>
     <p class="ch1-labnote">这条恒等式是欧拉乘积的"单因子版"，也是下面 <code>Chapter1.lean</code> 里 <code>euler_factor_single_prime</code> 形式化的命题。它只用到"<strong>素数幂的因子恰是 $1,p,\dots,p^K$</strong>"。</p>
     <div class="ch1-controls">
-      <div class="ch1-control"><label for="B-p">素数 $p$</label><input type="range" id="B-p" min="1" max="8" step="1" value="1"><output for="B-p" id="B-p-out">2</output></div>
+      <div class="ch1-control"><label for="B-p">素数 $p$（按序选择）</label><input type="range" id="B-p" min="1" max="8" step="1" value="1"><output for="B-p" id="B-p-out">2</output></div>
       <div class="ch1-control"><label for="B-k">指数上界 $K$</label><input type="range" id="B-k" min="0" max="6" step="1" value="3"><output for="B-k" id="B-k-out">3</output></div>
     </div>
     <div class="ch1-readout" aria-live="polite">
@@ -246,7 +246,7 @@
     </div></details>
 
     <h3>证明 II · Euler（1737）：$\sum_p 1/p$ 发散</h3>
-    <details class="ch1-proof" open><summary>展开完整证明（含全部六步估计）</summary><div class="ch1-proof-body">
+    <details class="ch1-proof" open><summary>展开完整证明（含四步估计与初等版本）</summary><div class="ch1-proof-body">
       <p><strong>第 1 步.</strong> 由定理 1.6 的推论 (b)，对 $\sigma&gt;1$：</p>
       <div class="math display" data-tex="\log\zeta(\sigma)=S(\sigma)+R(\sigma),\quad S(\sigma)=\sum_p p^{-\sigma},\quad 0\le R(\sigma)&lt;4."></div>
       <p><strong>第 2 步.</strong> 由引理 1.4 的积分比较，$\zeta(\sigma)\ge\int_1^\infty x^{-\sigma}\dd x=\frac1{\sigma-1}\to\infty$，故 $\log\zeta(\sigma)\to\infty$ 当 $\sigma\to1^+$。</p>
@@ -256,7 +256,7 @@
       <div class="math display" data-tex="H_N=\sum_{n\le N}\frac1n\le\prod_{p\le N}\left(1-\frac1p\right)^{-1}."></div>
       <p>取对数，用 $-\log(1-x)\le x+2x^2$（$0\le x\le\frac12$，因 $\sum_{k\ge2}x^k/k\le x^2/(1-x)\le2x^2$）与 $H_N\ge\log N$：</p>
       <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log H_N-2\sum_{n\ge2}\frac1{n^2}\ \ge\ \log\log N-C\ \longrightarrow\ \infty."></div>
-      <p>更精确的定理（Mertens, 1874）：$\sum_{p\le x}1/p=\log\log x+M+\bigO(1/\log x)$，$M\approx0.2619$。下图把这"极慢的发散"画出来。</p>
+      <p>更精确的定理（Mertens, 1874）：$\sum_{p\le x}1/p=\log\log x+M+\bigO(1/\log x)$，$M\approx0.2614972128$（Meissel–Mertens 常数）。下图把这"极慢的发散"画出来。</p>
     </div></details>
   </div>
 
@@ -304,9 +304,9 @@
       <div class="math display" data-tex="\psi(x)-\psi(x/2)\ \le\ A(x)\ \le\ \psi(x)."></div>
       <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> $\log(N!)=N\log N-N+\bigO(\log N)$，故</p>
       <div class="math display" data-tex="T(x)=x\log x-x+\bigO(\log x),\quad A(x)=x\log x-2\cdot\frac x2\log\frac x2+\bigO(\log x)=x\log 2+\bigO(\log x)."></div>
-      <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步右半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。把 $x,x/2,x/4,\dots$ 的不等式相加（$\psi(x/2^k)=0$ 当 $x/2^k&lt;2$），得</p>
+      <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步左半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。把 $x,x/2,x/4,\dots$ 的不等式相加（$\psi(x/2^k)=0$ 当 $x/2^k&lt;2$），得</p>
       <div class="math display" data-tex="\psi(x)\le 2x\log 2+\bigO(\log^2 x)=:C_2 x\quad(\text{大 }x)."></div>
-      <p><strong>第 4 步（$\psi$ 的下界）.</strong> 由第 1 步左半 $\psi(x)\ge A(x)=x\log2+\bigO(\log x)\ge C_1 x$（$C_1=\log2/2$ 对大 $x$ 可行）。故 $\psi(x)\asymp x$。</p>
+      <p><strong>第 4 步（$\psi$ 的下界）.</strong> 由第 1 步右半 $\psi(x)\ge A(x)=x\log2+\bigO(\log x)\ge C_1 x$（$C_1=\log2/2$ 对大 $x$ 可行）。故 $\psi(x)\asymp x$。</p>
       <p><strong>第 5 步（转成 $\pi(x)$）.</strong> 一方面 $\theta(x)\le\pi(x)\log x$，且 $\psi(x)=\theta(x)+\bigO(\sqrt x\log x)$，故</p>
       <div class="math display" data-tex="\pi(x)\ge\frac{\theta(x)}{\log x}\ge\frac{\psi(x)-\bigO(\sqrt x\log x)}{\log x}\ge\frac{C_1}{2}\cdot\frac{x}{\log x}."></div>
       <p>另一方面，$\sqrt x&lt;p\le x$ 的素数每个贡献 $\log p\ge\frac12\log x$，故</p>
@@ -332,18 +332,19 @@
       <div class="math display" data-tex="C\le(2n)^{\sqrt{2n}}\,4^{2n/3}."></div>
       <p><strong>第 6 步（矛盾）.</strong> 与第 1 步比较：</p>
       <div class="math display" data-tex="\frac{4^{n/3}}{2n+1}\le(2n)^{\sqrt{2n}}."></div>
-      <p>左边指数增长（$\approx e^{0.462n}$），右边是 $\exp(\sqrt{2n}\log2n)$ 的次指数增长；对 $n\ge512$ 直接数值检验不等式已不成立，矛盾。对 $n&lt;512$，用素数链</p>
-      <div class="math display" data-tex="2,3,5,7,13,23,43,83,163,317"</div>
-      <p>中相邻两项满足 $p_{i+1}&lt;2p_i$，故任意 $n&lt;512$ 都落在某个 $(p_i,p_{i+1}]$ 内或 $(p_i,2p_i)$ 内，从而 $(n,2n]$ 含素数。$\blacksquare$</p>
+      <p>左边指数增长（$\approx e^{0.462n}$），右边是 $\exp(\sqrt{2n}\log2n)$ 的次指数增长。令 $g(n)=\frac{n\log4}{3}-\log(2n+1)-\sqrt{2n}\log(2n)$；直接算得 $g(512)&gt;0$，且 $g'(n)&gt;0$ 对一切 $n\ge512$ 成立，故不等式对所有 $n\ge512$ 都不成立，矛盾。对 $n&lt;512$，用素数链</p>
+      <div class="math display" data-tex="2,3,5,7,13,23,43,83,163,317,631"></div>
+      <p>中相邻两项满足 $p_{i+1}&lt;2p_i$（最后一项 $631&lt;2\cdot317=634$）。当 $1\le n&lt;2$ 时 $2\in(n,2n]$；当 $2\le n&lt;317$ 时取 $p_i\le n&lt;p_{i+1}$，则 $n&lt;p_{i+1}&lt;2p_i\le2n$；当 $317\le n&lt;512$ 时 $n&lt;631\le634\le2n$。故 $(n,2n]$ 恒含素数。$\blacksquare$</p>
       <p><strong>推论.</strong> Bertrand 立即给出素数无穷多，并且 $p_{n+1}&lt;2p_n$。</p>
     </div></details>
   </div>
 
   <h3 class="ch1-subhead">动手实验 D · $\pi(x)$、$\Li(x)$ 与 $x/\log x$</h3>
   <div class="ch1-lab" aria-labelledby="labD">
-    <h4 id="labD">悬停曲线可读取数值；$\Li(x)$ 明显优于 $x/\log x$</h4>
-    <canvas id="D-canvas" role="img" aria-label="π(x)、Li(x) 与 x/log x 三条曲线"></canvas>
+    <h4 id="labD">悬停或聚焦后用方向键读取数值；$\Li(x)$ 明显优于 $x/\log x$</h4>
+    <canvas id="D-canvas" role="img" tabindex="0" aria-label="π(x)、Li(x) 与 x/log x 三条曲线；聚焦后用左右方向键逐点读数" aria-describedby="D-a11y"></canvas>
     <div id="D-tip" class="ch1-tip" hidden></div>
+    <div id="D-a11y" class="ch1-sr-only" aria-live="polite"></div>
     <div class="ch1-note">李特尔伍德 1914 年证明 $\Li(x)-\pi(x)$ 会无穷多次变号——尽管在图示范围内 $\Li(x)$ 始终偏大。这说明"数值上看起来成立"不能代替证明。</div>
   </div>
 </section>
@@ -357,18 +358,18 @@
     <p>$\Ree s&gt;1$ 时 $L(s,\chi)=\prod_p(1-\chi(p)p^{-s})^{-1}$。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
       <p>由 (ii) 完全积性，$\chi(p^k)=\chi(p)^k$；由 (iii)，$(p,q)&gt;1$ 时 $\chi(p)=0$，对应因子为 $1$。有限乘积展开与定理 1.6 完全一样（引理 1.5 只需要唯一分解与完全积性），尾项估计用 $\abs{\chi(n)}\le1$ 得 $\sum_{n&gt;N}\abs{\chi(n)}n^{-\sigma}\le\sum_{n&gt;N}n^{-\sigma}\to0$。$\square$</p>
-    </details>
+    </div></details>
 
     <h3>命题 1.12（特征正交关系）</h3>
     <p>$\frac1{\varphi(q)}\sum_{\chi}\chi(n)=\begin{cases}1&amp;n\equiv1\ (\mathrm{mod}\ q)\\0&amp;\text{否则}\end{cases}$（对 $(n,q)=1$；$\chi$ 跑遍模 $q$ 的全部特征）。</p>
     <details class="ch1-proof"><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>特征群 $\widehat{(\Z/q\Z)^\times}$ 是有限阿贝尔群 $G$ 的对偶群，$\abs{\widehat G}=\abs{G}=\varphi(q)$。对有限阿贝尔群，若 $g\ne1$ 则存在特征 $\chi$ 使 $\chi(g)\ne1$（取 $g$ 生成的循环分量上的非平凡特征），于是 $\sum_{\chi}\chi(g)=\sum_{\chi}\chi(g)\chi_0(g)$ 对任意 $\chi_0$ 都成立，取使 $\chi_0(g)\ne1$ 者得 $(\chi_0(g)-1)\sum_\chi\chi(g)=0$，故和为 $0$；$g=1$ 时每项为 $1$，和为 $\varphi(q)$。除以 $\varphi(q)$ 即得。$\square$</p>
+      <p>特征群 $\widehat{(\Z/q\Z)^\times}$ 是有限阿贝尔群 $G$ 的对偶群，$\abs{\widehat G}=\abs{G}=\varphi(q)$。对有限阿贝尔群，若 $g\ne1$ 则存在特征 $\chi_0$ 使 $\chi_0(g)\ne1$：由结构定理把 $G$ 写成循环分量的直积，$g$ 在某个分量上的坐标非平凡，在该分量取非平凡特征、其余分量取平凡特征即可。乘以 $\chi_0$ 是对偶群的置换，故 $\chi_0(g)\sum_{\chi}\chi(g)=\sum_{\chi}(\chi_0\chi)(g)=\sum_{\chi}\chi(g)$；由 $\chi_0(g)\ne1$ 得和为 $0$；$g=1$ 时每项为 $1$，和为 $\varphi(q)$。除以 $\varphi(q)$ 即得。$\square$</p>
     </div></details>
 
     <h3>定理 1.13（Dirichlet, 1837）</h3>
     <p>若 $(a,q)=1$，则 $a,a+q,a+2q,\dots$ 中有无穷多素数。</p>
     <details class="ch1-proof" open><summary>展开：特殊情形的完整证明 + 一般情形的证明结构</summary><div class="ch1-proof-body">
-      <p><strong>特殊情形 $q=4,a=3$（完整初等证明）.</strong> 引理：奇数 $M\equiv3\pmod4$ 必有素因子 $q\equiv3\pmod4$。因为 $M$ 的素因子都是奇数（$\equiv1$ 或 $3$）；若全 $\equiv1$，其乘积也 $\equiv1$，矛盾。反设 $\equiv3\pmod4$ 的素数只有 $q_1,\dots,q_k$，令 $N=4q_1\cdots q_k-1\equiv3\pmod4$ 且 $N\ge11$。由引理，$N$ 有素因子 $q\equiv3\pmod4$；但每个 $q_i\mid 4q_1\cdots q_k$，而 $N=4q_1\cdots q_k-1$，故 $q_i\nmid N$（否则 $q_i\mid1$）。矛盾。$\blacksquare$</p>
+      <p><strong>特殊情形 $q=4,a=3$（完整初等证明）.</strong> 引理：奇数 $M\equiv3\pmod4$ 必有素因子 $q\equiv3\pmod4$。因为 $M$ 的素因子都是奇数（$\equiv1$ 或 $3$）；若全 $\equiv1$，其乘积也 $\equiv1$，矛盾。反设 $\equiv3\pmod4$ 的素数只有 $q_1,\dots,q_k$；若 $k=0$，则 $3$ 本身已是这样的素数，直接矛盾，故 $k\ge1$。令 $N=4q_1\cdots q_k-1\equiv3\pmod4$，此时 $N\ge11$。由引理，$N$ 有素因子 $q\equiv3\pmod4$；但每个 $q_i\mid 4q_1\cdots q_k$，而 $N=4q_1\cdots q_k-1$，故 $q_i\nmid N$（否则 $q_i\mid1$）。矛盾。$\blacksquare$</p>
       <p><strong>一般情形的证明结构.</strong> 由命题 1.11 取对数，再用命题 1.12 把"落在 $a\bmod q$"筛出来：</p>
       <div class="math display" data-tex="\sum_{p\equiv a\ (q)}\frac1{p^s}=\frac1{\varphi(q)}\sum_{\chi}\overline{\chi(a)}\sum_p\frac{\chi(p)}{p^s}=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\log L(s,\chi)+\bigO(1)."></div>
       <p>当 $s\to1^+$，主特征 $\chi_0$ 的 $L(s,\chi_0)$ 与 $\zeta(s)$ 一样发散；其余 $\chi\ne\chi_0$ 需要 <strong>$L(1,\chi)\ne0$</strong> 才能保证 $\log L(s,\chi)$ 有界。Dirichlet 用类数公式（二次特征）与 Fourier 分析（复特征）证明了这一点，于是右端 $\to\infty$，从而该等差数列中素数无穷多。</p>
@@ -385,7 +386,7 @@
     <div class="math display" data-tex="\frac1{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/y)^s}{s}\,\dd s=\begin{cases}1&amp;y&lt;x\\\tfrac12&amp;y=x\\0&amp;y&gt;x\end{cases},\qquad c&gt;1,"></div>
     <p>积分路径是复平面里的竖线 $\Ree s=c$。实数轴上没有"竖线"。</p>
     <p><strong>理由三：函数方程是复平面对称.</strong> $s\leftrightarrow1-s$ 把右半平面映到左半平面；只有承认复变量，才能把 $\Ree s&lt;0$ 的值与 $\Ree s&gt;1$ 的值联系起来，得到 $\zeta(-2n)=0$ 与 $\zeta(0)=-1/2$。</p>
-    <div class="ch1-note"><strong>给工程师的类比.</strong> $\zeta(s)$ 是素数序列在对数坐标下的拉普拉斯/Z 变换：$n^{-s}=\exp(-s\log n)$。$s=1$ 的极点决定"直流增益"（$\pi(x)\sim x/\log x$）；零点的实部决定"瞬态衰减速度"（误差项）。黎曼猜想说的正是所有瞬态都以最优速率 $\sqrt x$ 衰减。</div>
+    <div class="ch1-note"><strong>给工程师的类比.</strong> $\zeta(s)$ 是素数序列在对数坐标下的拉普拉斯/Z 变换：$n^{-s}=\exp(-s\log n)$。$s=1$ 的极点决定"直流增益"（$\pi(x)\sim x/\log x$）；零点的实部决定"瞬态衰减速度"（误差项）。黎曼猜想给出 $\psi(x)=x+\bigO(\sqrt x\log^2x)$、$\pi(x)=\Li(x)+\bigO(\sqrt x\log x)$：指数速率是最优的 $\sqrt x$，只带至多多项式对数因子。</div>
   </div>
 </section>
 
@@ -424,7 +425,7 @@
     </tbody></table>
   </div>
   <div class="ch1-note">
-    <p><strong>版本 A（一行，最实用）.</strong> mathlib 已经把这段证明做完了：<code>Nat.gcdA a b</code> 与 <code>Nat.gcdB a b</code> 就是网页里的 $x_0,y_0$，定理 <code>Nat.gcd_eq_gcd_ab</code> 直接给出 $\gcd(a,b)=a\cdot\mathrm{gcdA}+b\cdot\mathrm{gcdB}$。于是引理 1.1 写成：</p>
+    <p><strong>版本 A（最实用）.</strong> mathlib 已经把这段证明做完了：<code>Nat.gcdA a b</code> 与 <code>Nat.gcdB a b</code> 就是网页里的 $x_0,y_0$，定理 <code>Nat.gcd_eq_gcd_ab</code> 直接给出 $\gcd(a,b)=a\cdot\mathrm{gcdA}+b\cdot\mathrm{gcdB}$。于是引理 1.1 写成：</p>
     <div class="ch1-code"><pre><code>theorem bezout_mathlib (a b : ℕ) :
     ∃ x y : ℤ, (a : ℤ) * x + (b : ℤ) * y = (Nat.gcd a b : ℤ) := by
   refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩
@@ -435,17 +436,17 @@
 
   <h3 class="ch1-subhead">源码（切换标签）</h3>
   <div class="ch1-tabs" id="ch1-tabs">
-    <div class="ch1-tablist" focusgroup="tablist nomemory" aria-label="Lean 源码文件">
-      <button type="button" id="ch1-tab-c1" aria-selected="true" focusgroupstart>Chapter1.lean</button>
-      <button type="button" id="ch1-tab-eu" aria-selected="false">Euclid.lean</button>
-      <button type="button" id="ch1-tab-ep" aria-selected="false">EulerProduct.lean</button>
-      <button type="button" id="ch1-tab-bz" aria-selected="false">Bezout.lean</button>
+    <div class="ch1-tablist" role="tablist" aria-label="Lean 源码文件">
+      <button type="button" role="tab" id="ch1-tab-c1" aria-controls="ch1-panel-c1" aria-selected="true" tabindex="0">Chapter1.lean</button>
+      <button type="button" role="tab" id="ch1-tab-eu" aria-controls="ch1-panel-eu" aria-selected="false" tabindex="-1">Euclid.lean</button>
+      <button type="button" role="tab" id="ch1-tab-ep" aria-controls="ch1-panel-ep" aria-selected="false" tabindex="-1">EulerProduct.lean</button>
+      <button type="button" role="tab" id="ch1-tab-bz" aria-controls="ch1-panel-bz" aria-selected="false" tabindex="-1">Bezout.lean</button>
     </div>
     <div class="ch1-tabpanels">
-      <div role="tabpanel" aria-labelledby="ch1-tab-c1" tabindex="0"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
-      <div role="tabpanel" aria-labelledby="ch1-tab-eu" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
-      <div role="tabpanel" aria-labelledby="ch1-tab-ep" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
-      <div role="tabpanel" aria-labelledby="ch1-tab-bz" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
+      <div role="tabpanel" id="ch1-panel-c1" aria-labelledby="ch1-tab-c1" tabindex="0"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
+      <div role="tabpanel" id="ch1-panel-eu" aria-labelledby="ch1-tab-eu" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
+      <div role="tabpanel" id="ch1-panel-ep" aria-labelledby="ch1-tab-ep" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
+      <div role="tabpanel" id="ch1-panel-bz" aria-labelledby="ch1-tab-bz" hidden="until-found"><div class="ch1-panel-inner"><pre><code></code></pre></div></div>
     </div>
   </div>
 
@@ -489,7 +490,7 @@
   <h3 class="ch1-subhead">习题（点击展开提示）</h3>
   <section class="ch1-accordion" aria-label="第一章习题">
     <details class="ch1-proof"><summary>习题 1 · 证明 $\sum_{p\le N}1/p\ge\log\log N-\bigO(1)$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 由 $H_N\le\prod_{p\le N}(1-1/p)^{-1}$ 取对数，用 $-\log(1-x)\le x+2x^2$ 与 $\sum 1/p^2&lt;\infty$、$H_N\ge\log N$。见 §1.4 初等版本。</p></div></details>
-    <details class="ch1-proof"><summary>习题 2 · 验证 $\prod_{p\in\{2,3\}}(1+1/p+1/p^2)=\sum_{d\mid36}1/d$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $36=2^2\cdot3^2$，其因子恰为 $2^a3^b$（$0\le a,b\le2$）；展开左边得到 9 项，用唯一分解一一对应。这正是 <code>Chapter1.lean</code> 中 <code>native_decide</code> 例子的两素数版。</p></div></details>
+    <details class="ch1-proof"><summary>习题 2 · 验证 $\prod_{p\in\{2,3\}}(1+1/p+1/p^2)=\sum_{d\mid36}1/d$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $36=2^2\cdot3^2$，其因子恰为 $2^a3^b$（$0\le a,b\le2$）；展开左边得到 9 项，用唯一分解一一对应。这正是 <code>EulerProduct.lean</code> 中 <code>native_decide</code> 例子的两素数版。</p></div></details>
     <details class="ch1-proof"><summary>习题 3 · 说明为什么 $\zeta(s)\ne0$ 在 $\Ree s&gt;1$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 每个因子 $(1-p^{-s})^{-1}\ne0$，且乘积绝对收敛；对部分积取对数，$\sum_p -\log(1-p^{-s})$ 绝对收敛，故极限 $\ne0$。见 §1.3 推论 (a)。</p></div></details>
     <details class="ch1-proof"><summary>习题 4 · 由 Bertrand 定理推出 $p_{n+1}&lt;2p_n$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 取 $n=p_n$，Bertrand 给出素数 $p\in(p_n,2p_n]$；因 $p&gt;p_n$ 且 $p_n$ 是第 $n$ 个素数，必有 $p\ge p_{n+1}$，故 $p_{n+1}\le p\le2p_n$。</p></div></details>
     <details class="ch1-proof"><summary>习题 5 · 为什么 $4k+1$ 的 Euclid 式证明不能照抄 $4k+3$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 因为 $3\cdot3\equiv1\pmod4$：两个 $\equiv3$ 的素因子乘积可以 $\equiv1$，所以 $4Q+1$ 的素因子未必 $\equiv1$。正确做法用 $N=(2Q)^2+1$：$x^2+1$ 的奇素因子必 $\equiv1\pmod4$（$-1$ 是模 $q$ 的二次剩余）。</p></div></details>

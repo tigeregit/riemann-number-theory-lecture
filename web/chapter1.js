@@ -35,13 +35,13 @@
       if (!tex) return;
       if (window.katex) {
         try { katex.render(tex, el, { displayMode: el.classList.contains('display'), throwOnError: false, strict: false, macros: MACROS }); }
-        catch (e) { el.textContent = tex; }
+        catch (e) { el.textContent = tex; if (window.console && console.warn) console.warn('KaTeX render failed:', tex, e); }
       } else el.textContent = tex;
     });
   }
   function autoRender(root) {
     if (!window.renderMathInElement) return;
-    try { renderMathInElement(root || document.body, { delimiters: DELIMS, throwOnError: false, strict: false, macros: MACROS }); } catch (e) {}
+    try { renderMathInElement(root || document.body, { delimiters: DELIMS, throwOnError: false, strict: false, macros: MACROS, ignoredClasses: ['katex'] }); } catch (e) {}
   }
 
   /* ---------- canvas helpers ---------- */
@@ -119,40 +119,54 @@
   /* ---------- theme / scale ---------- */
   var meta = document.querySelector('meta[name="color-scheme"]');
   var dlg = $('#ch1-settings'), form = dlg ? dlg.querySelector('form') : null;
+  function syncRadios(name, value) {
+    $$('input[name="' + name + '"]').forEach(function (r) { r.checked = (r.value === value); });
+  }
   function applyScheme(v, persist) {
     meta.content = (v === 'system' || !v) ? 'light dark' : v;
     if (persist !== false) {
       try { if (v === 'system' || !v) localStorage.removeItem('ch1-color-scheme'); else localStorage.setItem('ch1-color-scheme', v); } catch (e) {}
     }
-    $$('input[name="scheme"]').forEach(function (r) { r.checked = (r.value === (v || 'system')); });
+    syncRadios('scheme', v || 'system');
     redrawers.forEach(function (f) { try { f(); } catch (e) {} });
   }
-  if ($('#ch1-settings-open')) $('#ch1-settings-open').addEventListener('click', function () { dlg.showModal(); });
+  if ($('#ch1-settings-open') && dlg) $('#ch1-settings-open').addEventListener('click', function () { dlg.showModal(); });
   if (form) form.addEventListener('submit', function (e) {
     if (!e.submitter || e.submitter.value !== 'apply') return;
     applyScheme((form.querySelector('input[name="scheme"]:checked') || {}).value || 'system');
     var sc = (form.querySelector('input[name="scale"]:checked') || {}).value || 'normal';
     document.documentElement.dataset.scale = sc;
+    syncRadios('scale', sc);
     try { localStorage.setItem('ch1-scale', sc); } catch (err) {}
   });
   try {
     var st = localStorage.getItem('ch1-color-scheme'); if (st) applyScheme(st, false);
-    var sc = localStorage.getItem('ch1-scale'); if (sc) document.documentElement.dataset.scale = sc;
+    var sc = localStorage.getItem('ch1-scale'); if (sc) { document.documentElement.dataset.scale = sc; syncRadios('scale', sc); }
   } catch (e) {}
   var q = new URLSearchParams(location.search).get('theme');
   if (q === 'light' || q === 'dark' || q === 'system') applyScheme(q, false);
-  window.addEventListener('storage', function (e) { if (e.key === 'ch1-color-scheme') applyScheme(e.newValue || 'system', false); });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'ch1-color-scheme') applyScheme(e.newValue || 'system', false);
+    if (e.key === 'ch1-scale') { var v = e.newValue || 'normal'; document.documentElement.dataset.scale = v; syncRadios('scale', v); }
+  });
 
   /* ---------- scrollspy + progress fallback ---------- */
   var links = $$('.ch1-toc a');
   function syncAria() {
     var cur = document.querySelector('.ch1-toc a:target-current') || document.querySelector('.ch1-toc a.target-current');
-    links.forEach(function (a) { a.setAttribute('aria-current', a === cur ? 'true' : 'false'); });
+    links.forEach(function (a) {
+      if (a === cur) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
   }
   if (CSS.supports && CSS.supports('scroll-target-group: auto')) { syncAria(); document.addEventListener('scrollend', syncAria); }
   else {
     var io = new IntersectionObserver(function (es) { es.forEach(function (en) {
-      if (en.isIntersecting) links.forEach(function (a) { var on = a.getAttribute('href') === '#' + en.target.id; a.classList.toggle('target-current', on); a.setAttribute('aria-current', String(on)); });
+      if (en.isIntersecting) links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + en.target.id;
+        a.classList.toggle('target-current', on);
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
     }); }, { rootMargin: '-45% 0px -45% 0px' });
     $$('main section[id]').forEach(function (s) { io.observe(s); });
   }
@@ -164,11 +178,11 @@
   if (!reduceMQ.matches) {
     var rv = $$('.ch1-proof, .ch1-lab, .ch1-table-wrapper, .ch1-note, .ch1-tabs');
     rv.forEach(function (el) { el.classList.add('ch1-reveal'); });
+    setTimeout(function () { rv.forEach(function (el) { el.classList.add('in'); }); }, 1500);
     if ('IntersectionObserver' in window) {
       var rio = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } }); }, { rootMargin: '0px 0px -6% 0px', threshold: .05 });
       rv.forEach(function (el) { rio.observe(el); });
     }
-    setTimeout(function () { rv.forEach(function (el) { el.classList.add('in'); }); }, 1500);
   }
 
   /* ---------- Lab A ---------- */
@@ -199,8 +213,15 @@
     var pe = $('#B-p'), ke = $('#B-k'); if (!pe || !ke) return;
     var p = PRIMES[parseInt(pe.value, 10) - 1], K = parseInt(ke.value, 10);
     $('#B-p-out').textContent = String(p);
-    var lhs = 0, divs = [], rhs = 0;
-    for (var k = 0; k <= K; k++) { var d = Math.pow(p, k); lhs += 1 / d; divs.push(String(d)); rhs += 1 / d; }
+    pe.setAttribute('aria-valuetext', String(p));
+    // 左边用等比数列闭式，右边由 p^K 的因子枚举得到，二者独立计算。
+    var lhs = (1 - Math.pow(p, -(K + 1))) / (1 - 1 / p);
+    var P = Math.pow(p, K), found = [], rhs = 0;
+    for (var d = 1; d * d <= P; d++) {
+      if (P % d === 0) { found.push(d); if (d !== P / d) found.push(P / d); }
+    }
+    found.sort(function (a, b) { return a - b; });
+    var divs = found.map(function (d) { rhs += 1 / d; return String(d); });
     $('#B-lhs').textContent = lhs.toFixed(6);
     $('#B-div').textContent = divs.join(', ');
     $('#B-rhs').textContent = rhs.toFixed(6);
@@ -247,20 +268,45 @@
                { pts: c, color: P().green, width: 2, dash: [2, 4] }]
     });
   }
-  var dc = $('#D-canvas'), tip = $('#D-tip');
+  var dc = $('#D-canvas'), tip = $('#D-tip'), a11y = $('#D-a11y');
   if (dc && tip) {
-    dc.parentElement.style.position = 'relative';
-    dc.addEventListener('mousemove', function (e) {
+    var lab = dc.parentElement, dIndex = 0;
+    lab.style.position = 'relative';
+    function tipText(row) { return 'x=' + row[0] + '  π=' + row[1] + '  Li=' + row[2].toFixed(0) + '  x/logx=' + row[3].toFixed(0); }
+    function showD(row) {
       var ch = dc._chart; if (!ch) return;
+      var cr = dc.getBoundingClientRect(), lr = lab.getBoundingClientRect();
+      tip.hidden = false;
+      tip.textContent = tipText(row);
+      var half = Math.min(tip.offsetWidth / 2, lr.width / 2);
+      var lo = half + 4, hi = Math.max(lo, lr.width - half - 4);
+      var left = Math.max(lo, Math.min(hi, cr.left - lr.left + ch.X(row[0])));
+      tip.style.left = left + 'px';
+      tip.style.top = (cr.top - lr.top + 22) + 'px';
+      if (a11y) a11y.textContent = tip.textContent;
+    }
+    dc.addEventListener('mousemove', function (e) {
+      var ch = dc._chart; if (!ch || !D.pi.length) return;
       var r = dc.getBoundingClientRect(), px = e.clientX - r.left;
       var frac = (px - ch.pad.l) / (ch.w - ch.pad.l - 14);
       var x = Math.max(0, Math.min(100000, Math.round(frac * 100000)));
       var best = D.pi[0], bd = Infinity;
-      D.pi.forEach(function (row) { var d = Math.abs(row[0] - x); if (d < bd) { bd = d; best = row; } });
-      tip.hidden = false; tip.style.left = px + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
-      tip.textContent = 'x=' + best[0] + '  π=' + best[1] + '  Li=' + best[2].toFixed(0) + '  x/logx=' + best[3].toFixed(0);
+      D.pi.forEach(function (row, i) { var d = Math.abs(row[0] - x); if (d < bd) { bd = d; best = row; dIndex = i; } });
+      showD(best);
     });
-    dc.addEventListener('mouseleave', function () { tip.hidden = true; });
+    dc.addEventListener('mouseleave', function () { if (document.activeElement !== dc) tip.hidden = true; });
+    dc.addEventListener('focus', function () { if (D.pi.length) showD(D.pi[dIndex]); });
+    dc.addEventListener('blur', function () { tip.hidden = true; });
+    dc.addEventListener('keydown', function (e) {
+      if (!D.pi.length) return;
+      var step = e.shiftKey ? 10 : 1, j = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') j = Math.min(D.pi.length - 1, dIndex + step);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') j = Math.max(0, dIndex - step);
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = D.pi.length - 1;
+      else return;
+      e.preventDefault(); dIndex = j; showD(D.pi[j]);
+    });
   }
   redrawers.push(labD); labD();
 
@@ -279,27 +325,29 @@
     }
     panels.forEach(function (pn, i) { var c = pn.querySelector('code'); if (c) c.innerHTML = hl(D.lean[keys[i]] || ''); });
     function select(i, focus) {
-      tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(i === j)); t.toggleAttribute('focusgroupstart', i === j); });
+      tabs.forEach(function (t, j) {
+        var on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
       panels.forEach(function (pn, j) {
         if (i === j) { pn.removeAttribute('hidden'); pn.setAttribute('tabindex', '0'); }
         else { pn.setAttribute('hidden', 'until-found'); pn.removeAttribute('tabindex'); }
       });
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (focus) tabs[i].focus();
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { select(i, false); });
       panels[i].addEventListener('beforematch', function () { select(i, false); });
     });
-    if (!('focusGroup' in HTMLElement.prototype)) {
-      tabsWrap.querySelector('.ch1-tablist').addEventListener('keydown', function (e) {
-        var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; }), j = null;
-        if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
-        if (j !== null) { e.preventDefault(); select(j, true); }
-      });
-    }
+    tabsWrap.querySelector('.ch1-tablist').addEventListener('keydown', function (e) {
+      var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; }), j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); select(j, true); }
+    });
   }
 
   /* ---------- proof stepper ---------- */
@@ -326,18 +374,22 @@
   if ($('#ch1-step-prev')) $('#ch1-step-prev').addEventListener('click', function () { if (si > 0) { si--; stepRender(); } });
   stepRender();
 
-  /* exclusive details fallback (name unsupported) */
-  if (!Object.hasOwn(HTMLDetailsElement.prototype, 'name')) {
-    document.addEventListener('toggle', function (e) {
-      var d = e.target;
-      if (!(d instanceof HTMLDetailsElement) || !d.open || !d.hasAttribute('name')) return;
-      var n = CSS.escape(d.getAttribute('name'));
-      $$('details[name="' + n + '"]').forEach(function (o) { if (o !== d) o.open = false; });
-    }, true);
-  }
+  /* printing: expand all proofs temporarily */
+  var closedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    closedForPrint = $$('details:not([open])');
+    closedForPrint.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    closedForPrint.forEach(function (d) { d.open = false; });
+    closedForPrint = [];
+  });
 
   var rt = null;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { redrawers.forEach(function (f) { try { f(); } catch (e) {} }); }, 120); });
+  window.addEventListener('resize', function () {
+    if (tip && !tip.hidden) tip.hidden = true;
+    clearTimeout(rt); rt = setTimeout(function () { redrawers.forEach(function (f) { try { f(); } catch (e) {} }); }, 120);
+  });
 
   renderAllMath();
   autoRender(document.body);
