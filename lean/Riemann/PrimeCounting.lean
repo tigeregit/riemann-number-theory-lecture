@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+public import Mathlib
+public meta import Mathlib.NumberTheory.PrimeCounting
 
 /-!
 # The prime counting function, and how to state the PNT
@@ -28,7 +31,7 @@ example (m n : ℕ) (h : m ≤ n) : π m ≤ π n := Nat.monotone_primeCounting 
 example : Tendsto (fun n : ℕ => π n) atTop atTop := Nat.tendsto_primeCounting
 
 /-- pi(n) <= n: every prime <= n is one of the integers 2, 3, ..., n. -/
-theorem primeCounting_le (n : ℕ) : π n ≤ n := by
+public theorem primeCounting_le (n : ℕ) : π n ≤ n := by
   rw [← Nat.primesLE_card_eq_primeCounting]
   calc
     (Nat.primesLE n).card ≤ (Finset.Icc 2 n).card := Finset.card_le_card (by

@@ -441,20 +441,21 @@ def SharpPNT : Prop :=
   <div class="ch1-head"><p class="ch1-kicker">§B.7</p><h2 id="s7"><code>lake build</code> 的输出怎么读</h2><p class="ch1-deck">warning 不是 error；<code>declaration uses 'sorry'</code> 是欠条；最后一行才叫成功。</p></div>
   <div class="ch1-prose">
     <p>把六题粘进 <code>Exercises.lean</code> 跑 <code>lake build</code>，屏幕上会滚过很多行。真正需要警惕的只有两类，其余大多是建议。先给一条典型日志（可以直接对照你自己的输出）：</p>
-    <div class="ch1-code"><pre><code>warning: Riemann/Exercises.lean:12:0: declaration uses 'sorry'
-warning: Riemann/Basic.lean:1:0: consider adding 'module' ... (mathlib v4.36 模块系统建议)
+    <div class="ch1-code"><pre><code>warning: Riemann/Exercises.lean:23:0: declaration uses 'sorry'
+warning: Riemann/Exercises.lean:28:0: declaration uses 'sorry'
+warning: Riemann/Exercises.lean:33:0: declaration uses 'sorry'
 ...
 Build completed successfully.</code></pre></div>
     <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="warning 与 error 与 sorry 的区别">
       <table class="ch1-table"><thead><tr><th>开头</th><th>含义</th><th>要不要改</th></tr></thead><tbody>
-        <tr><td><code>warning: ... consider adding 'module' ...</code></td><td>mathlib v4.36 模块系统的建议，不是错误；本项目为可读性统一用 <code>import Mathlib</code></td><td>不用改</td></tr>
+        <tr><td><code>warning: ... consider adding 'module' ...</code></td><td>mathlib v4.36 模块系统的建议，不是错误；本项目所有 <code>.lean</code> 文件已在首行写 <code>module</code>，并用 <code>public import Mathlib</code> 重新导出所依赖的库声明，所以现在看不到这条警告</td><td>已处理；新写的教学文件记得照此格式加首行</td></tr>
         <tr><td><code>warning: declaration uses 'sorry'</code></td><td>练习文件里的欠条：内核仍接受文件，但那个声明<strong>没有</strong>证明项</td><td>做习题时要改（把 <code>sorry</code> 换成证明）</td></tr>
         <tr><td><code>error: ...</code></td><td>真正的编译错误（类型不对、定理名拼错、缺 import）</td><td>必须改，构建不会通过</td></tr>
         <tr><td><code>Build completed successfully.</code></td><td>构建成功的唯一标志，出现在最后一行</td><td>——</td></tr>
       </tbody></table>
     </div>
     <ul class="ch1-timeline">
-      <li><strong>第 1 类</strong> <code>warning: ... consider adding 'module' ...</code>：建议，忽略；不是错误。</li>
+      <li><strong>第 1 类</strong> <code>warning: ... consider adding 'module' ...</code>：模块系统建议，不是错误；本项目已给每个文件加 <code>module</code> 首行与 <code>public import Mathlib</code>，故构建输出里不再出现它。你若新建教学文件忘了加，会看到这条，照加即可。</li>
       <li><strong>第 2 类</strong> <code>warning: declaration uses 'sorry'</code>：欠条清单；§B.6 六题各贡献一条，补完证明后它们会消失。</li>
       <li><strong>第 3 类</strong> <code>error: ...</code>：编译错误，构建中断，必须修到没有为止。</li>
       <li><strong>最后一行</strong> <code>Build completed successfully.</code>：看到它，才能说这次构建过了。</li>

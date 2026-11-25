@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # 引理 1.1（Bézout 恒等式）的 Lean 形式化

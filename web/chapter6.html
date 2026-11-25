@@ -263,7 +263,9 @@ lake exe demo</code></pre></div>
   <div class="ch1-head"><p class="ch1-kicker">§6.5</p><h2 id="s5">第一个文件 Basic.lean 逐段讲解</h2><p class="ch1-deck">逐字读仓库里的热身文件，把「由计算得出」「omega」「ring」背后的推导全补上。</p></div>
   <div class="ch1-prose">
     <p>下面是 <code>lean/Riemann/Basic.lean</code>，逐字来自仓库，已通过内核检查。先整体看一遍，再逐段拆。</p>
-    <div class="ch1-code"><pre><code>import Mathlib
+    <div class="ch1-code"><pre><code>module
+
+public import Mathlib
 
 /-!
 # Warm-up: propositions, types, and tactics
@@ -458,7 +460,9 @@ end Riemann</code></pre></div>
       </tbody></table>
     </div>
     <p>下面是完整文件，逐句讲在后面。</p>
-    <div class="ch1-code"><pre><code>import Mathlib
+    <div class="ch1-code"><pre><code>module
+
+public import Mathlib
 
 /-!
 # 第六章：命题即类型、可信内核、以及第一批战术（网页 §6.2、§6.7）

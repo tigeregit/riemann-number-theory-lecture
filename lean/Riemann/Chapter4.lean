@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # 第四章：三角不等式与素数定理（网页 §4.1、§4.2）

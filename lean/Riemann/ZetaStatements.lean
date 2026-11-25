@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Writing Riemann's objects in Lean
@@ -39,12 +41,12 @@ example (s : ℂ) : completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s 
 
 /-- An equivalent formulation: every zero inside the critical strip has Re = 1/2.
     (This is the version usually quoted in textbooks.) -/
-def RH_CriticalStrip : Prop :=
+public def RH_CriticalStrip : Prop :=
   ∀ s : ℂ, riemannZeta s = 0 → 0 < s.re → s.re < 1 → s.re = 1 / 2
 
 /-- mathlib's RiemannHypothesis implies the critical-strip version.  The
     converse needs the (deep) fact that all non-trivial zeros lie in 0<Re s<1. -/
-theorem RH_implies_criticalStrip (h : RiemannHypothesis) : RH_CriticalStrip := by
+public theorem RH_implies_criticalStrip (h : RiemannHypothesis) : RH_CriticalStrip := by
   intro s hz hpos hlt
   apply h s hz
   · rintro ⟨n, hn⟩

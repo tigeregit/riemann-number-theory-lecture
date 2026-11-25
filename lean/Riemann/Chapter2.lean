@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # 第二章：解析延拓与函数方程 —— 精确陈述与引用证明

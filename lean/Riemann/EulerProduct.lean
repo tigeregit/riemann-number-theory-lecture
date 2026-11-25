@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Finite sums and the (finite) Euler product
@@ -17,7 +19,7 @@ open scoped BigOperators
 namespace Riemann
 
 /-- Finite geometric sum, proved by induction.  ring does the algebra. -/
-theorem geom_sum_mul (x : ℚ) (n : ℕ) :
+public theorem geom_sum_mul (x : ℚ) (n : ℕ) :
     (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n := by
   induction n with
   | zero => simp

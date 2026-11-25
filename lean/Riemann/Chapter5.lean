@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # 第五章：theta 函数与 Riemann–Siegel 主和（网页 §5.3、§5.7）

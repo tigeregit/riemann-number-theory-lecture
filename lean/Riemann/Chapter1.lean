@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 import Mathlib.NumberTheory.SumPrimeReciprocals
 import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Bertrand

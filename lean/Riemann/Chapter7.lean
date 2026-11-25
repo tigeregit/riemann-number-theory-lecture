@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 import Riemann.EulerProduct
 import Riemann.PrimeCounting
 

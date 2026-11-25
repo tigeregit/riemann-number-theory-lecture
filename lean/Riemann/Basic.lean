@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Warm-up: propositions, types, and tactics
@@ -18,7 +20,7 @@ tactic mode, where we build the proof term step by step.
 namespace Riemann
 
 /-- The primes up to N, as a Finset.  This is computable, so we can #eval it. -/
-def primesUpTo (N : ℕ) : Finset ℕ :=
+public def primesUpTo (N : ℕ) : Finset ℕ :=
   (Finset.range (N + 1)).filter (fun n => n.Prime)
 
 #eval primesUpTo 50

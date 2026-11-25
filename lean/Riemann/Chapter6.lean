@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # 第六章：命题即类型、可信内核、以及第一批战术（网页 §6.2、§6.7）

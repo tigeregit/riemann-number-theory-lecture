@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+public meta import Mathlib.NumberTheory.ArithmeticFunction.Defs
+public meta import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-!
 # 第三章：Möbius 反演（网页 §3.5 的完整证明）
