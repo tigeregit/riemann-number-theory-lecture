@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="第二章：1859 年那篇六页论文。Γ 函数、theta 变换、解析延拓与函数方程的完整推导，附 Lean 4 形式化。">
 <title>第二章 · 1859 年：那篇六页的论文</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -287,7 +288,7 @@
   <div class="ch1-prose">
     <p>黎曼在论文里猜测 $\xi$ 可以像多项式一样按零点作乘积分解：</p>
     <div class="math display" data-tex="\xi(s)=\xi(0)\prod_{\rho}\left(1-\frac{s}{\rho}\right)=\frac12\prod_\rho\left(1-\frac{s}{\rho}\right),"></div>
-    <p>其中 $\rho$ 跑遍非平凡零点（按对称方式配对）。类比：多项式 $P(z)=P(0)\prod_i(1-z/z_i)$ 由它的根决定；这里把「有限个根」换成了「无穷个根」。</p>
+    <p>其中 $\rho$ 跑遍非平凡零点；无穷乘积要按 $|\Imm\rho|$ 递增、上下半平面成对对称地取极限才有意义（见下方说明）。类比：多项式 $P(z)=P(0)\prod_i(1-z/z_i)$ 由它的根决定；这里把「有限个根」换成了「无穷个根」。</p>
     <div class="ch1-note warn"><p><strong>这为什么不显然</strong> <span class="ch1-tag">可跳过</span>. $\xi$ 是整函数而非多项式，无穷乘积是否收敛、要不要补一个指数因子 $\ee^{as+b}$，需要 <em>Weierstrass / Hadamard 整函数分解理论</em>。Hadamard 1893 年证明 $\xi$ 的阶为 $1$，从而上式成立（严格形式含 $\ee^{s/\rho}$ 因子，配对后简化）。<strong>黎曼本人只写了这个乘积，没有证明它</strong>；这是讲义里少数「先借用、后补证」的地方，我们明确标出，不假装已经证完。</p></div>
     <p><strong>为什么它是第三章的唯一入口.</strong> 对 $\xi$ 取对数导数：左边是 $\zeta$ 的对数导数（含素数信息，第一章 §1.3），右边是 $\sum_\rho\frac{1}{s-\rho}$（含零点信息）。再对两边做 Mellin 反演，就得到素数与零点的等式——显式公式。</p>
     <p>顺便记一个计数公式（Riemann–von Mangoldt）：</p>

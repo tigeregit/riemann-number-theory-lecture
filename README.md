@@ -9,7 +9,7 @@
 - 附录 A：复分析工具箱；附录 B：习题、提示与部分解答。
 - **交互式网页讲义**（web/index.html）：动画、图片、7 组滑块实验、素数无穷多的七个完整证明、Lean 源码标签页、证明步骤器与 6 道自测题，双击即可离线打开；新增「独立章节」卡片区。
 - **10 个逐章独立详解页**（web/chapter1.html … web/chapter8.html、web/appendixA.html、web/appendixB.html）：每章都把讲义里被「显然」「计算可得」「证明思路」跳过的中间步骤与证明逐步补齐，给出对应 `lean/Riemann/ChapterN.lean` 的**可编译**形式化、交互实验、符号表与习题；文字居中、电脑/iPad/手机三端适配。第一章另有 `Bezout.lean`（引理 1.1 的逐个战术证明）。
-- 所有详解页共用 `web/chapter1.css` 与 `web/chapter.js`（KaTeX、明暗主题、全书章节导航、Lean 标签页、10 组交互实验、逐战术步骤器）。
+- 所有详解页共用 `web/chapter1.css`；第一至八章与两个附录共用 `web/chapter.js`（KaTeX、明暗主题、全书章节导航、Lean 标签页、10 组交互实验、逐战术步骤器），第一章单独用 `web/chapter1.js`。
 
 版本固定：**Lean 4.36.0 / mathlib v4.36.0**（见 lean/lean-toolchain、lean/lakefile.toml）。
 讲义中所有库名都按该版本逐条核对过。

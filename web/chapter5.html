@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="第五章：黎曼 1851–1857 年造好的复变函数、Riemann 面与 theta 函数怎样支撑 1859 那六页；遗稿里的 Riemann–Siegel 公式与 Z(t) 变号定零点，附 Lean 4 形式化。">
 <title>第五章 · 黎曼的其他工作与遗产</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -382,7 +383,7 @@
     </div></details>
     <h3>为什么「变号」就能严格确认一个零点</h3>
     <details class="ch1-proof" open><summary>展开完整证明：$Z(t_1)Z(t_2)&lt;0$ 时，$(t_1,t_2)$ 里必有临界线上的零点</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（连续性）.</strong> $Z(t)$ 由有限和 $\sum_{n\le N}\cos(\vartheta-t\log n)/\sqrt n$ 加余项 $R(t)$ 构成；每一项都是 $t$ 的连续函数（$\cos$、$\log$、四则运算），有限个连续函数之和仍连续（高数）。余项 $R(t)$ 在 $t&gt;0$ 上也连续。这一步若写成「级数一致收敛故连续」，那个词是 <span class="ch1-tag">可跳过</span>；跳过不影响主线，因为实验里我们本来就用<strong>有限和</strong>画图。</p>
+      <p><strong>第 1 步（连续性）.</strong> 连续性来自定义式 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$：$\zeta$ 在临界线 $\Ree s=\tfrac12$ 上全纯（$s=1$ 不在该线上），$\vartheta(t)$ 光滑，指数函数连续，故 $Z(t)$ 在 $t&gt;0$ 上连续，可对它用介值定理。<span class="ch1-note warn">注意不能改用「有限项之和连续」来论证：主和截断项数 $N(t)=\lfloor\sqrt{t/2\pi}\rfloor$ 是阶梯函数，在 $t=2\pi k^2$ 处会跳增一项 $2\cos(\vartheta-t\log(N+1))/\sqrt{N+1}$，一般非零，所以<strong>主和本身在跳点不连续</strong>。同理，实验里画的纯主和的变号点不能当作真实零点——小 $t$ 时余项 $R(t)$ 与主和同量级。</span></p>
       <p><strong>第 2 步（用介值定理，高数）.</strong> 设 $Z(t_1)&lt;0&lt;Z(t_2)$（另一种符号同理）。连续函数在区间上取遍两端之间的一切值，故存在 $t_0\in(t_1,t_2)$ 使</p>
       <div class="math display" data-tex="Z(t_0)=0."></div>
       <p><strong>第 3 步（翻译回 $\zeta$）.</strong> 由 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$ 与 $\ee^{\iu\vartheta(t)}\ne0$（指数函数永不为零），得</p>
@@ -521,7 +522,7 @@ example (s : ℂ) : completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s 
       <details class="ch1-proof"><summary>习题 1 · 用极坐标验 $\sqrt z$ 的 Cauchy--Riemann 方程</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 在单值的一张上 $f=\sqrt r\,\ee^{\iu\varphi/2}=\sqrt r\cos(\varphi/2)+\iu\sqrt r\sin(\varphi/2)$，故 $u=\sqrt r\cos(\varphi/2)$、$v=\sqrt r\sin(\varphi/2)$。用乘积求导：$u_r=\frac{1}{2\sqrt r}\cos(\varphi/2)$、$u_\varphi=-\frac{\sqrt r}{2}\sin(\varphi/2)$、$v_r=\frac{1}{2\sqrt r}\sin(\varphi/2)$、$v_\varphi=\frac{\sqrt r}{2}\cos(\varphi/2)$。代入 $u_r=\frac1r v_\varphi$、$v_r=-\frac1r u_\varphi$ 逐项核对（用三角恒等式）。这一步只用链式法则与乘积求导。</p></div></details>
       <details class="ch1-proof"><summary>习题 2 · 把 $\psi(t)=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$ 逐项展开</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 由 $\theta(t)=t^{-1/2}\theta(1/t)$ 与 $\theta=1+2\psi$ 得 $t^{-1/2}\theta(1/t)=t^{-1/2}+2t^{-1/2}\psi(1/t)$；减去 $1$、除以 $2$ 即目标式。再说明为什么 §5.4 第 4 步里 $\frac{1}{s-1}-\frac{1}{s}=\frac{1}{s(s-1)}$（通分），以及为什么推导时要求 $\Ree s&gt;1$、结果却对所有 $s\ne0,1$ 有意义。</p></div></details>
       <details class="ch1-proof"><summary>习题 3 · 由 $\Lambda_0(s)=\Lambda_0(1-s)$ 写出 $Z(t)$ 为实数的关键一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 取 $s=\tfrac12+\iu t$，则 $\bar s=\tfrac12-\iu t=1-s$。先证 $\overline{\Lambda_0(s)}=\Lambda_0(\bar s)$（逐因子共轭：$\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$、$\overline{\Gamma(s/2)}=\Gamma(\bar s/2)$、$\overline{\zeta(s)}=\zeta(\bar s)$），再用函数方程得 $\Lambda_0(s)=\Lambda_0(\bar s)=\overline{\Lambda_0(s)}$，故 $\Lambda_0(s)\in\R$。最后把 $\pi^{-s/2}\Gamma(s/2)$ 的模长剥出来，剩下 $\ee^{\iu\vartheta}\zeta(s)$ 必为实数。</p></div></details>
-      <details class="ch1-proof"><summary>习题 4 · 为什么 $Z(t)$ 变号就能「严格」确认零点，而不用管 $R(t)$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 介值定理只要求 $Z$ 连续且两端异号，不要求知道 $Z$ 的精确公式。实验里画的是有限和（连续），数值上把两端算到足够精度确认异号，就逻辑上保证存在 $t_0$ 使 $Z(t_0)=0$；再由 $\ee^{\iu\vartheta}\ne0$ 得 $\zeta(\tfrac12+\iu t_0)=0$。$R(t)$ 影响的是「曲线长什么样」，不影响「连续 + 异号 ⇒ 有零点」这条推理。</p></div></details>
+      <details class="ch1-proof"><summary>习题 4 · 为什么 $Z(t)$ 变号就能「严格」确认零点？实验里的主和能直接用吗？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 介值定理只要求 $Z$ 连续且两端异号，不要求知道 $Z$ 的精确公式。$Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$ 由 $\zeta$ 在临界线全纯保证连续，数值上把两端算到足够精度确认异号，逻辑上就保证存在 $t_0$ 使 $Z(t_0)=0$，再由 $\ee^{\iu\vartheta}\ne0$ 得 $\zeta(\tfrac12+\iu t_0)=0$。<strong>但实验画的是纯主和，不是完整的 $Z$</strong>：截断项数 $N(t)=\lfloor\sqrt{t/2\pi}\rfloor$ 在 $t=2\pi k^2$ 处跳变，主和本身不连续；且小 $t$（如 $10\le t\le200$）时 $N$ 只有 1–5，余项 $R(t)$ 与主和同量级，所以图上主和的变号点一般<strong>不</strong>对应真实零点，不能用它数零点。要定位零点须用含余项的高精度 $Z$（Turing 法是辐角原理加区间算术，不只是介值定理）。</p></div></details>
       <details class="ch1-proof"><summary>习题 5 · $g=0$ 的 Riemann--Roch 里，为什么 $1,z,\dots,z^d$ 线性无关？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 设 $\sum_{k=0}^d a_kz^k\equiv0$。逐次在 $z=0$ 处求 $k$ 阶导并代入，$k$ 阶导为 $k!\,a_k$，故 $a_k=0$；或用范德蒙德行列式（取 $d+1$ 个互异点 $z_0,\dots,z_d$，系数矩阵行列式 $\prod_{i&lt;j}(z_j-z_i)\ne0$）。于是 $\ell(D)=d+1=\deg D+1-0$，与定理一致。这是线代里的维数计算，不是拓扑。</p></div></details>
     </section>
   </div>

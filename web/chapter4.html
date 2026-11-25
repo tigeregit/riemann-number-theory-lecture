@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="第四章：零点、素数定理与黎曼猜想。3+4cosθ+cos2θ≥0 的完整推导、Re s=1 无零点的反证、PNT 与 RH 等价命题，附 Lean 4 形式化。">
 <title>第四章 · 零点、素数定理与黎曼猜想</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -303,8 +304,8 @@
       <div class="math display" data-tex="\Bigl|\sum_{|\gamma|\le T}\frac{x^\rho}{\rho}\Bigr|\le\sqrt{x}\sum_{|\gamma|\le T}\frac{1}{|\rho|}=\bigO\!\left(\sqrt{x}\log^2T\right),"></div>
       <p>最后一步正是上面的引理。取 $T=x$：截断余项 $\bigO(\log^2x)$ 被吸收，得 $\psi(x)=x+\bigO(\sqrt{x}\log^2x)$。</p>
       <p><strong>第 3 步：分部求和换成 $\pit$.</strong> 由 §4.3 (ii) 的分部求和公式 $\pit=\frac{\vartheta(x)}{\log x}+\int_2^x\frac{\vartheta(t)}{t\log^2t}\dd t$，以及 $\Li(x)=\frac{x}{\log x}+\int_2^x\frac{\dd t}{\log^2t}+\text{常数}$（§4.3 分部积分），两式相减：</p>
-      <div class="math display" data-tex="\pit-\Li(x)=\frac{\psi(x)-x}{\log x}+\int_2^x\frac{\psi(t)-t}{t\log^2t}\,\dd t+\bigO(1)."></div>
-      <p>代入 $|\psi(t)-t|\le C\sqrt t\log^2t$：第一项 $\le C\sqrt{x}\log x$；积分项用 $\frac{\sqrt t\log^2t}{t\log^2t}=\frac{1}{\sqrt t}$，得 $\int_2^x\frac{\dd t}{\sqrt t}=\bigO(\sqrt x)$。故 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$。$\square$</p>
+      <div class="math display" data-tex="\pit-\Li(x)=\frac{\vartheta(x)-x}{\log x}+\int_2^x\frac{\vartheta(t)-t}{t\log^2t}\,\dd t+\bigO(1)."></div>
+      <p>先用 $\psi=\vartheta+\bigO(\sqrt x\log^2x)$（第 1 步）把 $\vartheta$ 换成 $\psi$，由此多出的两项分别为 $\bigO(\sqrt x\log x)$ 与 $\bigO(\sqrt x)$，都吸收进最终误差。再代入 $|\psi(t)-t|\le C\sqrt t\log^2t$：第一项 $\le C\sqrt{x}\log x$；积分项用 $\frac{\sqrt t\log^2t}{t\log^2t}=\frac{1}{\sqrt t}$，得 $\int_2^x\frac{\dd t}{\sqrt t}=\bigO(\sqrt x)$。故 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$。$\square$</p>
       <p><strong>反方向（结构）.</strong> 若 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$，则显式公式里不能出现 $\Ree\rho=\beta&gt;\tfrac12$ 的零点：那样的项 $x^\beta$ 会产生幅度 $x^\beta/\beta$ 的振荡（同 §4.1 两列夹逼的论证），超过 $\sqrt{x}\log x$。故所有 $\Ree\rho\le\tfrac12$；再由 $\xi(s)=\xi(1-s)$ 与共轭对称性（第二章四元组），只能 $\Ree\rho=\tfrac12$。这一步的严格化需要零点计数与显式公式的收敛控制，标 <span class="ch1-tag">可跳过</span>，跳过不影响主线。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>一个「差点成立」的教训.</strong> 1885 年 Stieltjes 声称证明了更强的 <em>Mertens 猜想</em> $|M(x)|&lt;\sqrt{x}$，它蕴含 RH。1985 年 Odlyzko 与 te Riele 用大规模计算否定了它。注意：这<strong>不</strong>否定 RH——RH 对应的只是 $M(x)=\bigO(x^{1/2+\eps})$（见上表），比 $|M(x)|&lt;\sqrt{x}$ 弱得多。教训是：数值上亿万个样本都成立，也不能代替证明（概率统计里「样本频率逼近概率」是极限定理，不是对所有 $n$ 的恒等式）。</p></div>
@@ -418,11 +419,13 @@ theorem prime_number_theorem :
     (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x : ℝ =&gt; x / Real.log x) :=
   Nat.isEquivalent_primeCounting
 
+noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹
+
 def SharpPNT : Prop :=
   ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
-    |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x</code></pre></div>
+    |(π ⌊x⌋₊ : ℝ) - li x| ≤ C * Real.sqrt x * Real.log x</code></pre></div>
     <p>逐句看：<code>~[atTop]</code> 是 <code>IsEquivalent</code>，即 $f(x)/g(x)\to1$（§4.3 的 $\sim$）；<code>⌊x⌋₊</code> 把实数向下取整成自然数；<code>π</code> 是 <code>Nat.primeCounting</code>；末行的 <code>:= Nat.isEquivalent_primeCounting</code> 是<strong>引用</strong> mathlib 在 WeakPNT.lean 里已证的 PNT——本项目没有重证它，也没有把它说成自己的功劳。</p>
-    <p><code>SharpPNT</code> 把 §4.5 的 RH 误差项精确写成一个 <code>Prop</code>：存在常数 $C$，使误差 $\le C\sqrt{x}\log x$。它只有<strong>陈述</strong>，没有 <code>:= by ...</code> 的证明项。这是形式化里最要紧的诚实：把「引用库定理」说成「我们证明了」、或给开问题塞一个 <code>axiom</code>，都是不允许的。</p>
+    <p><code>SharpPNT</code> 把 §4.5 的 RH 误差项精确写成一个 <code>Prop</code>：存在常数 $C$，使 $|\pi(x)-\Li(x)|\le C\sqrt{x}\log x$。主项必须是<strong>对数积分</strong> <code>li x</code>（即 $\Li(x)=\int_2^x\frac{\dd t}{\log t}$），不能写成 $x/\log x$——两者之差 $\sim x/(\log x)^2$ 比 $\sqrt x\log x$ 大得多。它只有<strong>陈述</strong>，没有 <code>:= by ...</code> 的证明项。这是形式化里最要紧的诚实：把「引用库定理」说成「我们证明了」、或给开问题塞一个 <code>axiom</code>，都是不允许的。</p>
     <p>标签页里另外两个文件也对应本章：<code>pc</code>（PrimeCounting.lean）里有 <code>#check Nat.isEquivalent_primeCounting</code> 与 $\pi(n)\le n$；<code>zeta</code>（ZetaStatements.lean）里有 <code>#check RiemannHypothesis</code> 与「RH 蕴含临界带版本」的已证方向。</p>
     <h3 class="ch1-subhead">源码（切换标签）</h3>
   </div>

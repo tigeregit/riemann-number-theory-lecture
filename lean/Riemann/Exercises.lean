@@ -43,8 +43,12 @@ def EulerProductHolds : Prop :=
 #check EulerProductHolds
 
 -- Exercise 5 (hard).  State the sharp error term that follows from RH.
+-- The main term must be Li(x) = ∫₂ˣ dt/log t, NOT x/log x:
+-- Li(x) - x/log x ~ x/(log x)² ≫ √x log x, so the x/log x version is false.
+noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹
+
 def SharpPNT : Prop :=
-  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - li x| ≤ C * Real.sqrt x * Real.log x
 
 #check SharpPNT
 

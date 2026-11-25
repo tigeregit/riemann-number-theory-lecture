@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="第三章：把 ζ 的零点翻译成素数计数公式。J 函数、对数导数、Perron 反演、显式公式四项来源、Möbius 反演的完整证明，附 Lean 4 形式化。">
 <title>第三章 · 显式公式：零点怎样「谱分解」素数</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -220,7 +221,7 @@
       <p><strong>① $s=1$</strong>：$\zeta$ 的极点，$-\zeta'/\zeta$ 留数 $+1$，贡献主项 $\Li(x)$（上一块已验算其阶为 $x/\log x$）。</p>
       <p><strong>② 每个非平凡零点 $\rho$</strong>：$\zeta$ 的零点，$-\zeta'/\zeta$ 留数 $-1$，贡献 $-\Li(x^{\rho})$（负号来自零点、指数 $x^{\rho}$ 来自 $\frac{x^s}{s}$ 在 $s=\rho$ 处的值，再对 $\rho$ 积分得到 $\operatorname{Ei}(\rho\log x)$）。</p>
       <p><strong>③ $s=0$</strong>：$\zeta(0)=-\tfrac12$，$\log\zeta(0)=\log\tfrac12=-\log 2$，贡献常数 $-\log 2$。</p>
-      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：每项贡献 $-\frac{x^{-2k}}{2k}$（$k\ge1$）；把这些几何型的项求和，正好化成 $\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$（用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 逐项积分，几何级数 + 换元）。对大 $x$ 它 $=\bigO(1/x)$。$\square$</p>
+      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：这里被积函数是 $\log\zeta$，故每个平凡零点贡献的是 $-\Li(x^{-2k})$（$k\ge1$），而<strong>不是</strong> $-\frac{x^{-2k}}{2k}$（那是 $\psi$ 的显式公式里的项，见第四章）。用 $\Li(x^{-2k})\approx\frac{x^{-2k}}{-2k\log x}$ 看出它约是 $+\frac{x^{-2k}}{2k\log x}$；逐项求和并用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 换元，得 $-\sum_{k\ge1}\Li(x^{-2k})=-\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$。对大 $x$ 它 $=\bigO(1/x)$。$\square$</p>
       <p>四项的「地址」都在第二章的零点表上：极点 $1$、非平凡零点 $\rho$、$0$、负偶平凡零点。显式公式做的事，就是把这张表<strong>逐行翻译成时域的一项</strong>。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>「谱分解」的读法.</strong> 把 $\pit$ 想成一个信号：</p>
@@ -369,7 +370,7 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
     <div class="ch1-code"><pre><code>theorem mobius_sum_divisors_twelve :
     (∑ d ∈ (12 : ℕ).divisors, μ d) = (0 : ℤ) := by
   native_decide</code></pre></div>
-    <p><code>native_decide</code> 会把 <code>(12 : ℕ).divisors</code> 这个有限集合展开、逐个算 <code>μ d</code> 再求和，内核直接验证结果为 <code>0</code>——和手写 $1-1-1+0+1+1=0$ 是同一件事，只是由机器枚举。下面这段来自 <code>Moebius.lean</code>，给出等价命题的 <code>↔</code> 形式（纸面定理 3.3 是它的连续版本）：</p>
+    <p><code>native_decide</code> 会把 <code>(12 : ℕ).divisors</code> 这个有限集合展开、逐个算 <code>μ d</code> 再求和，内核直接验证结果为 <code>0</code>——和手写 $1-1-1+0+1+0=0$ 是同一件事，只是由机器枚举。下面这段来自 <code>Moebius.lean</code>，给出等价命题的 <code>↔</code> 形式（纸面定理 3.3 是它的连续版本）：</p>
     <div class="ch1-code"><pre><code>example {f g : ℕ → ℤ} :
     (∀ n &gt; 0, ∑ i ∈ n.divisors, f i = g n) ↔
       (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
@@ -407,7 +408,7 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
     </div>
     <h3 class="ch1-subhead">习题（含提示）</h3>
     <section class="ch1-accordion" aria-label="本章习题">
-      <details class="ch1-proof" open><summary>习题 1 · 手工验证 $J(x)=\sum_{p^m\le x}\frac1m$ 在 $x=10$ 处的值</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 按定义 $J(10)=\sum_{n\ge1}\frac1n\pi(10^{1/n})$：$n=1$ 给 $\pi(10)=4$，$n=2$ 给 $\frac12\pi(\sqrt{10})=\frac12\cdot2=1$，$n=3$ 给 $\frac13\pi(10^{1/3})=\frac13\cdot2=\frac23$，其余为 $0$，合计 $4+1+\frac23$。再按 $\sum_{p^m\le10}\frac1m$ 直接数：素数 $2,3,5,7$ 各贡献 $1$，$4=2^2,9=3^2$ 各 $\frac12$，$8=2^3$ 给 $\frac13$，两者应相等。注意这是有限和，不用考虑收敛。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 1 · 手工验证 $J(x)=\sum_{p^m\le x}\frac1m$ 在 $x=10$ 处的值</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 按定义 $J(10)=\sum_{n\ge1}\frac1n\pi(10^{1/n})$：$n=1$ 给 $\pi(10)=4$，$n=2$ 给 $\frac12\pi(\sqrt{10})=\frac12\cdot2=1$，$n=3$ 给 $\frac13\pi(10^{1/3})=\frac13\cdot1=\frac13$（因为 $10^{1/3}\approx2.154$，其中只有素数 $2$），其余为 $0$，合计 $4+1+\frac13=\frac{16}{3}$。再按 $\sum_{p^m\le10}\frac1m$ 直接数：素数 $2,3,5,7$ 各贡献 $1$，$4=2^2,9=3^2$ 各 $\frac12$，$8=2^3$ 给 $\frac13$，合计 $4+\frac12+\frac12+\frac13=\frac{16}{3}$，两者相等。注意这是有限和，不用考虑收敛。</p></div></details>
       <details class="ch1-proof" open><summary>习题 2 · 用二项式定理补完 $\sum_{d\mid12}\mu(d)=0$ 的每一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $12=2^2\cdot3$，故 $r=2$ 个互异素因子。$\mu(d)\ne0$ 的因子对应 $\{2,3\}$ 的子集：$\varnothing,\{2\},\{3\},\{2,3\}$，个数 $\binom20+\binom21+\binom21+\binom22=1+2+2+1=6$，加权 $\sum_{j=0}^{2}\binom2j(-1)^j=1-2+1=0=(1-1)^2$。再对照实验 B 里 $n=12$ 的 $\mu$ 列。</p></div></details>
       <details class="ch1-proof" open><summary>习题 3 · 证明 $\mu(ab)=\mu(a)\mu(b)$（$\gcd(a,b)=1$），并说 $S(k)=\sum_{d\mid k}\mu(d)$ 也积性</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 分三种情况：若 $a$ 或 $b$ 含平方因子，则 $ab$ 也含，两边都 $0$；否则 $a,b$ 是互不相交的素数集合之积，$\mu(ab)=(-1)^{r+s}$ 而 $\mu(a)\mu(b)=(-1)^r(-1)^s$，相等。再用「积性函数的因子和仍积性」（把 $k$ 的因子按互素的两部分拆开，用分配律）得 $S(p^a)=1+\mu(p)=0$，于是 $S(k)=0$ 只要 $k&gt;1$。</p></div></details>
       <details class="ch1-proof" open><summary>习题 4 · 在 Möbius 反演的二重求和里，说明「固定 $k$、$n$ 跑遍 $k$ 的因子」这一步为什么合法</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 原式 $\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi(x^{1/(nm)})$。令 $k=nm$：给定 $k$，$n$ 必须是 $k$ 的因子且 $m=k/n$，反之每个 $n\mid k$ 给出唯一一对 $(n,k/n)$。这是有限集合上的双射（重标号），再对 $k$ 分组就是加法结合律。关键是 $x^{1/(nm)}&lt;2$ 时 $\pi=0$，所以只有有限多对 $(n,m)$，重排完全合法。</p></div></details>

@@ -33,9 +33,14 @@ theorem prime_number_theorem :
     (fun x : ℝ => (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x : ℝ => x / Real.log x) :=
   Nat.isEquivalent_primeCounting
 
-/-- RH 蕴含的误差项：只精确陈述，不证明（需要零点信息）。 -/
+/-- 对数积分 Li(x) = ∫₂ˣ dt/log t（只定义，不求值；主项必须用 Li，不能用 x/log x）。 -/
+noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹
+
+/-- RH 蕴含的误差项：只精确陈述，不证明（需要零点信息）。
+    注意 RH 给的是 |π(x) − Li(x)| = O(√x log x)，Li(x) − x/log x ~ x/(log x)²
+    远大于 √x log x，所以主项必须是 li 而不是 x/log x。 -/
 def SharpPNT : Prop :=
   ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
-    |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+    |(π ⌊x⌋₊ : ℝ) - li x| ≤ C * Real.sqrt x * Real.log x
 
 end Riemann.Chapter4

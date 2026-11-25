@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="附录 B：习题、提示与部分解答。第一编四道习题与一道思考题的完整推导，第二编 Lean 六题的逐题提示与可抄证明片段，以及 lake build 输出的读法。">
 <title>附录 B · 习题、提示与部分解答</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -47,7 +48,7 @@
   <p class="ch1-kicker">附录 B · 独立详解版</p>
   <h1 id="ch-title">习题、提示与部分解答</h1>
   <p class="ch1-sub">把讲义里「显然」「计算可得」「证明思路」跳过的地方，全部补成能逐步核对的推导</p>
-  <p class="ch1-lead">这份附录只做一件事：把全书八章留下的习题，按你学过的<strong>高等数学、线性代数、概率论与数理统计</strong>能接受的方式重算一遍。第一编四道题各给完整提示与完整解答；一道思考题把「为什么 RH 不成立会让素数抖得更厉害」拆成换元、共轭、欧拉公式的逐行计算；第二编 <code>Exercises.lean</code> 的六个 <code>sorry</code> 逐题给提示与可以直接抄进文件的证明片段；最后讲清楚 <code>lake build</code> 打印的 warning、error、sorry 各是什么意思。凡是超出三门课范围的名词，都在 §B.0 列了「用学过的东西怎么理解」，正文第一次出现时标 <span class="ch1-tag">可跳过</span>——承认它、跳过它，主线一步不少。</p>
+  <p class="ch1-lead">这份附录只做一件事：把全书八章留下的习题，按你学过的<strong>高等数学、线性代数、概率论与数理统计</strong>能接受的方式重算一遍。第一编四道题各给完整提示与完整解答；一道思考题把「为什么 RH 不成立会让素数抖得更厉害」拆成换元、共轭、欧拉公式的逐行计算；第二编 <code>Exercises.lean</code> 的六道练习题（其中三道留了 <code>sorry</code>，另三道只要求陈述）逐题给提示与可以直接抄进文件的代码片段；最后讲清楚 <code>lake build</code> 打印的 warning、error、sorry 各是什么意思。凡是超出三门课范围的名词，都在 §B.0 列了「用学过的东西怎么理解」，正文第一次出现时标 <span class="ch1-tag">可跳过</span>——承认它、跳过它，主线一步不少。</p>
   <p class="ch1-actions"><a class="ch1-btn primary" href="#ch-1">从第一编习题开始 ↓</a><a class="ch1-btn" href="#ch-8">直接看 Lean →</a></p>
 </section>
 
@@ -342,7 +343,7 @@
 </section>
 
 <section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
-  <div class="ch1-head"><p class="ch1-kicker">§B.6</p><h2 id="s6">第二编 Lean 习题 1–6：逐题提示与可抄片段</h2><p class="ch1-deck">对应 <code>lean/Riemann/Exercises.lean</code> 的六个 <code>sorry</code>，每题给提示、给能直接粘进文件的代码。</p></div>
+  <div class="ch1-head"><p class="ch1-kicker">§B.6</p><h2 id="s6">第二编 Lean 习题 1–6：逐题提示与可抄片段</h2><p class="ch1-deck">对应 <code>lean/Riemann/Exercises.lean</code> 的六道练习题（仅前三道有 <code>sorry</code>，后三道只陈述 <code>Prop</code>），每题给提示、给能直接粘进文件的代码。</p></div>
   <div class="ch1-prose">
     <p>先约定两件事。<code>sorry</code> 与 <code>Prop</code>（<span class="ch1-tag">可跳过</span>）是 Lean 的欠条与命题类型，<strong>跳过不影响主线</strong>：你只要知道「把 <code>sorry</code> 换成一段 <code>by ...</code> 就交了作业」即可。六题分三类：第 1、2、3 题要真证明，第 4、5、6 题只要<strong>类型正确</strong>（把命题写对，不要求给出证明项）。这个区分是第八章反复强调的「陈述 vs 证明」伦理。</p>
     <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="六道 Lean 习题一览">
@@ -421,9 +422,11 @@
 #check EulerProductHolds</code></pre></div>
 
     <h3>第 5 题 · 陈述 RH 蕴含的误差项</h3>
-    <p><strong>提示.</strong> <code>SharpPNT</code> 已给出；注意用 $\pi\lfloor x\rfloor_+$（代码里 <code>π ⌊x⌋₊</code>）把实数 $x$ 转成自然数索引，因为 $\pi$ 只定义在自然数上；<code>Real.sqrt x * Real.log x</code> 对应 $\sqrt x\log x$，正是 §B.5 第 3 步那个 RH 误差界。$\exists C:\R$ 就是「存在常数」。</p>
-    <div class="ch1-code"><pre><code>def SharpPNT : Prop :=
-  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+    <p><strong>提示.</strong> <code>SharpPNT</code> 已给出；注意用 $\pi\lfloor x\rfloor_+$（代码里 <code>π ⌊x⌋₊</code>）把实数 $x$ 转成自然数索引，因为 $\pi$ 只定义在自然数上；主项用对数积分 <code>li x</code>（即 $\Li(x)=\int_2^x\frac{\dd t}{\log t}$），不能写成 $x/\log x$——后者与 $\Li$ 差 $\sim x/(\log x)^2$，远大于 $\sqrt x\log x$，那样陈述的是一个假命题。<code>Real.sqrt x * Real.log x</code> 对应 $\sqrt x\log x$，正是 §B.5 第 3 步那个 RH 误差界。$\exists C:\R$ 就是「存在常数」。</p>
+    <div class="ch1-code"><pre><code>noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹
+
+def SharpPNT : Prop :=
+  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - li x| ≤ C * Real.sqrt x * Real.log x
 
 #check SharpPNT</code></pre></div>
 
@@ -480,7 +483,7 @@ Build completed successfully.</code></pre></div>
       <tr><td>§B.3 $(a*b)_n=[n=1]/n$、$\sum_{d\mid12}\mu(d)=0$</td><td><code>moebius_mul_coe_zeta</code> / <code>mobius_sum_divisors_twelve</code></td><td>mathlib 已证 / <code>native_decide</code></td></tr>
       <tr><td>§B.4 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$</td><td><code>nonvanishing_trig</code> / <code>nonvanishing_trig_nonneg</code></td><td>本项目完整证明（<code>rw</code> + <code>ring</code> + <code>nlinarith</code>）</td></tr>
       <tr><td>§B.5 $\beta&gt;\frac12$ 时误差 $\gg\sqrt x\log x$</td><td><code>SharpPNT : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
-      <tr><td>§B.6 六个 <code>sorry</code></td><td><code>Riemann.Exercises</code>（六个 <code>example</code> / <code>def</code>）</td><td>欠条，留给你补</td></tr>
+      <tr><td>§B.6 三道 <code>sorry</code>（共六道练习）</td><td><code>Riemann.Exercises</code>（六个 <code>example</code> / <code>def</code>）</td><td>前三题的欠条，留给你补</td></tr>
       <tr><td>§B.6 第 6 题 <code>example : Prop := RiemannHypothesis</code></td><td><code>RiemannHypothesis : Prop</code></td><td>类型正确性，<strong>不是</strong>证明</td></tr>
     </tbody></table>
   </div>
@@ -545,7 +548,7 @@ theorem eulerProductHolds_at_two (h : EulerProductHolds) :
       <details class="ch1-proof"><summary>习题 2 · 验证 $d\mapsto n/d$ 是 $n$ 的因子集合到自身的双射</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 若 $d\mid n$ 则 $n/d$ 是整数且 $n/(n/d)=d$，所以这个映射是自己的逆（对合），从而既单又满。再说明为什么由此 $\sum_{d\mid n}\mu(n/d)=\sum_{k\mid n}\mu(k)$，并把这个结论用在 §B.3 第 2 步。</p></div></details>
       <details class="ch1-proof"><summary>习题 3 · 若 $3+4\cos\theta+\cos2\theta$ 可能为负，第四章的反证会断在哪一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 回到 §B.4 第 3 步：$\sum_{p,k}\frac{p^{-k\sigma}}k(3+4\cos\varphi+\cos2\varphi)\ge0$ 靠的是<strong>每一项</strong>括号非负。只要存在某个 $\varphi$ 使括号为负，对应的 $\frac{p^{-k\sigma}}k&gt;0$ 乘上去就出现负项，求和可能变负，$\Ree(\cdots)\ge0$ 不再成立，取指数得到的 $|\zeta(\sigma)|^3|\zeta(\sigma+\iu t)|^4|\zeta(\sigma+2\iu t)|\ge1$ 也就没有依据。请把这条链子倒着写一遍。</p></div></details>
       <details class="ch1-proof"><summary>习题 4 · 说明为什么 $\beta&gt;\frac12$ 时 $\pit-\Li(x)=\bigO(\sqrt x\log x)$ 不可能成立</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 用 §B.5 第 4 步：$\frac{x^\beta}{\sqrt x\log x}=\frac{x^\delta}{\log x}\to\infty$（$\delta=\beta-\frac12&gt;0$，幂函数压过对数）。因此不存在常数 $C$ 使 $|误差|\le C\sqrt x\log x$ 对所有大 $x$ 成立。再补一句：共轭配对让误差是<strong>振荡</strong>的（含 $\cos(\gamma\log x)$），所以是「波动」而不是单向上翘。</p></div></details>
-      <details class="ch1-proof"><summary>习题 5 · 把六个 <code>sorry</code> 按「可计算 / 引用库定理 / 只陈述」分类</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 第 2 题 <code>native_decide</code> 属「可计算」；第 1 题用 <code>primesLE_card_eq_primeCounting</code> + <code>card_le_card</code>、第 3 题用 <code>induction</code>+<code>ring</code> 属「从头证明」；第 4、5 题是 <code>def ... : Prop</code>、第 6 题是 <code>example : Prop := ...</code>，属「只陈述，不给证明项」。分类完再对照 §B.7：补完 1–3 题后，<code>declaration uses 'sorry'</code> 的条数应从 $6$ 降到 $3$（4–6 题本来就不要求证明）。</p></div></details>
+      <details class="ch1-proof"><summary>习题 5 · 把六道练习题按「可计算 / 引用库定理 / 只陈述」分类</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 第 2 题 <code>native_decide</code> 属「可计算」；第 1 题用 <code>primesLE_card_eq_primeCounting</code> + <code>card_le_card</code>、第 3 题用 <code>induction</code>+<code>ring</code> 属「从头证明」——这三道题才带 <code>sorry</code>。第 4、5 题是 <code>def ... : Prop</code>、第 6 题是 <code>example : Prop := ...</code>，只是陈述命题，本来就不含 <code>sorry</code>。分类完再对照 §B.7：补完前三题后，<code>declaration uses 'sorry'</code> 的条数应从 $3$ 降到 $0$。</p></div></details>
     </section>
   </div>
 </section>

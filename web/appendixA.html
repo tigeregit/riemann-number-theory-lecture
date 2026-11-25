@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="附录 A：复分析工具箱（查阅页）。Γ 函数、Poisson 求和与 theta 变换、Mellin 与 Perron 反演、Hadamard 分解、渐近记号与常用恒等式的完整推导，附 Lean 4 形式化。">
 <title>附录 A · 复分析工具箱</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -124,7 +125,7 @@
       <p><strong>第 4 步：内层再换元.</strong> 令 $w=r^2$，$\dd w=2r\,\dd r$：</p>
       <div class="math display" data-tex="\int_0^\infty \ee^{-r^2}r\,\dd r=\frac12\int_0^\infty \ee^{-w}\dd w=\frac12."></div>
       <p>故 $I^2=2\pi\cdot\tfrac12=\pi$。因为 $I&gt;0$（被积函数恒正），开方得 $I=\sqrt\pi$，即 $\Gamma(1/2)=\sqrt\pi$。</p>
-      <p><strong>夹逼在哪里.</strong> 严格说上面把无穷平面上的积分换成了极坐标，需要「先限制在半径 $R$ 的圆内、算完再令 $R\to\infty$」：记 $I_R=\int_{-R}^{R}\ee^{-u^2}\dd u$，则 $I_R^2\le\iint_{r\le R}\ee^{-r^2}\dd A\le I_{R\sqrt2}^2$（内接正方形与外接正方形夹逼），两边同趋 $\pi$，故 $I^2=\pi$。这就是概率统计里正态密度 $\frac{1}{\sqrt{2\pi}}\ee^{-x^2/2}$ 的归一化常数来源。$\square$</p>
+      <p><strong>夹逼在哪里.</strong> 严格说上面把无穷平面上的积分换成了极坐标，需要「先限制在半径 $R$ 的圆内、算完再令 $R\to\infty$」：记 $I_R=\int_{-R}^{R}\ee^{-u^2}\dd u$。半径 $R$ 的圆盘内接于边长 $2R$ 的正方形 $[-R,R]^2$、又外切于边长 $\sqrt2R$ 的内接正方形，故正确方向是 $\iint_{r\le R}\ee^{-r^2}\dd A\le I_R^2\le\iint_{r\le R\sqrt2}\ee^{-r^2}\dd A$（也可用内接/外切正方形写成 $I_{R/\sqrt2}^2\le\iint_{r\le R}\ee^{-r^2}\dd A\le I_R^2$）；两边同趋 $\pi$，故 $I^2=\pi$。这就是概率统计里正态密度 $\frac{1}{\sqrt{2\pi}}\ee^{-x^2/2}$ 的归一化常数来源。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：Beta 积分 $B(a,b)=\Gamma(a)\Gamma(b)/\Gamma(a+b)$（换元 + 累次积分）</summary><div class="ch1-proof-body">
       <p>把 $\Gamma(a)\Gamma(b)$ 写成二重积分（同样用富比尼，被积函数为正）：</p>
@@ -522,7 +523,7 @@
       <tr><td>$3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2$（§A.6 第 (10) 条）</td><td><code>nonvanishing_trig</code></td><td>Chapter4.lean 用 <code>rw [Real.cos_two_mul]; ring</code></td></tr>
       <tr><td>上式非负 $\ge0$</td><td><code>nonvanishing_trig_nonneg</code></td><td>Chapter4.lean 用 <code>nlinarith [sq_nonneg ...]</code></td></tr>
       <tr><td>$\pit\sim x/\log x$（§A.5 表）</td><td><code>prime_number_theorem</code> / <code>Nat.isEquivalent_primeCounting</code></td><td>Chapter4.lean 引用 mathlib 已证</td></tr>
-      <tr><td>RH 蕴含的误差项 $\bigl|\pit(x)-x/\log x\bigr|\le C\sqrt x\log x$</td><td><code>SharpPNT : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
+      <tr><td>RH 蕴含的误差项 $\bigl|\pit(x)-\Li(x)\bigr|\le C\sqrt x\log x$</td><td><code>SharpPNT : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
     </tbody></table>
   </div>
   <div class="ch1-prose">

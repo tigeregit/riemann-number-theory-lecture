@@ -7,6 +7,7 @@
 <script>try{var v=localStorage.getItem('ch1-color-scheme');document.querySelector('meta[name="color-scheme"]').content=v||'light dark';}catch(e){}</script>
 <meta name="description" content="第八章：把黎曼写进 Lean。逐条读懂 mathlib 的 #check、函数方程的完整类型、RiemannHypothesis 的一行 def、临界带等价版本的真证明，以及「精确陈述」与「假装证明」的边界。">
 <title>第八章 · 把黎曼写进 Lean：陈述、边界与诚实</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'>%CE%B6%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex.min.css">
 <link rel="stylesheet" href="chapter1.css">
 <script src="vendor/katex.min.js" defer></script>
@@ -171,7 +172,7 @@
       </tbody></table>
     </div>
     <details class="ch1-proof" open><summary>展开完整证明：$2(2\pi)^{-s}=2^{1-s}\pi^{-s}$（指数律 + 对数加法 + 分配律）</summary><div class="ch1-proof-body">
-      <p>课本另一种写法是 $\zeta(1-s)=2^{s}\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(s)$ 的变形，常把系数写成 $2^{1-s}\pi^{-s}$。这里把两种写法化到同一个式子，只用高数的指数与对数。</p>
+      <p>课本的标准形状是 $\zeta(s)=2^{s}\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$。把它里面的 $s$ 换成 $1-s$，就得到另一种写法 $\zeta(1-s)=2^{1-s}\pi^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$，系数 $2^{1-s}\pi^{-s}=2(2\pi)^{-s}$。这里把两种写法化到同一个式子，只用高数的指数与对数。</p>
       <p><strong>第 1 步：复数幂的定义.</strong> 对正实数 $a&gt;0$，$a^{-s}=\ee^{-s\log a}$（cpow 在正实底数上的分支，<span class="ch1-tag">可跳过</span>）。</p>
       <p><strong>第 2 步：同底数幂相乘 = 指数相加.</strong> 由 $\log2+\log\pi=\log(2\pi)$（对数加法，高数）与 $\ee^{u}\ee^{v}=\ee^{u+v}$（指数律）：</p>
       <div class="math display" data-tex="2^{-s}\pi^{-s}=\ee^{-s\log2}\,\ee^{-s\log\pi}=\ee^{-s(\log2+\log\pi)}=\ee^{-s\log(2\pi)}=(2\pi)^{-s}."></div>
@@ -210,12 +211,11 @@
       <div class="ch1-code"><pre><code>theorem one_sub_one_sub (s : ℂ) : 1 - (1 - s) = s := by ring</code></pre></div>
       <p><code>ring</code> 把括号展开成多项式并用合并同类项，与上面的手算完全一样，没有 <code>sorry</code>、没有 <code>axiom</code>。$\square$</p>
     </div></details>
-    <details class="ch1-proof" open><summary>展开完整证明：课本两种形状的等价（三角恒等式 + 反射公式）</summary><div class="ch1-proof-body">
-      <p>课本还常写 $\zeta(s)=2^{s}\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$。把 $s$ 换成 $1-s$，正弦用诱导公式（三角恒等式，高数）：</p>
+    <details class="ch1-proof" open><summary>展开完整证明：课本两种形状的等价（三角恒等式 + 代入）</summary><div class="ch1-proof-body">
+      <p>课本的标准形状是 $\zeta(s)=2^{s}\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$。把里面的 $s$ 换成 $1-s$：左边变成 $\zeta(1-s)$，右边的 $\Gamma(1-s)$ 变成 $\Gamma(s)$、$\zeta(1-s)$ 变成 $\zeta(s)$，正弦用诱导公式（三角恒等式，高数）：</p>
       <div class="math display" data-tex="\sin\!\left(\frac{\pi(1-s)}{2}\right)=\sin\!\left(\frac\pi2-\frac{\pi s}{2}\right)=\cos\!\left(\frac{\pi s}{2}\right)."></div>
-      <p>再把 $\Gamma$ 的反射公式（<span class="ch1-tag">可跳过</span>，见 §8.0；由第二章 §2.2 的分部积分与留数可证，本项目不重新证）代进去：</p>
-      <div class="math display" data-tex="\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin(\pi z)},\qquad \Gamma(s)\sin\!\left(\frac{\pi s}{2}\right)=2^{1-s}\pi^{s}\,\frac{1}{\Gamma(1-s)}\ \text{（倍元公式）}."></div>
-      <p>两边整理后正好得到 $2(2\pi)^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$（用 §8.2 刚才证明的 $2(2\pi)^{-s}=2^{1-s}\pi^{-s}$，逐项代入）。这一步只用到三角恒等式、指数律与代入，反射/倍元公式属于标「可跳过」的背景，跳过它不影响本章主线——本章只把函数方程<strong>陈述</strong>成类型，并不重新证明它。$\square$</p>
+      <div class="math display" data-tex="\zeta(1-s)=2^{1-s}\pi^{-s}\cos\!\left(\frac{\pi s}{2}\right)\Gamma(s)\,\zeta(s)."></div>
+      <p>再用 §8.2 刚才证明的 $2^{1-s}\pi^{-s}=2(2\pi)^{-s}$，就得到书中常用的 $2(2\pi)^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$。这一步只用到三角恒等式、指数律与代入，不涉及反射/倍元公式——本章只把函数方程<strong>陈述</strong>成类型，并不重新证明它。$\square$</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 上面这些「等价形状」的推导里，反射公式、倍元公式、亚纯延拓都属于复变函数课的内容（已标可跳过），本项目 <code>Chapter2.lean</code> 的做法是：把课本形式连同附加条件写成一个 <code>Prop</code>，然后 <code>exact riemannZeta_one_sub hs hs'</code> 一行引用库定理——<strong>引用，不是重证</strong>。把引用说成证明，是形式化里最容易犯的不诚实。</p></div>
     <figure class="ch1-figure">
@@ -294,7 +294,7 @@ theorem RH_implies_criticalStrip (h : RiemannHypothesis) : RH_CriticalStrip := b
       <p><strong>目标.</strong> 已知 $h:\texttt{RiemannHypothesis}$、$s:\C$、$h_z:\zeta(s)=0$、$h_{pos}:0&lt;\Ree s$、$h_{lt}:\Ree s&lt;1$，要证 $\Ree s=1/2$。</p>
       <p><strong>第 1 步：<code>intro</code> 拆开四个 binder（全称消去 + 蕴含消去，§8.3 第 1–3 步）.</strong> 于是上下文变成上面五行，目标变成 $s.re=1/2$。</p>
       <p><strong>第 2 步：<code>apply h s hz</code>（函数应用 + 蕴含消去）.</strong> 由 §8.3 的结论，$h\ s\ h_z\ h_t\ h_1$ 会给出 $\Ree s=1/2$。还差两个参数：</p>
-      <div class="math display" data-tex="\text{待证①}\ \neg\exists n:\N,\ s=-2(n+1);\qquad \text{待证②}\ s\ne1."></div>
+      <div class="math display" data-tex="\text{待证 (1)}\ \neg\exists n:\N,\ s=-2(n+1);\qquad \text{待证 (2)}\ s\ne1."></div>
       <p><strong>分支 ①：平凡零点.</strong> 用 <code>rintro ⟨n, hn⟩</code> 取反设：存在 $n:\N$ 使 $s=-2(n+1)$。代入 $h_{pos}$：</p>
       <div class="math display" data-tex="\Ree\bigl(-2(n+1)\bigr)=-2(n+1)=-2n-2."></div>
       <p>这里用 $\Ree$ 的线性（复数的实部是线代里的线性映射）与分配律。由 $n\ge0$（归纳：$(n:\R)\ge0$，Lean 里 <code>Nat.cast_nonneg n</code>）得</p>
@@ -396,7 +396,7 @@ theorem RH_implies_criticalStrip (h : RiemannHypothesis) : RH_CriticalStrip := b
 </section>
 
 <section id="ch-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
-  <div class="ch1-head"><p class="ch1-kicker">§8.6</p><h2 id="s6">练习题与 <code>Exercises.lean</code> 的 <code>sorry</code></h2><p class="ch1-deck">六个 <code>sorry</code> 是六个洞；把其中两个当场补上，看看洞里到底是什么。</p></div>
+  <div class="ch1-head"><p class="ch1-kicker">§8.6</p><h2 id="s6">练习题与 <code>Exercises.lean</code> 的 <code>sorry</code></h2><p class="ch1-deck">六道练习题里只有三道留了 <code>sorry</code>（另三道只要求陈述 <code>Prop</code>，不需要证明）；把其中两道当场补上，看看洞里到底是什么。</p></div>
   <div class="ch1-prose">
     <p>练习文件故意留了洞。Lean 接受带 <code>sorry</code> 的文件（只打印警告），但那些声明<strong>没有被证明</strong>；把 <code>sorry</code> 换成真证明就是题目。</p>
     <div class="ch1-code"><pre><code>-- 练习 1（容易）：π n ≤ n，提示见 PrimeCounting.primeCounting_le
@@ -418,8 +418,11 @@ def EulerProductHolds : Prop :=
     riemannZeta s = ∏' p : { p : ℕ // p.Prime }, 1 / (1 - (p : ℂ) ^ (-s))
 
 -- 练习 5（难）：只陈述 RH 蕴含的强误差项
+-- 主项必须是 Li(x) = ∫₂ˣ dt/log t，不是 x/log x。
+noncomputable def li (x : ℝ) : ℝ := ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹
+
 def SharpPNT : Prop :=
-  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - x / Real.log x| ≤ C * Real.sqrt x * Real.log x
+  ∃ C : ℝ, ∀ x ≥ 2, |(π ⌊x⌋₊ : ℝ) - li x| ≤ C * Real.sqrt x * Real.log x
 
 -- 练习 6（容易）：逻辑热身，RH 是 Prop 不是 Type
 example : Prop := RiemannHypothesis</code></pre></div>

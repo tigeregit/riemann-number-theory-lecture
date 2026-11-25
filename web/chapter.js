@@ -555,11 +555,11 @@
   $$('[data-lean]').forEach(function (wrap) {
     var keys = wrap.getAttribute('data-lean').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     if (!keys.length) return;
-    var h = '<div class="ch1-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Lean 源码文件">';
+    var h = '<div class="ch1-tablist" role="tablist" aria-label="Lean 源码文件">';
     keys.forEach(function (k, i) {
       h += '<button type="button" id="lean-tab-' + i + '" role="tab" aria-controls="lean-panel-' + i +
         '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? '0' : '-1') + '"' +
-        (i === 0 ? ' focusgroupstart' : '') + '>' + esc(LEAN_LABELS[k] || k) + '</button>';
+        '>' + esc(LEAN_LABELS[k] || k) + '</button>';
     });
     h += '</div><div class="ch1-tabpanels">';
     keys.forEach(function (k, i) {
@@ -575,28 +575,27 @@
         var on = i === j;
         t.setAttribute('aria-selected', String(on));
         t.setAttribute('tabindex', on ? '0' : '-1');
-        t.toggleAttribute('focusgroupstart', on);
       });
       panels.forEach(function (pn, j) {
         if (i === j) { pn.removeAttribute('hidden'); pn.setAttribute('tabindex', '0'); }
         else { pn.setAttribute('hidden', 'until-found'); pn.removeAttribute('tabindex'); }
       });
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (focus) tabs[i].focus();
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { select(i, false); });
       panels[i].addEventListener('beforematch', function () { select(i, false); });
     });
-    if (!('focusGroup' in HTMLElement.prototype)) {
-      $('.ch1-tablist', wrap).addEventListener('keydown', function (e) {
-        var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; }), j = null;
-        if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
-        if (j !== null) { e.preventDefault(); select(j, true); }
-      });
-    }
+    /* 始终绑定方向键：Chrome 的原生 focusgroup 只移动焦点，不触发 click/select，
+       无法同步 aria-selected 与面板；用我们自己的处理器接管（含 roving tabindex）。 */
+    $('.ch1-tablist', wrap).addEventListener('keydown', function (e) {
+      var i = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; }), j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); select(j, true); }
+    });
   });
 
   /* ---------- 逐战术步骤器（页面用 <script type="application/json" id="step-data"> 提供数据） ---------- */
@@ -640,12 +639,15 @@
   /* ---------- 主题 / 字号（与第一章共用同一 localStorage 键，跨章保持一致） ---------- */
   var meta = document.querySelector('meta[name="color-scheme"]');
   var dlg = $('#ch1-settings'), form = dlg ? dlg.querySelector('form') : null;
+  function syncRadios(name, value) {
+    $$('input[name="' + name + '"]').forEach(function (r) { r.checked = (r.value === value); });
+  }
   function applyScheme(v, persist) {
-    meta.content = (v === 'system' || !v) ? 'light dark' : v;
+    if (meta) meta.content = (v === 'system' || !v) ? 'light dark' : v;
     if (persist !== false) {
       try { if (v === 'system' || !v) localStorage.removeItem('ch1-color-scheme'); else localStorage.setItem('ch1-color-scheme', v); } catch (e) {}
     }
-    $$('input[name="scheme"]').forEach(function (r) { r.checked = (r.value === (v || 'system')); });
+    syncRadios('scheme', v || 'system');
     redrawers.forEach(function (f) { try { f(); } catch (e) {} });
   }
   if ($('#ch1-settings-open')) $('#ch1-settings-open').addEventListener('click', function () { dlg.showModal(); });
@@ -658,11 +660,19 @@
   });
   try {
     var st = localStorage.getItem('ch1-color-scheme'); if (st) applyScheme(st, false);
-    var sc = localStorage.getItem('ch1-scale'); if (sc) document.documentElement.dataset.scale = sc;
+    var sc = localStorage.getItem('ch1-scale');
+    if (sc) { document.documentElement.dataset.scale = sc; syncRadios('scale', sc); }
   } catch (e) {}
   var q = new URLSearchParams(location.search).get('theme');
   if (q === 'light' || q === 'dark' || q === 'system') applyScheme(q, false);
-  window.addEventListener('storage', function (e) { if (e.key === 'ch1-color-scheme') applyScheme(e.newValue || 'system', false); });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'ch1-color-scheme') applyScheme(e.newValue || 'system', false);
+    if (e.key === 'ch1-scale') {
+      var v = e.newValue || 'normal';
+      document.documentElement.dataset.scale = v;
+      syncRadios('scale', v);
+    }
+  });
 
   /* ---------- scrollspy + 进度回退 ---------- */
   var links = $$('.ch1-toc a');

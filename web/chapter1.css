@@ -353,7 +353,8 @@ html[data-scale="large"] { font-size: clamp(1.12rem, 1.05rem + 0.35vw, 1.35rem);
   html, body { background: #fff !important; color: #000 !important; color-scheme: light !important; }
   .ch1-section, .ch1-prose, .ch1-note, .ch1-lab, .ch1-proof, .ch1-table-wrapper, .ch1-code { break-inside: avoid; }
   .ch1-reveal { opacity: 1 !important; transform: none !important; }
-  .ch1-tabpanels > [hidden] { display: block !important; }
+  /* hidden="until-found" 靠 content-visibility:hidden 折叠，打印时必须一并解除 */
+  .ch1-tabpanels > [hidden] { display: block !important; content-visibility: visible !important; }
   .math.display { overflow: visible; }
   a { color: #000 !important; text-decoration: none; }
 }
