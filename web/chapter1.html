@@ -144,16 +144,18 @@
 <section id="ch1-2" class="ch1-section" tabindex="-1" aria-labelledby="s2">
   <div class="ch1-head"><p class="ch1-kicker">§1.2</p><h2 id="s2">$\zeta(s)$ 的定义与收敛</h2><p class="ch1-deck">先把级数本身说清楚：它在哪里收敛、为什么可以逐项操作。</p></div>
   <div class="ch1-prose">
-    <p><strong>定义.</strong> 对复数 $s=\sigma+\iu t$，令 $n^{-s}=\exp(-s\log n)$（取实对数 $\log n$），于是 $\abs{n^{-s}}=n^{-\sigma}$。级数 $\zeta(s)=\sum_{n\ge1}n^{-s}$ 称为 Riemann zeta 函数的 Dirichlet 级数（只在收敛处等于 $\zeta$）。</p>
+    <p><strong>定义.</strong> 对复数 $s=\sigma+\iu t$，令 $n^{-s}=\exp(-s\log n)$（取实对数 $\log n$）。展开指数：
+    $n^{-s}=\exp\bigl(-(\sigma+\iu t)\log n\bigr)=\exp(-\sigma\log n)\cdot\exp(-\iu t\log n)=n^{-\sigma}\bigl(\cos(t\log n)-\iu\sin(t\log n)\bigr)$；
+    由欧拉公式 $\bigl|\ee^{-\iu\theta}\bigr|=\sqrt{\cos^2\theta+\sin^2\theta}=1$ 且 $n^{-\sigma}&gt;0$，于是 $\abs{n^{-s}}=n^{-\sigma}$。级数 $\zeta(s)=\sum_{n\ge1}n^{-s}$ 称为 Riemann zeta 函数的 Dirichlet 级数（只在收敛处等于 $\zeta$）。</p>
 
     <h3>引理 1.4（收敛与一致收敛）</h3>
     <p>$\sum n^{-s}$ 在 $\sigma&gt;1$ 绝对收敛，且在任何半平面 $\sigma\ge1+\delta$（$\delta&gt;0$）上一致绝对收敛。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p><em>实数情形的积分判别.</em> 对 $\sigma&gt;1$ 与 $n\ge2$，函数 $x\mapsto x^{-\sigma}$ 在 $[n-1,n]$ 上递减，故</p>
+      <p><em>实数情形的积分判别.</em> 对 $\sigma&gt;1$ 与 $n\ge2$，函数 $x\mapsto x^{-\sigma}$ 在 $[n-1,n]$ 上递减，因此在区间 $[n-1,n]$ 上处处有 $n^{-\sigma}\le x^{-\sigma}$；两边在该区间（长度为 $1$）上积分，得</p>
       <div class="math display" data-tex="n^{-\sigma}\le\int_{n-1}^{n}x^{-\sigma}\dd x."></div>
-      <p>求和得</p>
-      <div class="math display" data-tex="\sum_{n=2}^{\infty}n^{-\sigma}\le\int_1^{\infty}x^{-\sigma}\dd x=\frac1{\sigma-1},\qquad \zeta(\sigma)\le 1+\frac1{\sigma-1}&lt;\infty."></div>
-      <p>同理 $\sum_{n&gt;N}n^{-\sigma}\le\int_N^\infty x^{-\sigma}\dd x=N^{1-\sigma}/(\sigma-1)\to0$，这是后面尾项估计要用的形式。</p>
+      <p>对 $n\ge2$ 求和，并计算反常积分（因 $\sigma&gt;1\Rightarrow 1-\sigma&lt;0$，故 $x^{1-\sigma}\to0$ 当 $x\to\infty$）：</p>
+      <div class="math display" data-tex="\sum_{n=2}^{\infty}n^{-\sigma}\le\int_1^{\infty}x^{-\sigma}\dd x=\left[\frac{x^{1-\sigma}}{1-\sigma}\right]_1^{\infty}=\frac1{\sigma-1},\qquad \zeta(\sigma)=1+\sum_{n=2}^{\infty}n^{-\sigma}\le 1+\frac1{\sigma-1}&lt;\infty."></div>
+      <p>同理，只对 $n\ge N+1$ 求和得 $\sum_{n&gt;N}n^{-\sigma}\le\sum_{n=N+1}^{\infty}\int_{n-1}^n x^{-\sigma}\dd x=\int_N^\infty x^{-\sigma}\dd x=\frac{N^{1-\sigma}}{\sigma-1}$；因为 $1-\sigma&lt;0$，当 $N\to\infty$ 时 $N^{1-\sigma}\to0$，这是后面尾项估计要用的形式。</p>
       <p><em>复数情形.</em> $\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}$，而 $\sum n^{-(1+\delta)}&lt;\infty$。由 Weierstrass M-判别法，级数在 $\sigma\ge1+\delta$ 上一致绝对收敛；由 Weierstrass 定理（一致收敛的全纯函数项级数可逐项求导），$\zeta$ 在该半平面全纯。$\square$</p>
       <p>注意 $\sigma=1$ 处调和级数发散，所以 $\sigma=1$ 是该 Dirichlet 级数的<strong>收敛横坐标</strong>（$\sigma&gt;1$ 是其<strong>收敛半平面</strong>）；第二章会用 $\Gamma$ 与 theta 函数把它延拓到整个复平面。</p>
     </div></details>
@@ -189,11 +191,11 @@
     </div></details>
 
     <h3>推论与对数展开</h3>
-    <p><strong>(a) $\zeta(s)\ne0$ 当 $\sigma&gt;1$.</strong> 每个因子 $(1-p^{-s})^{-1}\ne0$；又绝对收敛乘积的部分积取对数后收敛，故极限不为 $0$。</p>
-    <p><strong>(b) $\log\zeta(s)$ 的展开.</strong> 由 $-\log(1-x)=\sum_{k\ge1}x^k/k$（$\abs{x}&lt;1$）与绝对收敛保证的重排：</p>
+    <p><strong>(a) $\zeta(s)\ne0$ 当 $\sigma&gt;1$.</strong> 每个因子 $(1-p^{-s})^{-1}\ne0$，且可写成 $\exp\bigl(-\log(1-p^{-s})\bigr)$；把有限部分积写成 $\Pi_N(s)=\exp\bigl(\sum_{p\le N}-\log(1-p^{-s})\bigr)$。因为右侧级数绝对收敛到有限复数 $L$（见下方 (b)），由指数函数 $\exp$ 的连续性得 $\zeta(s)=\lim_{N\to\infty}\Pi_N(s)=\exp(L)$，而复指数函数永不为 $0$，故 $\zeta(s)\ne0$。</p>
+    <p><strong>(b) $\log\zeta(s)$ 的展开.</strong> 由 $-\log(1-x)=\sum_{k\ge1}x^k/k$（$\abs{x}&lt;1$，取 $x=p^{-s}$，其模 $\abs{x}=p^{-\sigma}&lt;1$）与绝对收敛保证的重排：</p>
     <div class="math display" data-tex="\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}{k}=\sum_p\frac1{p^s}+R(s),\qquad R(s)=\sum_p\sum_{k\ge2}\frac{1}{k\,p^{ks}}."></div>
-    <p>并且 $R(s)$ 在 $\sigma\ge1$ 上一致有界（§1.4 会用到）：</p>
-    <div class="math display" data-tex="\sum_{k\ge2}\frac{1}{k\,p^{k\sigma}}\le\sum_{k\ge2}p^{-k}=\frac1{p(p-1)}\le\frac2{p^2},\qquad |R(s)|\le2\sum_{n\ge2}\frac1{n^2}&lt;4."></div>
+    <p>并且 $R(s)$ 在 $\sigma\ge1$ 上一致有界（§1.4 会用到）：因为 $k\ge2$ 且 $\sigma\ge1$ 时有 $\frac1k\le1$ 与 $p^{k\sigma}\ge p^k$，先用几何级数求和 $\sum_{k\ge2}p^{-k}=\frac{p^{-2}}{1-p^{-1}}=\frac{1}{p(p-1)}$，再由 $p\ge2\Rightarrow p-1\ge\frac p2$ 得 $\frac{1}{p(p-1)}\le\frac{2}{p^2}$；最后结合引理 1.4 的积分比较 $\sum_{n\ge2}\frac1{n^2}\le\int_1^\infty\frac{\dd x}{x^2}=1$：</p>
+    <div class="math display" data-tex="\sum_{k\ge2}\frac{1}{k\,p^{k\sigma}}\le\sum_{k\ge2}p^{-k}=\frac1{p(p-1)}\le\frac2{p^2},\qquad |R(s)|\le2\sum_{n\ge2}\frac1{n^2}\le 2&lt;4."></div>
 
     <div class="ch1-note warn"><strong>三个常见误区.</strong>
       <br>① 不能把 $s=1$ 代进去：此时 $\prod(1-1/p)^{-1}$ 与调和级数一起发散；这正是 $\zeta$ 的极点。
@@ -243,19 +245,19 @@
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
       <p>反设全部素数为 $p_1&lt;\cdots&lt;p_k$。令 $N=p_1\cdots p_k+1\ge3$。由引理 A，$N$ 有素因子 $q$；由反设 $q=p_j$。于是 $q\mid p_1\cdots p_k$ 且 $q\mid N$，故 $q\mid N-p_1\cdots p_k=1$，与 $q\ge2$ 矛盾。$\blacksquare$</p>
       <p><strong>构造性读法.</strong> 对任意有限素数集 $S$，$M=\prod_{p\in S}p+1&gt;1$ 的任一素因子都不在 $S$（否则该素数整除 $1$）。从 $S=\{2\}$ 出发可无限生成新素数。注意 $M$ 本身<strong>不必</strong>是素数：$30031=59\times509$。</p>
-      <p><strong>定量推论.</strong> $p_n\le2^{2^{n-1}}$：归纳，$p_{n+1}\le p_1\cdots p_n+1\le2^{2^n-1}+1\le2^{2^n}$。</p>
+      <p><strong>定量推论.</strong> $p_n\le2^{2^{n-1}}$。归纳证明：基例 $n=1$ 时 $p_1=2\le2^{2^0}=2$；设对 $1,\dots,n$ 成立，则由等比求和 $1+2+\cdots+2^{n-1}=2^n-1$ 得 $p_1\cdots p_n\le2^{1+2+\cdots+2^{n-1}}=2^{2^n-1}$。由上一段，$M=p_1\cdots p_n+1$ 必有不在 $\{p_1,\dots,p_n\}$ 中的素因子 $q$，故第 $n+1$ 个素数满足 $p_{n+1}\le q\le M\le2^{2^n-1}+1\le2^{2^n-1}+2^{2^n-1}=2^{2^n}$。</p>
     </div></details>
 
     <h3>证明 II · Euler（1737）：$\sum_p 1/p$ 发散</h3>
     <details class="ch1-proof" open><summary>展开完整证明（含四步估计与初等版本）</summary><div class="ch1-proof-body">
       <p><strong>第 1 步.</strong> 由定理 1.6 的推论 (b)，对 $\sigma&gt;1$：</p>
       <div class="math display" data-tex="\log\zeta(\sigma)=S(\sigma)+R(\sigma),\quad S(\sigma)=\sum_p p^{-\sigma},\quad 0\le R(\sigma)&lt;4."></div>
-      <p><strong>第 2 步.</strong> 由引理 1.4 的积分比较，$\zeta(\sigma)\ge\int_1^\infty x^{-\sigma}\dd x=\frac1{\sigma-1}\to\infty$，故 $\log\zeta(\sigma)\to\infty$ 当 $\sigma\to1^+$。</p>
+      <p><strong>第 2 步.</strong> 类似引理 1.4 的积分比较（反方向）：$x\mapsto x^{-\sigma}$ 递减，故在 $[n,n+1]$ 上 $n^{-\sigma}\ge x^{-\sigma}$，积分得 $n^{-\sigma}\ge\int_n^{n+1}x^{-\sigma}\dd x$，对 $n\ge1$ 累加得 $\zeta(\sigma)\ge\int_1^\infty x^{-\sigma}\dd x=\frac1{\sigma-1}\to\infty$，故 $\log\zeta(\sigma)\to\infty$ 当 $\sigma\to1^+$。</p>
       <p><strong>第 3 步.</strong> 于是 $S(\sigma)=\log\zeta(\sigma)-R(\sigma)\to\infty$。</p>
-      <p><strong>第 4 步（反证）.</strong> 若 $\sum_p1/p=S&lt;\infty$，则对每个 $\sigma&gt;1$ 有 $p^{-\sigma}\le p^{-1}$，故 $S(\sigma)\le S$（令 $\sigma\downarrow1$ 由单调收敛定理取极限）。与第 3 步矛盾。故 $\sum_p1/p=\infty$，特别地素数无穷多。$\blacksquare$</p>
-      <p><strong>完全初等的版本（不用 $\zeta$）.</strong> 每个 $n\le N$ 的素因子都 $\le N$，故</p>
+      <p><strong>第 4 步（反证）.</strong> 若 $\sum_p1/p=S&lt;\infty$，则对每个 $\sigma&gt;1$ 有 $p^{-\sigma}\le p^{-1}$（因 $p\ge2$ 且 $\sigma&gt;1$），逐项比较得 $S(\sigma)\le S$，与第 3 步 $S(\sigma)\to\infty$ 矛盾。故 $\sum_p1/p=\infty$，特别地素数无穷多。$\blacksquare$</p>
+      <p><strong>完全初等的版本（不用 $\zeta$）.</strong> 把有限乘积中每个因子展开成正项几何级数 $(1-1/p)^{-1}=\sum_{k\ge0}p^{-k}$ 并相乘（引理 1.5）；每个 $n\le N$ 的素因子都 $\le N$，故 $\frac1n$ 必作为某一项出现在展开式中，其余项皆为正，从而</p>
       <div class="math display" data-tex="H_N=\sum_{n\le N}\frac1n\le\prod_{p\le N}\left(1-\frac1p\right)^{-1}."></div>
-      <p>取对数，用 $-\log(1-x)\le x+2x^2$（$0\le x\le\frac12$，因 $\sum_{k\ge2}x^k/k\le x^2/(1-x)\le2x^2$）与 $H_N\ge\log N$：</p>
+      <p>两边取对数，用 $-\log(1-x)\le x+2x^2$（$0\le x\le\frac12$，因 $-\log(1-x)=x+\sum_{k\ge2}\frac{x^k}{k}\le x+\sum_{k\ge2}x^k=x+\frac{x^2}{1-x}\le x+2x^2$）与积分下界 $H_N\ge\int_1^{N+1}\frac{\dd x}{x}=\log(N+1)&gt;\log N$，移项即得：</p>
       <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log H_N-2\sum_{n\ge2}\frac1{n^2}\ \ge\ \log\log N-C\ \longrightarrow\ \infty."></div>
       <p>更精确的定理（Mertens, 1874）：$\sum_{p\le x}1/p=\log\log x+M+\bigO(1/\log x)$，$M\approx0.2614972128$（Meissel–Mertens 常数）。下图把这"极慢的发散"画出来。</p>
     </div></details>
@@ -280,7 +282,7 @@
   <div class="ch1-prose">
     <p><strong>定义.</strong> $\pi(x)=\bigl|\{p\le x\}\bigr|$；$\Li(x)=\int_2^x \dd t/\log t$；</p>
     <div class="math display" data-tex="\theta(x)=\sum_{p\le x}\log p,\qquad \psi(x)=\sum_{p^k\le x,\,k\ge1}\log p,\qquad \Lambda(n)=\begin{cases}\log p&amp;n=p^k\ (k\ge1)\\0&amp;\text{否则}\end{cases}."></div>
-    <p>于是 $\psi(x)=\sum_{n\le x}\Lambda(n)$，且 $\psi(x)=\theta(x)+\theta(x^{1/2})+\theta(x^{1/3})+\cdots$（有限和，因为 $x^{1/k}&lt;2$ 时 $\theta=0$）。</p>
+    <p>于是 $\psi(x)=\sum_{n\le x}\Lambda(n)$；又因为 $p^k\le x\iff p\le x^{1/k}$，把 $\psi(x)$ 按指数 $k=1,2,3,\dots$ 分组求和就得到 $\psi(x)=\theta(x)+\theta(x^{1/2})+\theta(x^{1/3})+\cdots$（有限和，因为 $x^{1/k}&lt;2$ 时没有素数 $\le x^{1/k}$，故 $\theta(x^{1/k})=0$）。</p>
 
     <h3>引理 1.7（$\log n$ 的素因子分解）</h3>
     <p>$\log n=\sum_{p^k\mid n}\log p$。</p>
@@ -301,16 +303,17 @@
     <details class="ch1-proof" open><summary>展开完整证明（交替和 + Stirling）</summary><div class="ch1-proof-body">
       <p><strong>第 1 步（构造交替和）.</strong> 由引理 1.8，</p>
       <div class="math display" data-tex="A(x):=T(x)-2T(x/2)=\sum_{m\le x}\psi(x/m)-2\sum_{m\le x/2}\psi(x/(2m))=\sum_{m\le x}(-1)^{m+1}\psi(x/m)."></div>
-      <p>由于 $\psi$ 单调不减且 $\psi(x/m)$ 随 $m$ 递减，这个交错级数满足</p>
+      <p>由于 $\psi$ 单调不减，序列 $a_m:=\psi(x/m)$ 非负且随 $m$ 递减。把交错和两种方式两两配对：
+      $A(x)=a_1-(a_2-a_3)-(a_4-a_5)-\cdots\le a_1$ 且 $A(x)=(a_1-a_2)+(a_3-a_4)+\cdots\ge a_1-a_2$（每个括号都 $\ge0$），故</p>
       <div class="math display" data-tex="\psi(x)-\psi(x/2)\ \le\ A(x)\ \le\ \psi(x)."></div>
-      <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> $\log(N!)=N\log N-N+\bigO(\log N)$，故</p>
-      <div class="math display" data-tex="T(x)=x\log x-x+\bigO(\log x),\quad A(x)=x\log x-2\cdot\frac x2\log\frac x2+\bigO(\log x)=x\log 2+\bigO(\log x)."></div>
-      <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步左半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。把 $x,x/2,x/4,\dots$ 的不等式相加（$\psi(x/2^k)=0$ 当 $x/2^k&lt;2$），得</p>
+      <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> $\log(N!)=N\log N-N+\bigO(\log N)$；代入 $N=\lfloor x\rfloor$ 与 $\lfloor x/2\rfloor$，注意 $-x$ 与 $-2(-\frac x2)$ 抵消，且 $\log\frac x2=\log x-\log 2$，故</p>
+      <div class="math display" data-tex="T(x)=x\log x-x+\bigO(\log x),\quad A(x)=(x\log x-x)-2\left(\frac x2(\log x-\log 2)-\frac x2\right)+\bigO(\log x)=x\log 2+\bigO(\log x)."></div>
+      <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步左半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。依次把 $x$ 换成 $x/2^k$（$k=0,1,\dots,K$，直到 $x/2^{K+1}&lt;2$ 使 $\psi(x/2^{K+1})=0$）再相加：左边望远镜相消只剩 $\psi(x)$；右边主项用几何级数 $(1+\frac12+\frac14+\cdots)x\log 2=2x\log 2$，而项数 $K+1\le\log_2 x+1=\bigO(\log x)$，每项误差 $\bigO(\log x)$，相加得 $\bigO(\log^2 x)$，故</p>
       <div class="math display" data-tex="\psi(x)\le 2x\log 2+\bigO(\log^2 x)\le C_2 x\quad(\text{例如 }C_2=2,\ \text{对大 }x)."></div>
       <p><strong>第 4 步（$\psi$ 的下界）.</strong> 由第 1 步右半 $\psi(x)\ge A(x)=x\log2+\bigO(\log x)\ge C_1 x$（$C_1=\log2/2$ 对大 $x$ 可行）。故 $\psi(x)\asymp x$。</p>
-      <p><strong>第 5 步（转成 $\pi(x)$）.</strong> 一方面 $\theta(x)\le\pi(x)\log x$，且 $\psi(x)=\theta(x)+\bigO(\sqrt x\log x)$，故</p>
+      <p><strong>第 5 步（转成 $\pi(x)$）.</strong> 一方面，每个 $p\le x$ 满足 $\log p\le\log x$，故 $\theta(x)=\sum_{p\le x}\log p\le\pi(x)\log x$；又 $\psi(x)-\theta(x)=\sum_{k=2}^{\lfloor\log_2 x\rfloor}\theta(x^{1/k})$ 共有至多 $\log_2 x$ 项，每项因 $x^{1/k}\le\sqrt x$ 有 $\theta(x^{1/k})\le\theta(\sqrt x)\le\sqrt x\log x$（更精细地，$k=2$ 项 $\le\frac12\sqrt x\log x$，其余项每项 $\le x^{1/3}\log x$），故 $\psi(x)=\theta(x)+\bigO(\sqrt x\log x)$，从而</p>
       <div class="math display" data-tex="\pi(x)\ge\frac{\theta(x)}{\log x}\ge\frac{\psi(x)-\bigO(\sqrt x\log x)}{\log x}\ge\frac{C_1}{2}\cdot\frac{x}{\log x}."></div>
-      <p>另一方面，$\sqrt x&lt;p\le x$ 的素数每个贡献 $\log p\ge\frac12\log x$，故</p>
+      <p>另一方面，把素数分成 $p\le\sqrt x$（个数不超过 $\sqrt x$）与 $\sqrt x&lt;p\le x$ 两部分；后一部分每个素数满足 $\log p&gt;\log(\sqrt x)=\frac12\log x$，故 $\bigl(\pi(x)-\pi(\sqrt x)\bigr)\cdot\frac12\log x\le\sum_{\sqrt x&lt;p\le x}\log p\le\theta(x)\le\psi(x)\le C_2 x$，于是</p>
       <div class="math display" data-tex="\pi(x)\le\sqrt x+\frac{\theta(x)}{\tfrac12\log x}\le\sqrt x+\frac{2C_2 x}{\log x}\le 3C_2\frac{x}{\log x}."></div>
       <p>合并即得定理。切比雪夫本人得到更精确的常数 $0.92129$ 与 $1.10555$。$\blacksquare$</p>
       <p><strong>说明.</strong> 这里 $\bigO(\cdot)$ 中的常数来自 Stirling 公式；把 $\bigO$ 全部展开成显式不等式即可写成完全初等的形式，结论不变。</p>
@@ -320,20 +323,20 @@
     <p>对每个 $n\ge1$，区间 $(n,2n]$ 中至少有一个素数。</p>
     <details class="ch1-proof" open><summary>展开完整证明（Erdős 的中心二项式系数法）</summary><div class="ch1-proof-body">
       <p>记 $C=\binom{2n}{n}=\dfrac{(2n)!}{(n!)^2}$。</p>
-      <p><strong>第 1 步（$C$ 的上下界）.</strong> $\sum_{k=0}^{2n}\binom{2n}{k}=4^n$，共 $2n+1$ 项，最大项是 $C$，故</p>
+      <p><strong>第 1 步（$C$ 的上下界）.</strong> 由二项式定理 $\sum_{k=0}^{2n}\binom{2n}{k}=(1+1)^{2n}=4^n$，共 $2n+1$ 项；相邻比值 $\binom{2n}{k+1}/\binom{2n}{k}=\frac{2n-k}{k+1}$ 在 $k&lt;n$ 时 $&gt;1$、在 $k\ge n$ 时 $&lt;1$，故最大项正是中间项 $C=\binom{2n}{n}$。最大项不小于平均值、且不超过总和，故</p>
       <div class="math display" data-tex="\frac{4^n}{2n+1}\le C\le 4^n."></div>
-      <p><strong>第 2 步（$p$-进赋值）.</strong> 由 Legendre 公式 $\nu_p(N!)=\sum_{j\ge1}\lfloor N/p^j\rfloor$，</p>
+      <p><strong>第 2 步（$p$-进赋值）.</strong> 由 Legendre 公式 $\nu_p(N!)=\sum_{j\ge1}\lfloor N/p^j\rfloor$（统计 $1,\dots,N$ 中 $p^j$ 的倍数个数），每项满足 $2\lfloor x\rfloor\le\lfloor 2x\rfloor\le 2\lfloor x\rfloor+1$，故 $\lfloor 2n/p^j\rfloor-2\lfloor n/p^j\rfloor\in\{0,1\}$；又当 $p^j&gt;2n$（即 $j&gt;\frac{\log 2n}{\log p}$）时该项为 $0$，所以非零项数至多 $\frac{\log 2n}{\log p}$。两边以 $p$ 为底取幂即得 $p^{\nu_p(C)}\le 2n$：</p>
       <div class="math display" data-tex="\nu_p(C)=\sum_{j\ge1}\left(\left\lfloor\frac{2n}{p^j}\right\rfloor-2\left\lfloor\frac{n}{p^j}\right\rfloor\right)\le\frac{\log 2n}{\log p},\qquad p^{\nu_p(C)}\le 2n."></div>
-      <p>且当 $p&gt;\sqrt{2n}$ 时只有 $j=1$ 项，$\lfloor2n/p\rfloor-2\lfloor n/p\rfloor\in\{0,1\}$，故 $\nu_p(C)\in\{0,1\}$。</p>
+      <p>且当 $p&gt;\sqrt{2n}$ 时 $p^2&gt;2n$，故只有 $j=1$ 项可能非零，从而 $\nu_p(C)=\lfloor2n/p\rfloor-2\lfloor n/p\rfloor\in\{0,1\}$。</p>
       <p><strong>第 3 步（大素数不出现）.</strong> 若 $p&gt;\sqrt{2n}$ 且 $\frac{2n}{3}&lt;p\le n$（对 $n\ge3$，后一条件已自动蕴含 $p&gt;\sqrt{2n}$），则只有 $j=1$ 项，且 $\lfloor2n/p\rfloor=2$、$\lfloor n/p\rfloor=1$，故 $\nu_p(C)=0$。因此 $C$ 的素因子若 $&gt;\sqrt{2n}$，必 $\le 2n/3$ 或落在 $(n,2n]$。</p>
-      <p><strong>第 4 步（反设）.</strong> 设 $(n,2n]$ 中无素数。把 $C$ 的素因子分成两类：</p>
+      <p><strong>第 4 步（反设）.</strong> 设 $(n,2n]$ 中无素数。把 $C$ 的素因子分成两类：前一组每个因子 $p^{\nu_p(C)}\le 2n$（第 2 步）且素数个数不超过 $\sqrt{2n}$；后一组每个 $\nu_p(C)\le 1$，故</p>
       <div class="math display" data-tex="C=\prod_{p\le\sqrt{2n}}p^{\nu_p(C)}\cdot\prod_{\sqrt{2n}&lt;p\le 2n/3}p^{\nu_p(C)}\le (2n)^{\sqrt{2n}}\cdot\prod_{p\le 2n/3}p."></div>
-      <p><strong>第 5 步（素数连乘积的界）.</strong> 引理：$\prod_{p\le x}p\le4^x$。证明（归纳）：$\binom{2m+1}{m}\le4^m$，而每个 $m+2\le p\le2m+1$ 的素数恰整除此二项式一次，故 $\prod_{m+2\le p\le2m+1}p\le4^m$；配合归纳假设 $\prod_{p\le m+1}p\le4^{m+1}$ 得 $\prod_{p\le2m+1}p\le4^{2m+1}$，对一般 $x$ 取整即得。</p>
+      <p><strong>第 5 步（素数连乘积的界）.</strong> 引理：$\prod_{p\le x}p\le4^x$（$x\ge1$）。证明（对整数 $N$ 强归纳）：$N=1,2$ 时显然成立；若 $N=2m\ge4$ 是偶数，则 $2m$ 非素数，由归纳假设 $\prod_{p\le 2m}p=\prod_{p\le 2m-1}p\le4^{2m-1}&lt;4^{2m}$；若 $N=2m+1$ 是奇数，因 $\binom{2m+1}{m}=\binom{2m+1}{m+1}$ 且两者之和 $\le\sum_{k=0}^{2m+1}\binom{2m+1}{k}=2^{2m+1}=2\cdot4^m$，故 $\binom{2m+1}{m}\le4^m$，而每个 $m+2\le p\le2m+1$ 的素数整除分子 $(2m+1)!$ 但不整除分母 $m!(m+1)!$，故 $\prod_{m+2\le p\le2m+1}p\mid\binom{2m+1}{m}\le4^m$；配合归纳假设 $\prod_{p\le m+1}p\le4^{m+1}$ 得 $\prod_{p\le2m+1}p\le4^{m+1}\cdot4^m=4^{2m+1}$。最后对一般实数 $x\ge1$ 取 $N=\lfloor x\rfloor$ 得 $\prod_{p\le x}p=\prod_{p\le\lfloor x\rfloor}p\le4^{\lfloor x\rfloor}\le4^x$。</p>
       <p>代入第 4 步：</p>
       <div class="math display" data-tex="C\le(2n)^{\sqrt{2n}}\,4^{2n/3}."></div>
-      <p><strong>第 6 步（矛盾）.</strong> 与第 1 步比较：</p>
+      <p><strong>第 6 步（矛盾）.</strong> 与第 1 步的下界合并得 $\frac{4^n}{2n+1}\le C\le(2n)^{\sqrt{2n}}\,4^{2n/3}$，两边同除以 $4^{2n/3}$：</p>
       <div class="math display" data-tex="\frac{4^{n/3}}{2n+1}\le(2n)^{\sqrt{2n}}."></div>
-      <p>左边指数增长（$\approx e^{0.462n}$），右边是 $\exp(\sqrt{2n}\log2n)$ 的次指数增长。令 $g(n)=\frac{n\log4}{3}-\log(2n+1)-\sqrt{2n}\log(2n)$；直接算得 $g(512)&gt;0$，且 $g'(n)&gt;0$ 对一切 $n\ge512$ 成立，故不等式对所有 $n\ge512$ 都不成立，矛盾。对 $n&lt;512$，用素数链</p>
+      <p>左边指数增长（$\approx e^{0.462n}$），右边是 $\exp(\sqrt{2n}\log2n)$ 的次指数增长。两边取对数并移项，令 $g(n)=\frac{n\log4}{3}-\log(2n+1)-\sqrt{2n}\log(2n)$（原不等式等价于 $g(n)\le0$）；直接算得 $g(512)&gt;0$，且 $g'(n)&gt;0$ 对一切 $n\ge512$ 成立，故不等式对所有 $n\ge512$ 都不成立，矛盾。对 $n&lt;512$，用素数链</p>
       <div class="math display" data-tex="2,3,5,7,13,23,43,83,163,317,631"></div>
       <p>中相邻两项满足 $p_{i+1}&lt;2p_i$（最后一项 $631&lt;2\cdot317=634$）。当 $1\le n&lt;2$ 时 $2\in(n,2n]$；当 $2\le n&lt;317$ 时取 $p_i\le n&lt;p_{i+1}$，则 $n&lt;p_{i+1}&lt;2p_i\le2n$；当 $317\le n&lt;512$ 时 $n&lt;631\le634\le2n$。故 $(n,2n]$ 恒含素数。$\blacksquare$</p>
       <p><strong>推论.</strong> Bertrand 立即给出素数无穷多，并且 $p_{n+1}&lt;2p_n$。</p>
@@ -358,7 +361,7 @@
     <h3>命题 1.11（$L$ 函数的欧拉乘积）</h3>
     <p>$\Ree s&gt;1$ 时 $L(s,\chi)=\prod_p(1-\chi(p)p^{-s})^{-1}$。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>由 (ii) 完全积性，$\chi(p^k)=\chi(p)^k$；由 (iii)，$(p,q)&gt;1$ 时 $\chi(p)=0$，对应因子为 $1$。有限乘积展开与定理 1.6 完全一样（引理 1.5 只需要唯一分解与完全积性），尾项估计用 $\abs{\chi(n)}\le1$ 得 $\sum_{n&gt;N}\abs{\chi(n)}n^{-\sigma}\le\sum_{n&gt;N}n^{-\sigma}\to0$。$\square$</p>
+      <p>由 (ii) 完全积性，$\chi(p^k)=\chi(p)^k$；由 (iii)，$(p,q)&gt;1$ 时 $\chi(p)=0$，对应因子为 $1$。有限乘积展开与定理 1.6 完全一样（引理 1.5 只需要唯一分解与完全积性）。尾项估计需要 $\abs{\chi(n)}\le1$：当 $(n,q)&gt;1$ 时 $\chi(n)=0$；当 $(n,q)=1$ 时由欧拉定理 $n^{\varphi(q)}\equiv1\pmod q$，结合周期性与完全积性得 $\chi(n)^{\varphi(q)}=\chi(n^{\varphi(q)})=\chi(1)=1$，故 $\chi(n)$ 是单位根，$\abs{\chi(n)}=1$。于是 $\sum_{n&gt;N}\abs{\chi(n)}n^{-\sigma}\le\sum_{n&gt;N}n^{-\sigma}\to0$。$\square$</p>
     </div></details>
 
     <h3>命题 1.12（特征正交关系）</h3>
