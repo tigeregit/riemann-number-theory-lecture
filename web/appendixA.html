@@ -166,7 +166,7 @@
       <p>于是 $\frac{\Gamma(s)^2}{\Gamma(2s)}=2^{1-2s}\frac{\sqrt\pi\,\Gamma(s)}{\Gamma(s+\tfrac12)}$。两边同除以 $\Gamma(s)$、同乘 $\Gamma(s+\tfrac12)$（$\Gamma$ 无零点，$\Gamma(s)\ne0$）：</p>
       <div class="math display" data-tex="\Gamma(s)\Gamma\!\left(s+\tfrac12\right)=2^{1-2s}\sqrt\pi\,\Gamma(2s).\qquad\square"></div>
     </div></details>
-    <div class="ch1-note"><p><strong>这两条公式干什么用.</strong> 把 $\Lambda_0(s)=\Lambda_0(1-s)$ 里的 $\Gamma(1-s)$ 用反射公式换成 $1/\Gamma(s)$，再用倍元公式合并 $\Gamma(s/2)\Gamma(\tfrac{1-s}{2})$，就得到课本形状 $\zeta(1-s)=2(2\pi)^{-s}\cos\frac{\pi s}{2}\Gamma(s)\zeta(s)$。§A.6 第 (6) 条把这一步逐项写出来。它们是「改写」，不是新结论。</p></div>
+    <div class="ch1-note"><p><strong>这两条公式干什么用.</strong> 把 $\Lambda_0(s)=\Lambda_0(1-s)$ 里的 $1/\Gamma(\tfrac{1-s}{2})$ 用反射公式换成 $\Gamma(\tfrac{1+s}{2})\cos\frac{\pi s}{2}/\pi$，再用倍元公式合并 $\Gamma(s/2)\Gamma(\tfrac{1+s}{2})=2^{1-s}\sqrt\pi\,\Gamma(s)$，就得到课本形状 $\zeta(1-s)=2(2\pi)^{-s}\cos\frac{\pi s}{2}\Gamma(s)\zeta(s)$。§A.6 第 (6) 条把这一步逐项写出来。它们是「改写」，不是新结论。</p></div>
   </div>
 </section>
 
@@ -309,7 +309,7 @@
       <p><strong>第 3 步：乘积收敛.</strong> 设零点满足 $\sum_n|a_n|^{-p-1}&lt;\infty$。对固定 $z$，当 $n$ 大时 $|w_n|=|z/a_n|\le\frac12$，于是 $\sum_n|E_p(w_n)-1|\le C|z|^{p+1}\sum_n|a_n|^{-p-1}&lt;\infty$。由「$\sum|u_n|&lt;\infty\Rightarrow\prod(1+u_n)$ 收敛」这个高数里的无穷乘积判别法（取对数后用 $\log(1+u_n)\sim u_n$ 夹逼），$\prod_n E_p(z/a_n)$ 在紧集上 <span class="ch1-tag">可跳过</span> 一致收敛，从而定义一个整函数。$\square$</p>
       <p>这里 <span class="ch1-tag">可跳过</span> 的拓扑只用来说明一件事：整函数的零点若无有限聚点，就能排成一列 $|a_n|\to\infty$（高数里「数列趋于无穷」的复数版）；<strong>跳过它不影响主线</strong>。</p>
     </div></details>
-    <p><strong>$\xi(s)$ 的阶为 $1$：结构说明.</strong> 由函数方程 $\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty(\cdots)\psi(t)\dd t$ 与 <span class="ch1-tag">可跳过</span> 的 Stirling 公式（$\Gamma$ 的渐近，见 §A.5），可得 $|\xi(s)|\le C\,\ee^{A|s|\log|s|}$，即 $\xi$ 的阶不超过 $1$（阶的定义：存在 $\rho$ 使 $|f(z)|\le C\ee^{A|z|^{\rho}}$，用高数里「$\ee^x$ 比任何幂次都快」来类比）。阶为 $1$ 意味着 Hadamard 分解里那个多项式 $P$ 次数 $\le1$，即 $P(s)=a+bs$，所以</p>
+    <p><strong>$\xi(s)$ 的阶为 $1$：结构说明.</strong> 由函数方程 $\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty(\cdots)\psi(t)\dd t$ 与 <span class="ch1-tag">可跳过</span> 的 Stirling 公式（$\Gamma$ 的渐近，见 §A.5），可得 $|\xi(s)|\le C\,\ee^{A|s|\log|s|}$，即 $\xi$ 的阶不超过 $1$（阶的定义：满足对任意 $\eps&gt;0$ 有 $|f(z)|\le C_\eps\ee^{|z|^{\rho+\eps}}$ 的最小指数 $\rho$，即 $\inf\{\mu&gt;0:\ |f(z)|\le C_\mu\ee^{|z|^\mu}\}$；因为 $|s|\log|s|$ 比任意 $|s|^{1+\eps}$ 增长都慢，所以 $\xi$ 的阶不超过 $1$，实际上恰好等于 $1$）。阶为 $1$ 意味着 Hadamard 分解里那个多项式 $P$ 次数 $\le1$，即 $P(s)=a+bs$，所以</p>
     <div class="math display" data-tex="\xi(s)=\ee^{a+bs}\prod_{\rho}E_1\!\left(\frac{s}{\rho}\right),\qquad E_1(w)=(1-w)\ee^{w}."></div>
     <p>这一步的完整估计需要 Stirling 与围道，属于 <span class="ch1-tag">可跳过</span> 的 Hadamard 分解严格证明（Hadamard 1893 补上，黎曼本人只写了乘积没证）；<strong>跳过它不影响主线</strong>，下面把「配对后指数因子为什么能消掉」用共轭与分配律算完。</p>
     <details class="ch1-proof" open><summary>展开完整证明：配对零点后 $\xi(s)=\xi(0)\prod_\rho(1-s/\rho)$（共轭 + 夹逼）</summary><div class="ch1-proof-body">
@@ -317,13 +317,13 @@
       <p><strong>第 2 步：指数因子里的和.</strong> $E_1(s/\rho)=(1-s/\rho)\ee^{s/\rho}$，故 $\prod_\rho E_1(s/\rho)=\prod_\rho(1-s/\rho)\cdot\ee^{s\sum_\rho 1/\rho}$（指数把加法变乘法，用的是 $\ee^{a+b}=\ee^a\ee^b$）。要看 $\sum_\rho 1/\rho$ 是否绝对收敛。</p>
       <p><strong>第 3 步：配对后绝对收敛.</strong> 把 $\rho$ 与 $1-\rho$ 放在一起：</p>
       <div class="math display" data-tex="\frac{1}{\rho}+\frac{1}{1-\rho}=\frac{(1-\rho)+\rho}{\rho(1-\rho)}=\frac{1}{\rho(1-\rho)}=\bigO\!\left(\frac{1}{|\rho|^2}\right)."></div>
-      <p>由零点计数 $N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)$ 与夹逼（把 $\sum|\rho|^{-2}$ 与 $\int^\infty \frac{\log T}{T^2}\dd T$ 比较，后者收敛），得 $\sum_\rho|\rho|^{-2}&lt;\infty$。于是配对后的 $\sum 1/\rho$ 绝对收敛，可以把它吸收到常数 $\ee^{a}$ 里。</p>
-      <p><strong>第 4 步：$b=0$.</strong> 剩下的线性因子是 $\ee^{bs}$。由 $\xi(s)=\xi(1-s)$，两边取对数导数或比较 $s\to+\infty$ 的增长，得 $b=0$（否则右边会多一个不对称的指数因子）。再由 $\xi(0)=\tfrac12$，</p>
+      <p>由零点计数 $N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)$ 与夹逼（把 $\sum|\rho|^{-2}$ 与 $\int^\infty \frac{\log T}{T^2}\dd T$ 比较，后者收敛），得 $\sum_\rho|\rho|^{-2}&lt;\infty$。于是配对后的级数 $S:=\sum_{\{\rho,1-\rho\}}\left(\frac{1}{\rho}+\frac{1}{1-\rho}\right)$ 绝对收敛，指数因子 $\ee^{sS}$ 可以与原来的 $\ee^{bs}$ 合并成 $\ee^{(b+S)s}$。</p>
+      <p><strong>第 4 步：合并后的线性系数 $b+S=0$.</strong> 配对乘积 $\prod_{\{\rho,1-\rho\}}(1-s/\rho)(1-s/(1-\rho))$ 在 $s\leftrightarrow1-s$ 下本身不变，所以 $\xi(s)=\xi(1-s)$ 迫使剩余指数因子 $\ee^{(b+S)s}$ 满足 $b+S=0$（注意原来的 $b=-\frac\gamma2-1+\frac12\log(4\pi)\approx-0.0231\ne0$，恰好被 $+S$ 抵消）。再由 $\xi(0)=\tfrac12$，得（按 $\rho,1-\rho$ 配对收敛）</p>
       <div class="math display" data-tex="\xi(s)=\xi(0)\prod_{\rho}\left(1-\frac{s}{\rho}\right)=\frac12\prod_\rho\left(1-\frac{s}{\rho}\right).\qquad\square"></div>
     </div></details>
     <p>这段里出现的 <span class="ch1-tag">可跳过</span> 的随机矩阵与自伴算子，只是「零点间距为什么看起来像随机矩阵本征值」「Hilbert–Pólya 想把零点对应到某个自伴算子的本征值」这两句闲谈；<strong>跳过它们不影响本附录任何公式</strong>。</p>
     <ul class="ch1-timeline">
-      <li><strong>1729</strong> 欧拉在给哥德巴赫的信里给出 $\Gamma$ 的积分，把阶乘接到非整数</li>
+      <li><strong>1729–1730</strong> 欧拉在给哥德巴赫的信里先后给出 $\Gamma$ 的无穷乘积（1729）与积分表示（1730），把阶乘接到非整数</li>
       <li><strong>1812</strong> 高斯系统研究 $\Gamma$ 与超几何级数，得到 $\Gamma(1/2)=\sqrt\pi$ 一类的特殊值</li>
       <li><strong>1829</strong> Jacobi 在椭圆函数里得到 theta 变换 $\theta(t)=t^{-1/2}\theta(1/t)$</li>
       <li><strong>1859</strong> 黎曼六页论文写出 $\xi$ 的乘积分解，但没有证明它收敛</li>
@@ -430,7 +430,7 @@
     <details class="ch1-proof" open><summary>展开完整证明：$\pit=\sum\frac{\mu(n)}{n}J(x^{1/n})$（交换求和 + 卷积）</summary><div class="ch1-proof-body">
       <p><strong>第 1 步.</strong> 把 $J$ 的定义代进右边，交换两个求和号（$n,m$ 都跑正整数，权重绝对可和时用夹逼；这一步归到 <span class="ch1-tag">可跳过</span> 的一致收敛）：</p>
       <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\,\pit\!\left(x^{1/(nm)}\right)."></div>
-      <p><strong>第 2 步：按 $k=nm$ 归并.</strong> 令 $k=nm$，对固定 $k$，$\sum_{n\mid k}\frac{\mu(n)}{nk}=\frac1k\sum_{n\mid k}\mu(n)$：</p>
+      <p><strong>第 2 步：按 $k=nm$ 归并.</strong> 令 $k=nm$，则 $nm=k$，对固定 $k$ 有 $\sum_{n\mid k}\frac{\mu(n)}{k}=\frac1k\sum_{n\mid k}\mu(n)$：</p>
       <div class="math display" data-tex="=\sum_{k\ge1}\frac{\pit\!\left(x^{1/k}\right)}{k}\sum_{n\mid k}\mu(n)."></div>
       <p><strong>第 3 步：$\sum_{n\mid k}\mu(n)=[k=1]$.</strong> 这是 <span class="ch1-tag">可跳过</span> 的 Dirichlet 卷积的核心（$\mu$ 是常值函数 $1$ 的卷积逆）；用分配律验算：若 $k=p_1^{a_1}\cdots p_r^{a_r}$，则 $\sum_{d\mid k}\mu(d)=\prod_{i=1}^{r}\bigl(1+\mu(p_i)\bigr)=\prod_{i}(1-1)=0$（$r\ge1$），而 $k=1$ 时和为 $1$。</p>
       <p><strong>第 4 步.</strong> 于是只剩 $k=1$ 那一项 $\pit(x^{1/1})=\pit(x)$。$\square$</p>
@@ -488,7 +488,7 @@
       <p><strong>第 3 步：高阶差分.</strong> 由归纳，$\Delta^k a_0=\sum_{j=0}^{k}(-1)^j\binom{k}{j}a_j=\sum_{j=0}^{k}(-1)^j\binom{k}{j}(j+1)^{-s}$（二项式系数来自反复用 $\Delta=1-E$ 展开，就是分配律）。</p>
       <p><strong>第 4 步：得到变换公式.</strong></p>
       <div class="math display" data-tex="\eta(s)=\sum_{k\ge0}\frac{1}{2^{k+1}}\sum_{j=0}^{k}(-1)^{j}\binom{k}{j}(j+1)^{-s}."></div>
-      <p><strong>第 5 步：为什么快.</strong> 第 $k$ 项带 $2^{-k-1}$，$\bigl|\Delta^k a_0\bigr|\le\max|a_j|$（由归纳，差分不放大最大值），故截断误差 $\le\sum_{k&gt;K}2^{-k-1}=2^{-K-1}$（几何级数 + 夹逼）。取 $K=60$ 时误差小于 $10^{-18}$，这就是共享脚本 <code>etaEuler</code> 里的循环。$\square$</p>
+      <p><strong>第 5 步：为什么快.</strong> 第 $k$ 项带 $2^{-k-1}$；对 $s&gt;0$，数列 $a_j=(j+1)^{-s}=\frac{1}{\Gamma(s)}\int_0^\infty\ee^{-(j+1)t}t^{s-1}\dd t$ 是完全单调的（满足 $\Delta^k a_j=\frac{1}{\Gamma(s)}\int_0^\infty\ee^{-(j+1)t}(1-\ee^{-t})^k t^{s-1}\dd t\ge0$），从而 $0\le\Delta^{k+1}a_0=\Delta^k a_0-\Delta^k a_1\le\Delta^k a_0\le a_0=1$，故截断误差 $\le\sum_{k&gt;K}2^{-k-1}=2^{-K-1}$（几何级数 + 夹逼）。取 $K=60$ 时误差小于 $10^{-18}$，这就是共享脚本 <code>etaEuler</code> 里的循环。$\square$</p>
     </div></details>
     <p><strong>自检.</strong> 脚本 <code>scripts/gen_data.py</code> 对 $\zeta(2)=\pi^2/6\approx1.644934$、$\zeta(-1)=-1/12\approx-0.0833333$、$\zeta(1/2)\approx-1.4603545$、$\zeta(-2)=0$ 做了自检，误差在 $10^{-15}$ 量级；这四处的「标准答案」分别来自巴塞尔问题、函数方程、eta 变换与平凡零点。</p>
     <figure class="ch1-figure">

@@ -221,7 +221,7 @@
       <p><strong>① $s=1$</strong>：$\zeta$ 的极点，$-\zeta'/\zeta$ 留数 $+1$，贡献主项 $\Li(x)$（上一块已验算其阶为 $x/\log x$）。</p>
       <p><strong>② 每个非平凡零点 $\rho$</strong>：$\zeta$ 的零点，$-\zeta'/\zeta$ 留数 $-1$，贡献 $-\Li(x^{\rho})$（负号来自零点、指数 $x^{\rho}$ 来自 $\frac{x^s}{s}$ 在 $s=\rho$ 处的值，再对 $\rho$ 积分得到 $\operatorname{Ei}(\rho\log x)$）。</p>
       <p><strong>③ $s=0$</strong>：$\zeta(0)=-\tfrac12$，$\log\zeta(0)=\log\tfrac12=-\log 2$，贡献常数 $-\log 2$。</p>
-      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：这里被积函数是 $\log\zeta$，故每个平凡零点贡献的是 $-\Li(x^{-2k})$（$k\ge1$），而<strong>不是</strong> $-\frac{x^{-2k}}{2k}$（那是 $\psi$ 的显式公式里的项，见第四章）。用 $\Li(x^{-2k})\approx\frac{x^{-2k}}{-2k\log x}$ 看出它约是 $+\frac{x^{-2k}}{2k\log x}$；逐项求和并用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 换元，得 $-\sum_{k\ge1}\Li(x^{-2k})=-\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$。对大 $x$ 它 $=\bigO(1/x)$。$\square$</p>
+      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：这里被积函数是 $\log\zeta$，故每个平凡零点贡献的是 $-\Li(x^{-2k})$（$k\ge1$），而<strong>不是</strong> $-\frac{x^{-2k}}{2k}$（那是 $\psi$ 的显式公式里的项，见第四章）。用 $\Li(x^{-2k})\approx\frac{x^{-2k}}{-2k\log x}$ 看出 $-\Li(x^{-2k})$ 约是 $+\frac{x^{-2k}}{2k\log x}$；逐项求和并用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 换元，得 $-\sum_{k\ge1}\Li(x^{-2k})=+\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$。对大 $x$ 它 $=\bigO(1/(x^2\log x))$。$\square$</p>
       <p>四项的「地址」都在第二章的零点表上：极点 $1$、非平凡零点 $\rho$、$0$、负偶平凡零点。显式公式做的事，就是把这张表<strong>逐行翻译成时域的一项</strong>。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>「谱分解」的读法.</strong> 把 $\pit$ 想成一个信号：</p>
@@ -272,12 +272,10 @@
       <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\frac{\mu(1)}{1}\,\pi\!\left(x^{1/1}\right)=\pit.\qquad\square"></div>
       <p>全程只用了：$J$ 的定义、分配律、有限和重标号（加法交换律）、$\mu$ 的基本恒等式。没有任何复分析，也没有无穷级数收敛的麻烦。</p>
     </div></details>
-    <details class="ch1-proof" open><summary>展开完整证明：截断估计 $\sum_{n\le N}\frac{\bigl|\mu(n)\bigr|}{n}\le1+\log N$（积分比较 + 夹逼）</summary><div class="ch1-proof-body">
-      <p>讲义里「收敛性由 $\sum|\mu(n)|/n$ 的截断估计保证」指的是把显式公式代入反演后那个<strong>无穷</strong>级数 $R(x)$ 的合法性。这里把估计补完整。因为 $\bigl|\mu(n)\bigr|\le1$：</p>
-      <div class="math display" data-tex="\sum_{n\le N}\frac{\bigl|\mu(n)\bigr|}{n}\le\sum_{n\le N}\frac1n."></div>
-      <p>对调和级数用<strong>积分比较</strong>（高数）：函数 $t\mapsto\frac1t$ 递减，故对 $n\ge2$，$\frac1n\le\int_{n-1}^{n}\frac{\dd t}{t}$，累加得</p>
-      <div class="math display" data-tex="\sum_{n=2}^{N}\frac1n\le\int_1^{N}\frac{\dd t}{t}=\log N,\qquad\text{于是}\qquad \sum_{n\le N}\frac1n\le1+\log N."></div>
-      <p>再由夹逼（$0\le$ 部分和 $\le1+\log N$ 且每项非负），任意尾和 $\sum_{n&gt;N}\frac{\mu(n)}{n}\pi\!\left(x^{1/n}\right)$ 在固定 $x$ 下其实从某项起恒为 $0$（因为 $\pi\!\left(x^{1/n}\right)$ 在 $x^{1/n}&lt;2$ 时为 $0$），所以 $R(x)$ 的收敛性是<strong>自动</strong>的。$\square$</p>
+    <details class="ch1-proof" open><summary>展开说明：$\pi(x)$ 反演是有限和，而 $R(x)$ 只是条件收敛的无穷级数</summary><div class="ch1-proof-body">
+      <p>先区分两件事：定理 3.3 中的 $\pi(x)=\sum_{n\ge1}\frac{\mu(n)}{n}J(x^{1/n})$ 在固定 $x$ 下是<strong>有限和</strong>（当 $x^{1/n}&lt;2$ 时 $J(x^{1/n})=0$），所以收敛性自动成立。但把 $J$ 换成 $\Li$ 得到的 $R(x)=\sum_{n\ge1}\frac{\mu(n)}{n}\Li(x^{1/n})$ 却是真正的<strong>无穷级数</strong>——当 $n\to\infty$ 时 $x^{1/n}\to1^+$，$\Li(x^{1/n})\sim-\log n$ 并不归零！</p>
+      <p>而且调和截断 $\sum_{n\le N}\frac{|\mu(n)|}{n}\le\sum_{n\le N}\frac1n\le1+\log N$ 是发散的，所以 $R(x)$ 并不绝对收敛；它只是<strong>条件收敛</strong>（其收敛性等价于素数定理中的 $\sum_{n\ge1}\frac{\mu(n)}{n}=0$）。实际数值计算通常改用绝对收敛的 Gram 级数：</p>
+      <div class="math display" data-tex="R(x)=1+\sum_{k=1}^{\infty}\frac{(\log x)^k}{k\cdot k!\,\zeta(k+1)}."></div>
     </div></details>
     <p>把显式公式 (§3.4) 代入定理 3.3，得到常用的「主项 + 波动」写法：</p>
     <div class="math display" data-tex="\pit=\underbrace{\sum_{n\ge1}\frac{\mu(n)}{n}\Li\!\left(x^{1/n}\right)}_{R(x)}\;-\;\sum_{n\ge1}\frac{\mu(n)}{n}\sum_{\rho}\Li\!\left(x^{\rho/n}\right)\;+\;\bigO(1)."></div>
@@ -287,7 +285,7 @@
   <h3 class="ch1-subhead">动手实验 B · Möbius 函数与 $\sum_{d\mid n}\mu(d)=[n=1]$</h3>
   <div class="ch1-lab" data-lab="mobius" aria-labelledby="labB3">
     <h4 id="labB3">拖动 $n$，列出它的所有因子 $d$、对应的 $\mu(d)$，验证因子和是否等于 $[n=1]$</h4>
-    <p class="ch1-labnote">$n=12$ 时因子是 $1,2,3,4,6,12$，$\mu$ 依次是 $1,-1,-1,0,1,1$，和为 $0$；只有 $n=1$ 时和为 $1$。这正是定理 3.3 第 4 步要用的恒等式。</p>
+    <p class="ch1-labnote">$n=12$ 时因子是 $1,2,3,4,6,12$，$\mu$ 依次是 $1,-1,-1,0,1,0$，和为 $0$；只有 $n=1$ 时和为 $1$。这正是定理 3.3 第 4 步要用的恒等式。</p>
   </div>
 </section>
 
@@ -310,7 +308,7 @@
     <p>不假设 RH 时，已知最好的<strong>无条件</strong>误差项来自 Korobov–Vinogradov 零自由区域：</p>
     <div class="math display" data-tex="\pit=\Li(x)+\bigO\!\left(x\exp\left\{-c(\log x)^{3/5}(\log\log x)^{-1/5}\right\}\right)."></div>
     <p>与 $\sqrt x$ 相比差距很大——这就是 RH 的分量：它把「波动的最大可能振幅」从接近 $x$ 压到 $\sqrt x$。</p>
-    <h3>数值表（数据由 <code>scripts/gen_data.py</code> 生成）</h3>
+    <h3>数值表（数据由 <code>scripts/gen_data.py</code> 生成；表中 $\Li(x)$ 取偏移形式 $\int_2^x\frac{\dd t}{\log t}=\mathrm{p.v.}\int_0^x\frac{\dd t}{\log t}-\mathrm{li}(2)$，与从 $0$ 出发的显式公式相差常数 $\mathrm{li}(2)\approx1.045$）</h3>
     <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="π(x) 与两种近似">
       <table class="ch1-table"><thead><tr><th>$x$</th><th>$\pit$</th><th>$\Li(x)$</th><th>$x/\log x$</th></tr></thead><tbody>
         <tr><td>$100$</td><td>$25$</td><td>$29.1$</td><td>$21.7$</td></tr>
@@ -370,7 +368,7 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
     <div class="ch1-code"><pre><code>theorem mobius_sum_divisors_twelve :
     (∑ d ∈ (12 : ℕ).divisors, μ d) = (0 : ℤ) := by
   native_decide</code></pre></div>
-    <p><code>native_decide</code> 会把 <code>(12 : ℕ).divisors</code> 这个有限集合展开、逐个算 <code>μ d</code> 再求和，内核直接验证结果为 <code>0</code>——和手写 $1-1-1+0+1+0=0$ 是同一件事，只是由机器枚举。下面这段来自 <code>Moebius.lean</code>，给出等价命题的 <code>↔</code> 形式（纸面定理 3.3 是它的连续版本）：</p>
+    <p><code>native_decide</code> 会把 <code>(12 : ℕ).divisors</code> 这个有限集合展开、由编译器原生求值逐个算 <code>μ d</code> 再求和得到 <code>0</code>（注意：<code>native_decide</code> 信任编译器并以求值公理引入结果，不经内核逐步归约；若要内核直接验证可改用 <code>decide</code>）——和手写 $1-1-1+0+1+0=0$ 是同一件事，只是由机器枚举。下面这段来自 <code>Moebius.lean</code>，给出等价命题的 <code>↔</code> 形式（纸面定理 3.3 是它的连续版本）：</p>
     <div class="ch1-code"><pre><code>example {f g : ℕ → ℤ} :
     (∀ n &gt; 0, ∑ i ∈ n.divisors, f i = g n) ↔
       (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
@@ -379,7 +377,7 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
       <p><strong>第 1 步：列出 $12$ 的全部因子（有限枚举）.</strong> $12=2^2\cdot3$，因子是 $1,2,3,4,6,12$（共 $6$ 个，由指数 $b_1\in\{0,1,2\}, b_2\in\{0,1\}$ 组合得到，用乘法原理）。</p>
       <p><strong>第 2 步：逐个算 $\mu$.</strong> 由定义：$\mu(1)=1$；$\mu(2)=-1,\ \mu(3)=-1$（单素数）；$\mu(4)=0$（因 $2^2\mid4$）；$\mu(6)=(-1)^2=1$（两互异素数）；$\mu(12)=0$（因 $2^2\mid12$）。</p>
       <p><strong>第 3 步：求和（加法结合律）.</strong></p>
-      <div class="math display" data-tex="1+(-1)+(-1)+0+1+1=0."></div>
+      <div class="math display" data-tex="1+(-1)+(-1)+0+1+0=0."></div>
       <p>每一步都是有限步的初等运算，命题是<strong>可判定的</strong>（<code>Decidable</code>），所以 <code>native_decide</code> 把这段代码编译后直接跑出 <code>true</code>，不需要任何证明脚本。$\square$</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的 Perron 反演、围道移项、Hadamard 乘积的严格形式、以及 von Koch 等价，<strong>都没有</strong>在本项目的 Lean 文件里重新证明：它们依赖复分析，mathlib 里也没有现成的「显式公式」定理。把「引用库定理」说成「我们证明了」是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。§3.5 的 Möbius 反演之所以能完整形式化，正因为它是纯离散、纯有限和的。</p></div>
@@ -409,7 +407,7 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
     <h3 class="ch1-subhead">习题（含提示）</h3>
     <section class="ch1-accordion" aria-label="本章习题">
       <details class="ch1-proof" open><summary>习题 1 · 手工验证 $J(x)=\sum_{p^m\le x}\frac1m$ 在 $x=10$ 处的值</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 按定义 $J(10)=\sum_{n\ge1}\frac1n\pi(10^{1/n})$：$n=1$ 给 $\pi(10)=4$，$n=2$ 给 $\frac12\pi(\sqrt{10})=\frac12\cdot2=1$，$n=3$ 给 $\frac13\pi(10^{1/3})=\frac13\cdot1=\frac13$（因为 $10^{1/3}\approx2.154$，其中只有素数 $2$），其余为 $0$，合计 $4+1+\frac13=\frac{16}{3}$。再按 $\sum_{p^m\le10}\frac1m$ 直接数：素数 $2,3,5,7$ 各贡献 $1$，$4=2^2,9=3^2$ 各 $\frac12$，$8=2^3$ 给 $\frac13$，合计 $4+\frac12+\frac12+\frac13=\frac{16}{3}$，两者相等。注意这是有限和，不用考虑收敛。</p></div></details>
-      <details class="ch1-proof" open><summary>习题 2 · 用二项式定理补完 $\sum_{d\mid12}\mu(d)=0$ 的每一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $12=2^2\cdot3$，故 $r=2$ 个互异素因子。$\mu(d)\ne0$ 的因子对应 $\{2,3\}$ 的子集：$\varnothing,\{2\},\{3\},\{2,3\}$，个数 $\binom20+\binom21+\binom21+\binom22=1+2+2+1=6$，加权 $\sum_{j=0}^{2}\binom2j(-1)^j=1-2+1=0=(1-1)^2$。再对照实验 B 里 $n=12$ 的 $\mu$ 列。</p></div></details>
+      <details class="ch1-proof" open><summary>习题 2 · 用二项式定理补完 $\sum_{d\mid12}\mu(d)=0$ 的每一步</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $12=2^2\cdot3$，故 $r=2$ 个互异素因子。$\mu(d)\ne0$ 的因子对应 $\{2,3\}$ 的子集：$\varnothing,\{2\},\{3\},\{2,3\}$，个数 $\binom20+\binom21+\binom22=1+2+1=4$（其余两个因子 $4,12$ 含平方因子故 $\mu=0$），加权 $\sum_{j=0}^{2}\binom2j(-1)^j=1-2+1=0=(1-1)^2$。再对照实验 B 里 $n=12$ 的 $\mu$ 列。</p></div></details>
       <details class="ch1-proof" open><summary>习题 3 · 证明 $\mu(ab)=\mu(a)\mu(b)$（$\gcd(a,b)=1$），并说 $S(k)=\sum_{d\mid k}\mu(d)$ 也积性</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 分三种情况：若 $a$ 或 $b$ 含平方因子，则 $ab$ 也含，两边都 $0$；否则 $a,b$ 是互不相交的素数集合之积，$\mu(ab)=(-1)^{r+s}$ 而 $\mu(a)\mu(b)=(-1)^r(-1)^s$，相等。再用「积性函数的因子和仍积性」（把 $k$ 的因子按互素的两部分拆开，用分配律）得 $S(p^a)=1+\mu(p)=0$，于是 $S(k)=0$ 只要 $k&gt;1$。</p></div></details>
       <details class="ch1-proof" open><summary>习题 4 · 在 Möbius 反演的二重求和里，说明「固定 $k$、$n$ 跑遍 $k$ 的因子」这一步为什么合法</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 原式 $\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi(x^{1/(nm)})$。令 $k=nm$：给定 $k$，$n$ 必须是 $k$ 的因子且 $m=k/n$，反之每个 $n\mid k$ 给出唯一一对 $(n,k/n)$。这是有限集合上的双射（重标号），再对 $k$ 分组就是加法结合律。关键是 $x^{1/(nm)}&lt;2$ 时 $\pi=0$，所以只有有限多对 $(n,m)$，重排完全合法。</p></div></details>
       <details class="ch1-proof" open><summary>习题 5 · 由 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$ 说明为什么 RH 会把误差压到 $\sqrt x$ 量级</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 写 $\rho=\beta+\iu\gamma$，$x^\rho=x^\beta\ee^{\iu\gamma\log x}$，故 $\bigl|x^\rho\bigr|=x^\beta$。若 $\beta$ 最大能到 $1$，则零点波与主项 $\Li(x)\sim x/\log x$ 同阶，素数定理失效；RH 说所有 $\beta=\tfrac12$，于是每项波振幅 $\approx x^{1/2}/\bigl|\rho\bigr|$，求和后得 $\sqrt x\log x$。再想想 Littlewood 变号为什么与此不矛盾：这些 $\cos(\gamma\log x)$ 的波叠加起来会改变符号，但振幅仍被 $\sqrt x$ 控制。</p></div></details>

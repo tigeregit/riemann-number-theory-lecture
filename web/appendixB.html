@@ -73,7 +73,7 @@
       <p>· <strong>拓扑</strong>：<strong>用学过的东西怎么理解</strong>——只关心开集、邻域、连续、紧集，不关心距离的具体数值；高数里的开区间、闭有界（紧）集就是它的具体模型。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
       <p>· <strong>群特征</strong>：<strong>用学过的东西怎么理解</strong>——把加法群映到单位圆的函数，像 $\ee^{2\pi\iu kx}$；用线代里一维表示 / 特征向量，或高数里傅里叶基 $\ee^{\iu nx}$ 理解。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
       <p>· <strong>二次剩余</strong>：<strong>用学过的东西怎么理解</strong>——模 $p$ 意义下哪些数是完全平方（如模 $7$ 的平方剩余是 $1,2,4$）；用初等数论里「平方数取模」理解。<span class="ch1-tag">可跳过</span>。本附录正文不出现。</p>
-      <p>· <strong>Möbius 函数 $\mu$、Dirichlet 卷积、算术函数</strong>：<strong>用学过的东西怎么理解</strong>——卷积就是高数里两个幂级数相乘的柯西乘积 $(\sum a_n)(\sum b_n)=\sum_n\bigl(\sum_{d\mid n}a_d b_{n/d}\bigr)$，把「相乘」换成「按下标相乘再对因子求和」；也类比概率里两个独立随机变量之和的分布是卷积。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.3 会把定义从头写一遍并用二项式定理算完。</p>
+      <p>· <strong>Möbius 函数 $\mu$、Dirichlet 卷积、算术函数</strong>：<strong>用学过的东西怎么理解</strong>——卷积可类比高数里两个幂级数相乘的柯西乘积 $(\sum a_n)(\sum b_n)=\sum_n\bigl(\sum_{k=0}^n a_k b_{n-k}\bigr)$，只是把「下标相加 $k+(n-k)=n$」换成「下标相乘 $d\cdot(n/d)=n$」，对应 Dirichlet 级数相乘得到的 $(\sum_{n\ge1} a_n)(\sum_{n\ge1} b_n)=\sum_{n\ge1}\bigl(\sum_{d\mid n}a_d b_{n/d}\bigr)$；也类比概率里两个独立随机变量之和的分布是卷积。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.3 会把定义从头写一遍并用二项式定理算完。</p>
       <p>· <strong>Lean 的 <code>Prop</code> / 证明项 / <code>sorry</code> / 战术</strong>：<strong>用学过的东西怎么理解</strong>——把「命题」看成「类型」，把「证明」看成「满足这个类型的项」；类比线代里「满足 $Ax=\lambda x$ 的向量集合」。<code>sorry</code> 是欠条：内核允许文件通过，但那个声明没有证明项。<span class="ch1-tag">可跳过</span>，跳过不影响主线：§B.6–§B.8 只用它们写代码，不需要类型论。</p>
       <p>一句话约定：凡是正文里第一次出现并带 <span class="ch1-tag">可跳过</span> 的名词，都按上面这条规矩处理——<strong>承认它、跳过它，主线推导一步不少</strong>。$s=\sigma+\iu t$ 里 $\sigma=\Ree s$、$t=\Imm s$；下表把本章第一次出现的记号都给了定义。</p>
     </div>
@@ -150,7 +150,7 @@
       <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log\log N-4=\log\log N-\bigO(1).\qquad\square"></div>
       <p>常数 $C=4$ 是随手算的（把 $\sum 1/n^2$ 估成 $2$、再乘 $2$ 得 $4$），紧一点能更小，但题目只要求它与 $N$ 无关。这一步只用了分配律、几何级数、换元积分、积分判别、夹逼，全部在三门课里。</p>
     </div></details>
-    <div class="ch1-note warn"><p><strong>一个诚实的边界</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这道题在第一章被用来说明「素数倒数和发散」；反过来，$\sum_p 1/p$ 发散也可以由欧拉乘积只对 $\Ree s&gt;1$ 收敛这件事看出来。更精细的 $\sum_{p\le N}1/p=\log\log N+M+\bigO(1/\log N)$（Mertens 常数 $M$）需要更多工具，本附录不证，也不假装证过。</p></div>
+    <div class="ch1-note warn"><p><strong>一个诚实的边界</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这道题在第一章被用来说明「素数倒数和发散」；反过来，$\sum_p 1/p$ 发散也可以由欧拉乘积在 $s\to1^+$ 时发散这件事看出来。更精细的 $\sum_{p\le N}1/p=\log\log N+M+\bigO(1/\log N)$（Mertens 常数 $M$）需要更多工具，本附录不证，也不假装证过。</p></div>
   </div>
 
   <h3 class="ch1-subhead">动手实验 · 有限几何和：乘积展开的代数原型</h3>
@@ -215,7 +215,7 @@
     <p>这里 $[n=1]$ 是「示性函数」记号：$n=1$ 时取 $1$，否则取 $0$。按本页约定，集合基数一律写成 $\bigl|\{\cdots\}\bigr|$，不另造记号。</p>
 
     <h3>提示</h3>
-    <p>把 $a_d b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}$ 化简，用 $\frac{n}{d}\cdot\frac1d$ 的倒数关系把 $\frac1n$ 提到求和号外；再令 $k=n/d$（因子集合到自身的双射），把 $\sum_{d\mid n}\mu(n/d)$ 换成 $\sum_{k\mid n}\mu(k)$；最后用二项式定理 $(1-1)^m=0$ 证明这个和。</p>
+    <p>把 $a_d b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}$ 化简，用 $\frac1d\cdot\frac{1}{n/d}=\frac1n$ 的倒数关系把 $\frac1n$ 提到求和号外；再令 $k=n/d$（因子集合到自身的双射），把 $\sum_{d\mid n}\mu(n/d)$ 换成 $\sum_{k\mid n}\mu(k)$；最后用二项式定理 $(1-1)^m=0$ 证明这个和。</p>
 
     <details class="ch1-proof" open><summary>展开完整证明：$\sum_{d\mid n}\mu(d)=[n=1]$（二项式定理 + 分配律）</summary><div class="ch1-proof-body">
       <p><strong>情形 $n=1$.</strong> 只有一个因子 $d=1$，$\sum_{d\mid1}\mu(d)=\mu(1)=1$。✓</p>
@@ -358,7 +358,7 @@
     </div>
 
     <h3>第 1 题 · $\pi(n)\le n$</h3>
-    <p><strong>提示.</strong> 直接抄 <code>PrimeCounting.primeCounting_le</code> 的思路：用 <code>rw [← Nat.primesLE_card_eq_primeCounting]</code> 把 $\pi(n)$ 写成 <code>primesLE n</code> 这个有限集的基数；再用 <code>Finset.card_le_card</code> 把「不超过 $n$ 的素数」嵌入区间 $\{2,3,\dots,n\}$；后者的基数是 $n-1\le n$。</p>
+    <p><strong>提示.</strong> 直接抄本项目 <code>PrimeCounting.lean</code> 里 <code>Riemann.primeCounting_le</code> 的思路：用 <code>rw [← Nat.primesLE_card_eq_primeCounting]</code> 把 $\pi(n)$ 写成 <code>primesLE n</code> 这个有限集的基数；再用 <code>Finset.card_le_card</code> 把「不超过 $n$ 的素数」嵌入区间 $\{2,3,\dots,n\}$；后者的基数是 $\max(0,n-1)\le n$（在 Lean 的自然数截断减法下即 $n-1\le n$）。</p>
     <div class="ch1-code"><pre><code>example (n : ℕ) : π n ≤ n := by
   rw [← Nat.primesLE_card_eq_primeCounting]
   calc
@@ -456,15 +456,15 @@ Build completed successfully.</code></pre></div>
     </div>
     <ul class="ch1-timeline">
       <li><strong>第 1 类</strong> <code>warning: ... consider adding 'module' ...</code>：模块系统建议，不是错误；本项目已给每个文件加 <code>module</code> 首行与 <code>public import Mathlib</code>，故构建输出里不再出现它。你若新建教学文件忘了加，会看到这条，照加即可。</li>
-      <li><strong>第 2 类</strong> <code>warning: declaration uses 'sorry'</code>：欠条清单；§B.6 六题各贡献一条，补完证明后它们会消失。</li>
+      <li><strong>第 2 类</strong> <code>warning: declaration uses 'sorry'</code>：欠条清单；§B.6 前三题各贡献一条（共 $3$ 条；后三题只陈述 <code>Prop</code>，不含 <code>sorry</code>），补完证明后它们会消失。</li>
       <li><strong>第 3 类</strong> <code>error: ...</code>：编译错误，构建中断，必须修到没有为止。</li>
       <li><strong>最后一行</strong> <code>Build completed successfully.</code>：看到它，才能说这次构建过了。</li>
     </ul>
     <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>sorry</code> 只算 warning 却仍要当成「没做完」</summary><div class="ch1-proof-body">
       <p><strong>第 1 步：内核检查的是什么.</strong> <code>lake build</code> 让内核逐个检查声明的类型是否正确。<code>sorry</code> 是一个「万能占位项」：内核给它放行，文件因此能编译——所以它不是 <code>error</code>。</p>
       <p><strong>第 2 步：为什么仍要标 warning.</strong> 放行不等于证明。内核额外记一笔「这个声明用了 <code>sorry</code>」，提醒读代码的人：目标类型写对了，但证明项是空的。用 §B.6 的说法，第 4、5、6 题本来就只要求类型正确，<code>sorry</code> 与否不改变它们的性质；<strong>第 1、2、3 题</strong>若留着 <code>sorry</code>，就等于作业没交。</p>
-      <p><strong>第 3 步：怎么判断「全补完了」.</strong> 统计输出里 <code>declaration uses 'sorry'</code> 的条数：做 §B.6 之前是 $6$，逐题替换后应减到 $0$（本项目其它正式文件一律没有 <code>sorry</code>、没有 <code>axiom</code>）。按本页约定，集合基数用 $\bigl|\{\cdots\}\bigr|$ 写，于是：</p>
-      <div class="math display" data-tex="\bigl|\{\text{sorry 警告}\}\bigr|:\ 6\ \longrightarrow\ 0\qquad(\text{六题全补完}).\qquad\square"></div>
+      <p><strong>第 3 步：怎么判断「全补完了」.</strong> 统计输出里 <code>declaration uses 'sorry'</code> 的条数：做 §B.6 之前是 $3$，逐题替换后应减到 $0$（本项目其它正式文件一律没有 <code>sorry</code>、没有 <code>axiom</code>）。按本页约定，集合基数用 $\bigl|\{\cdots\}\bigr|$ 写，于是：</p>
+      <div class="math display" data-tex="\bigl|\{\text{sorry 警告}\}\bigr|:\ 3\ \longrightarrow\ 0\qquad(\text{前三题全补完}).\qquad\square"></div>
       <p><strong>第 4 步：一个数量级的旁证（接 §B.5）.</strong> §B.6 第 5 题写的 $\sqrt x\log x$ 那个 $\log x$ 从哪来？把显式公式里 $|\gamma|\le T$ 的零点项用 $N(T)\asymp T\log T$ 计数（<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现，跳过不影响主线），有</p>
       <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac1{|\rho|}\ \asymp\ \int_1^{T}\frac{\log u}{u}\,\dd u\ \asymp\ (\log T)^2."></div>
       <p>取 $T\asymp\sqrt x$ 得 $\sum_\rho\frac{x^{1/2}}{|\rho|}\asymp\sqrt x(\log x)^2$；再用一次<strong>分部积分 / Abel 求和</strong>（高数里分部积分的离散版，把 $\psi_0$ 换成 $\pit$ 时每个 $\frac1{\log x}$ 的权重要除一次），$(\log x)^2/\log x=\log x$，于是得到 $\pit-\Li(x)=\bigO(\sqrt x\log x)$。这条推导只为说明「为什么第 5 题里多一个 $\log x$」，不要求掌握；跳过它，§B.5 与 §B.6 的主线照样成立。</p>

@@ -132,7 +132,7 @@
     <ul class="ch1-timeline">
       <li><strong>1976 / 2005</strong> 四色定理：Appel–Haken 先用计算机辅助，Gonthier 2005 年在 Coq 里给出完全形式化的证明，不再依赖那几千行未被人工逐行读过的程序。</li>
       <li><strong>2003–2014</strong> Flyspeck 项目（Hales）：开普勒猜想的证明被完整形式化，审稿人曾因证明太长而无法确认，形式化给了确定答案。</li>
-      <li><strong>2020–2022</strong> Liquid Tensor Experiment（Scholze）：一个连提出者都「不太确定」的凝聚态数学定理，被 Lean 社区形式化确认，反过来加深了对证明的理解。</li>
+      <li><strong>2020–2022</strong> Liquid Tensor Experiment（Scholze）：一个连提出者都「不太确定」的凝聚数学（condensed mathematics）定理，被 Lean 社区形式化确认，反过来加深了对证明的理解。</li>
       <li><strong>至今</strong> mathlib 已有数十万条定理且每天增长，它已经是可用的数学图书馆，不只是实验品。</li>
     </ul>
     <figure class="ch1-figure">
@@ -189,12 +189,12 @@ theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl</code></pre></div
       <p>普通的 $f:\mathbb{N}\to\mathbb{N}$ 给每个 $n$ 一个数；<strong>依赖函数</strong>给每个 $n$ 一个「属于类型 $P(n)$」的东西。这里 $P(n)$ 是命题 $n=n$，其证明是 <code>rfl</code>（等式自反，高数里 $a=a$ 不用证）。</p>
       <p><strong>逐步：</strong>① 固定任意 $n:\mathbb{N}$（全称消去 = 代入一个具体值）；② 此时目标变成 $n=n$，而 <code>rfl : n = n</code> 对任何 $n$ 都成立，因为等号两边是同一个表达式；③ 把 $n\mapsto\mathrm{rfl}$ 这个对应写成 <code>fun n =&gt; rfl</code>，它的类型正是 $\forall n:\mathbb{N},\ n=n$。</p>
       <div class="math display" data-tex="\frac{\text{对每个 }n:\mathbb{N}\quad \mathrm{rfl}:n=n}{\mathrm{fun}\ n\Rightarrow\mathrm{rfl}:\forall n:\mathbb{N},\ n=n}\ (\text{依赖函数引入})."></div>
-      <p>为什么对<strong>所有</strong> $n$ 都成立：$\mathbb{N}$ 由 $0$ 与 $\mathrm{succ}$ <strong>归纳</strong>生成，而 $n=n$ 对基例 $0$ 与后继步都自明；<code>rfl</code> 把这段归纳一次性打包。用的是<strong>归纳 + 换元</strong>。$\square$</p>
+      <p>为什么对<strong>所有</strong> $n$ 都成立：等式自反构造子 <code>Eq.refl : ∀ {α} (a : α), a = a</code> 对<strong>任意类型</strong>的任意元素都成立，这里根本不需要对 $\mathbb{N}$ 做归纳，只需把 <code>rfl</code> 直接应用到任意 $n$ 即可。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\neg P=P\to\mathrm{False}$ 与反证为什么合法</summary><div class="ch1-proof-body">
       <p>定义 $\neg P:=P\to\mathrm{False}$，而 $\mathrm{False}$ 是<strong>没有项</strong>的类型（空集合）。于是「有 $h:\neg P$ 又有 $a:P$」会立刻制造矛盾：$h\,a:\mathrm{False}$，但 $\mathrm{False}$ 型没有项，这种组合不可能同时存在。</p>
-      <p><strong>反证 <code>by_contra h</code> 的逐步展开：</strong>① 想证 $Q$，先假设 $h:\neg Q=Q\to\mathrm{False}$；② 用已知条件推导出 $a:Q$；③ 于是 $h\,a:\mathrm{False}$；④ 由 <code>False.elim : False → Q</code>（空前提可推出任何结论，因为前提永远给不出），得到 $Q$。</p>
-      <div class="math display" data-tex="h:\neg Q,\ a:Q\ \Longrightarrow\ h\,a:\mathrm{False}\ \xrightarrow{\ \mathrm{False.elim}\ }\ Q."></div>
+      <p><strong>反证 <code>by_contra h</code> 的逐步展开：</strong>① 想证 $Q$，先假设 $h:\neg Q=Q\to\mathrm{False}$；② 结合已知条件与 $h$ 推出矛盾 $\mathrm{False}$（例如推出某个与已知冲突的 $P$ 与 $\neg P$）；③ 这构造了一个类型为 $\neg Q\to\mathrm{False}$（即 $\neg\neg Q$）的函数；④ 最后由<strong>经典逻辑</strong>引理 <code>Classical.byContradiction : (¬Q → False) → Q</code>（依赖排中律）消去双重否定，得到 $Q$。注意：仅靠 $\neg P:=P\to\mathrm{False}$ 与 <code>False.elim</code> 在直觉主义逻辑中只能证明否定命题 $\neg P$，一般反证法需要经典公理。</p>
+      <div class="math display" data-tex="\frac{[\,h:\neg Q\,]\ \vdash\ \mathrm{False}}{\vdash\ \neg Q\to\mathrm{False}}\ \xrightarrow{\ \mathrm{Classical.byContradiction}\ }\ Q."></div>
       <p>这就是高数里「假设结论不成立，推出矛盾，故结论成立」的逐字翻译，用<strong>反证 + 函数应用（换元）</strong>，没有新工具。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\exists x,\ P(x)$ 的项与 <code>rcases</code> 拆解</summary><div class="ch1-proof-body">
@@ -220,18 +220,18 @@ theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl</code></pre></div
         <tr><td><code>sorry</code></td><td>留一个洞，Lean 接受但发警告：未证明</td><td>仅 <code>Exercises.lean</code> 刻意保留作练习</td></tr>
         <tr><td><code>opaque</code></td><td>只暴露类型、隐藏定义（用于抽象）</td><td>可用于抽象，不改变信任</td></tr>
         <tr><td><code>unsafe / implemented_by</code></td><td>执行效率技巧，需额外信任</td><td>本项目不用</td></tr>
-        <tr><td><code>native_decide</code></td><td>把命题编译成本地代码判定；信任编译器，结果可由内核复核</td><td>谨慎使用</td></tr>
+        <tr><td><code>native_decide</code></td><td>把命题编译成本地代码判定；绕过内核归约，以信任公理形式信任编译器与运行时</td><td>谨慎使用（不用于严格定理）</td></tr>
         <tr><td><code>#eval</code></td><td>求值，不产生证明</td><td>只用于实验</td></tr>
         <tr><td><code>import Mathlib</code></td><td>信任 mathlib 的公理（经典选择、命题外延、商类型）</td><td>固定 v4.36.0</td></tr>
       </tbody></table>
     </div>
     <p>表里「经典选择、命题外延、商类型」这组<strong>公理</strong> <span class="ch1-tag">可跳过</span>：它们是写进系统底层的默认规则（类比概率论默认可测集可取并、交、补），跳过它们的具体内容不影响主线，只要知道它们被显式列出、没有被偷偷加进来。<code>opaque</code>、<code>unsafe</code>、<code>native_decide</code> 与<strong>编译器</strong> <span class="ch1-tag">可跳过</span>同理：它们关乎执行效率与额外信任层，本章主线不依赖。</p>
     <div class="ch1-note warn"><p><strong>本套代码的纪律.</strong> <code>lean/Riemann/</code> 下的所有<strong>定理</strong>都没有 <code>axiom</code> 或 <code>sorry</code>。唯一的例外是 <code>Exercises.lean</code>：那里刻意留着 <code>sorry</code> 作为练习题，<code>lake build</code> 会打印 <code>declaration uses 'sorry'</code> 警告。<strong>看到这个警告，就知道这里欠一个证明</strong>——这正是它存在的意义：把「欠着」变成机器能看见的一行字，而不是纸面上一句「同理可证」。</p></div>
-    <details class="ch1-proof" open><summary>展开完整证明：为什么战术本身不需信任、native_decide 仍可由内核复核</summary><div class="ch1-proof-body">
+    <details class="ch1-proof" open><summary>展开完整证明：为什么战术本身不需信任，以及 <code>decide</code> 与 <code>native_decide</code> 的信任边界</summary><div class="ch1-proof-body">
       <p><strong>(i) 战术不需信任.</strong> 战术的工作只是产出<strong>某项</strong> $t$；内核对 $t$ 做一次类型核对（检查 $t:P$ 是否成立），通过即接受。用<strong>换元</strong>想：把战术看成「猜答案的人」，内核看成「只验算 $Ax=b$ 的机器」——验算通过，猜的过程对不对无所谓。</p>
       <div class="math display" data-tex="\frac{\text{战术产出 }t\qquad \text{内核核对 }t:P}{\text{接受 }t\ \text{为 }P\ \text{的证明}}\quad(\text{只检查项，不检查过程})."></div>
-      <p><strong>(ii) native_decide 的复核.</strong> 它把可判定命题 $P$ 编译成本地代码算出布尔值 $\mathrm{true}$。但内核并不直接信任这个布尔值：库里 <code>of_decide_eq_true : decide P = true → P</code> 把「计算出 true」这件事变成一个类型为 $P$ 的证明项，再由内核核对类型。于是编译器的计算结果被<strong>换元</strong>成证明项，信任仍落回内核；若编译出错，等式前提不成立，证明项造不出来。$\square$</p>
-      <div class="math display" data-tex="\frac{\mathrm{decide}\ P=\mathrm{true}}{\mathrm{of\_decide\_eq\_true}\ h:P}\ \xrightarrow{\ \text{内核核对}\ }\ \text{接受}."></div>
+      <p><strong>(ii) <code>decide</code> 与 <code>native_decide</code> 的区别.</strong> <code>decide</code> 在<strong>内核内部</strong>把可判定命题 $P$ 归约为 $\mathrm{true}$，再用 <code>of_decide_eq_true : decide P = true → P</code> 得到 $P$ 的证明项，全程由内核核对、不信任编译器。而 <code>native_decide</code> 把计算编译成本地机器码在<strong>内核外部</strong>运行，然后以信任公理形式向内核宣称 $\mathrm{decide}\ P=\mathrm{true}$——内核并<strong>不会</strong>复核这次计算，若编译器或 <code>@[implemented_by]</code> 有错，仍可能混过内核。因此 <code>native_decide</code> 会把编译器纳入信任基，只适合快速实验验证。$\square$</p>
+      <div class="math display" data-tex="\texttt{decide}:\ \text{内核归约}\ \mathrm{decide}\ P=\mathrm{true}\ \xrightarrow{\ \mathrm{of\_decide\_eq\_true}\ }\ P;\qquad \texttt{native\_decide}:\ \text{编译器求值}+\text{信任公理}."></div>
     </div></details>
   </div>
 </section>

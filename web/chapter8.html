@@ -220,13 +220,13 @@
     <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 上面这些「等价形状」的推导里，反射公式、倍元公式、亚纯延拓都属于复变函数课的内容（已标可跳过），本项目 <code>Chapter2.lean</code> 的做法是：把课本形式连同附加条件写成一个 <code>Prop</code>，然后 <code>exact riemannZeta_one_sub hs hs'</code> 一行引用库定理——<strong>引用，不是重证</strong>。把引用说成证明，是形式化里最容易犯的不诚实。</p></div>
     <figure class="ch1-figure">
       <img src="assets/zeta-real.png" alt="实轴上 ζ(s) 的图像：s=1 处一阶极点，s=-2、-4 处平凡零点，s=0 处取值 -1/2" loading="lazy">
-      <figcaption>实轴上的 $\zeta(s)$。$s=1$ 是极点（所以 <code>hs' : s ≠ 1</code> 不能省）；$-2,-4,\dots$ 是平凡零点（所以 <code>hs : ∀ n, s ≠ -n</code> 里 $n\ge1$ 那串点要避开）；$\zeta(0)=-1/2$ 是 <code>riemannZeta_zero</code> 给出的值。</figcaption>
+      <figcaption>实轴上的 $\zeta(s)$。$s=1$ 是极点（所以 <code>hs' : s ≠ 1</code> 不能省）；$-2,-4,\dots$ 是平凡零点，而 <code>hs : ∀ n, s ≠ -n</code> 避开的是 $\Gamma(s)$ 的全部极点 $0,-1,-2,\dots$；$\zeta(0)=-1/2$ 是 <code>riemannZeta_zero</code> 给出的值。</figcaption>
     </figure>
   </div>
   <h3 class="ch1-subhead">动手实验 A · 函数方程的左右对称性</h3>
   <div class="ch1-lab" data-lab="lambda-symmetry" aria-labelledby="labE8">
     <h4 id="labE8">拖动 $s\in(0,1)$，比较 $\Lambda_0(s)$ 与 $\Lambda_0(1-s)$</h4>
-    <p class="ch1-labnote">$\Lambda_0(u)=\pi^{-u/2}\Gamma(u/2)\zeta(u)$。§8.1 第 ③ 条库定理 <code>completedRiemannZeta₀_one_sub</code> 说它关于 $u=1/2$ 左右对称；两个红色标记应当等高，差值约为 $0$。这条对称性只依赖函数方程，与黎曼猜想是否为真无关。</p>
+    <p class="ch1-labnote">实验画出的是完成的 $\Lambda(u)=\pi^{-u/2}\Gamma(u/2)\zeta(u)$（对应 mathlib 的 <code>completedRiemannZeta</code> 与 <code>completedRiemannZeta_one_sub</code>；而 §8.1 第 ③ 条的 <code>completedRiemannZeta₀</code> 是加性去掉 $0,1$ 极点后的整函数 $\Lambda_0(u)=\Lambda(u)+\frac{1}{u}+\frac{1}{1-u}$，两者都关于 $u=1/2$ 左右对称）。两个红色标记应当等高，差值约为 $0$。这条对称性只依赖函数方程，与黎曼猜想是否为真无关。</p>
   </div>
 </section>
 
@@ -240,7 +240,7 @@ of this type is worth a million dollars. -/
 def RiemannHypothesis : Prop :=
   ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))
     (_ : s ≠ 1), s.re = 1 / 2</code></pre></div>
-    <p>读法：对任意复数 $s$，若 $\zeta(s)=0$、且 $s$ <strong>不是</strong>平凡零点 $-2,-4,-6,\dots$、且 $s\ne1$（极点），则 $\Ree s=1/2$。四个 <code>(_ : ...)</code> 是四个前提，最后一个 $s.re=1/2$ 是结论。</p>
+    <p>读法：对任意复数 $s$，若 $\zeta(s)=0$、且 $s$ <strong>不是</strong>平凡零点 $-2,-4,-6,\dots$、且 $s\ne1$（极点），则 $\Ree s=1/2$。一个复变量 <code>(s : ℂ)</code> 加三个 <code>(_ : ...)</code> 前提，最后一个 $s.re=1/2$ 是结论。</p>
     <div class="ch1-note"><p><strong>库作者的幽默不是玩笑.</strong> 那句 <code>constructing a term of this type is worth a million dollars</code> 是真的：克雷数学所为 RH 的证明悬赏一百万美元。而 Lean 里「构造一个该类型的<strong>项</strong>」恰恰就是「给出一个<strong>证明</strong>」——命题即类型：要证 $P$，就要造出类型 $P$ 的一个元素。数学、逻辑与奖金在这里合成了一句话。本项目当然不提供这个项。</p></div>
     <p>请注意 <code>RiemannHypothesis</code> 是一个 <code>Prop</code>，<strong>不是</strong>带证明的数据：<code>#check RiemannHypothesis</code> 打印 <code>RiemannHypothesis : Prop</code>。mathlib 里没有任何 <code>theorem RH_proof : RiemannHypothesis</code>——它只是被陈述出来了。</p>
     <details class="ch1-proof" open><summary>展开完整证明：把四个 binder 读成函数类型（全称消去 + 蕴含消去 + 归纳）</summary><div class="ch1-proof-body">
@@ -265,8 +265,8 @@ def RiemannHypothesis : Prop :=
       <li><strong>1859</strong> 黎曼六页论文：把零点位置写成「很可能都在线上」的一句附注</li>
       <li><strong>1900</strong> Hilbert 把 RH 列入 23 问题</li>
       <li><strong>2000</strong> 克雷数学所设百万美元悬赏</li>
-      <li><strong>2010s</strong> mathlib 以 Hurwitz zeta / Mellin 变换形式化 $\zeta$ 与函数方程</li>
-      <li><strong>v4.36.0</strong> 库里出现 <code>def RiemannHypothesis : Prop</code>——只陈述，未证明</li>
+      <li><strong>2023–2024</strong> Loeffler、Stoll 等人在 mathlib 中以 Mellin 变换与 Hurwitz zeta 形式化 $\zeta$、函数方程以及 <code>def RiemannHypothesis : Prop</code></li>
+      <li><strong>v4.36.0（本项目锁定版本）</strong> 库里已包含 <code>def RiemannHypothesis : Prop</code>——只陈述，未证明</li>
     </ul>
   </div>
 </section>
@@ -428,7 +428,7 @@ def SharpPNT : Prop :=
 example : Prop := RiemannHypothesis</code></pre></div>
     <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="六道练习题与所需工具">
       <table class="ch1-table"><thead><tr><th>题</th><th>要证 / 要陈述</th><th>用到的工具</th><th>难度</th></tr></thead><tbody>
-        <tr><td>1</td><td>$\pit(n)\le n$</td><td>计数、夹逼</td><td>容易</td></tr>
+        <tr><td>1</td><td>$\pi(n)\le n$</td><td>计数、夹逼</td><td>容易</td></tr>
         <tr><td>2</td><td>$\sum_{d\mid12}\mu(d)=0$</td><td>卷积逆（第七章）、枚举因子</td><td>容易</td></tr>
         <tr><td>3</td><td>几何级数恒等式</td><td>归纳、分配律（本页补证）</td><td>中等</td></tr>
         <tr><td>4</td><td>欧拉乘积（复数 $s$）</td><td>只陈述，见 §8.5</td><td>中等</td></tr>
@@ -450,7 +450,7 @@ example : Prop := RiemannHypothesis</code></pre></div>
       <p>$\pi(n)$ 是不超过 $n$ 的素数个数。素数集合是 $\{2,3,\dots,n\}$ 的子集，而集合的元素个数不超过母集：</p>
       <div class="math display" data-tex="\bigl|\{p\le n:\ p\ \text{是素数}\}\bigr|\le\bigl|\{1,2,\dots,n\}\bigr|=n."></div>
       <p>严格说法用<strong>单射 + 夹逼</strong>：把第 $k$ 个素数映到它自身（作为 $\{1,\dots,n\}$ 里的元素），这是单射；单射不能把 $m$ 个元素塞进少于 $m$ 个位置，故 $\pi(n)\le n$。也可直接用数学归纳：$n=0$ 时两边为 $0$；从 $n$ 到 $n+1$ 时左边最多加 $1$（当 $n+1$ 是素数），右边恰加 $1$，不等式保持。$\square$</p>
-      <p>（库里已有 <code>PrimeCounting.primeCounting_le</code>，做这题时可以直接 <code>exact</code> 它；那是<strong>引用</strong>，不是把洞藏起来。）</p>
+      <p>（本项目 <code>PrimeCounting.lean</code> 里已有 <code>Riemann.primeCounting_le</code>，做这题时可以直接 <code>exact</code> 它；那是<strong>引用</strong>，不是把洞藏起来。）</p>
     </div></details>
     <p>做完全部六题后，<code>lake build</code> 不再打印 <code>sorry</code> 警告，就是通关标志。第 4、5 题只要求<strong>陈述</strong>：写出类型正确、且把附加条件写全的 <code>Prop</code>，不要求给出证明项——这正是 §8.5 的练习。</p>
   </div>
@@ -524,7 +524,7 @@ end Riemann.Chapter8</code></pre></div>
       <p>两个定义逐字相同，只差绑定变量的名字与定义名。要说明它们是同一个命题，只需做<strong>逐项对照</strong>（相当于逻辑里的 α-等价：改名不影响含义）。</p>
       <div class="math display" data-tex="\texttt{RiemannHypothesis}\ \equiv\ \Pi_{s:\C}(\zeta(s)=0)\to(\neg\exists n,\ s=-2(n+1))\to(s\ne1)\to(\Ree s=\tfrac12)\ \equiv\ \texttt{RiemannHypothesisAgain}."></div>
       <p><strong>第 1 步：量词.</strong> 两者都是 <code>∀ (s : ℂ)</code>，第一个 binder 相同。</p>
-      <p><strong>第 2 步：四个前提.</strong> <code>(_ : riemannZeta s = 0)</code>、<code>(_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))</code>、<code>(_ : s ≠ 1)</code> 逐项一致；下划线只是「这个前提的名字不用」，不影响类型。</p>
+      <p><strong>第 2 步：三个前提.</strong> <code>(_ : riemannZeta s = 0)</code>、<code>(_ : ¬ ∃ n : ℕ, s = -2 * (n + 1))</code>、<code>(_ : s ≠ 1)</code> 逐项一致；下划线只是「这个前提的名字不用」，不影响类型。</p>
       <p><strong>第 3 步：结论.</strong> 都是 <code>s.re = 1 / 2</code>。</p>
       <p><strong>第 4 步：归纳收尾.</strong> 对 binder 序列做归纳（§8.3 第 3 步），序列相同则整个 $\Pi$ 类型相同。故两者定义的是同一个 <code>Prop</code>；改名 <code>Again</code> 没有偷偷改变命题内容。<strong>也正因为如此，<code>RiemannHypothesisAgain</code> 同样没有证明项</strong>——它只是把百万美元难题又抄了一遍。$\square$</p>
     </div></details>
@@ -554,7 +554,7 @@ end Riemann.Chapter8</code></pre></div>
       <table class="ch1-table"><thead><tr><th>结论</th><th>内容</th><th>证明状态</th></tr></thead><tbody>
         <tr><td>桥的范围</td><td>$\zeta(s)=\sum n^{-s}$ 只在 $\Ree s&gt;1$ 成立</td><td>§8.1 夹逼 + 积分判别完整证明</td></tr>
         <tr><td>函数方程的类型</td><td><code>hs : ∀ n, s ≠ -n</code>、<code>hs' : s ≠ 1</code> 不可省</td><td>§8.2 反证 + 归纳完整证明</td></tr>
-        <tr><td>RH 的陈述</td><td>一行 <code>def</code>，四个前提，结论 $\Ree s=1/2$</td><td>只陈述，未证明</td></tr>
+        <tr><td>RH 的陈述</td><td>一行 <code>def</code>，三个前提，结论 $\Ree s=1/2$</td><td>只陈述，未证明</td></tr>
         <tr><td>一个方向</td><td>$\texttt{RH}\Rightarrow\texttt{RH\_CriticalStrip}$</td><td>§8.4 真证明（norm_num / nlinarith）</td></tr>
         <tr><td>反方向</td><td>需要「$\Ree s=1$ 上无零点」</td><td>如实标出欠着，第四章</td></tr>
         <tr><td>陈述的伦理</td><td><code>def</code> / <code>axiom</code> / <code>sorry</code> 对照</td><td>§8.5 爆炸律完整证明</td></tr>

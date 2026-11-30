@@ -74,9 +74,9 @@
       <tr><td>$\zeta(s)$</td><td>$\sum_{n\ge1} n^{-s}$，$\Ree s&gt;1$</td><td>§1.0</td></tr>
       <tr><td>$\pi(x)$</td><td>不超过 $x$ 的素数个数</td><td>§1.0</td></tr>
       <tr><td>$\Li(x)$</td><td>$\int_2^x \dd t/\log t$</td><td>§1.5</td></tr>
-      <tr><td>$\psi(x)$</td><td>$\sum_{p^k\le x}\log p$</td><td>§1.5</td></tr>
+      <tr><td>$\psi(x)$</td><td>$\sum_{p^k\le x,\,k\ge1}\log p$</td><td>§1.5</td></tr>
       <tr><td>$\theta(x)$</td><td>$\sum_{p\le x}\log p$</td><td>§1.5</td></tr>
-      <tr><td>$\Lambda(n)$</td><td>$\log p$ 若 $n=p^k$，否则 $0$</td><td>§1.5</td></tr>
+      <tr><td>$\Lambda(n)$</td><td>$\log p$ 若 $n=p^k\ (k\ge1)$，否则 $0$</td><td>§1.5</td></tr>
     </tbody></table>
   </div>
 </section>
@@ -137,7 +137,7 @@
       <p><strong>为什么这一步不能省.</strong> 欧拉乘积把"整数 $n$"与"指数组 $(k_p)$"一一对应，靠的正是唯一性；没有它，展开有限乘积时同一个 $n$ 会被数多次。</p>
     </div></details>
 
-    <div class="ch1-note"><strong>推论.</strong> 对 $\sigma&gt;1$，每个 $n\ge1$ 唯一对应一个有限支撑的指数函数 $(e_p)_{p}$，$n=\prod p^{e_p}$。这就是 §1.3 有限乘积展开的字典。</div>
+    <div class="ch1-note"><strong>推论.</strong> 每个 $n\ge1$ 唯一对应一个有限支撑的指数函数 $(e_p)_{p}$（$e_p\ge0$），$n=\prod_p p^{e_p}$。这就是 §1.3 有限乘积展开的字典。</div>
   </div>
 </section>
 
@@ -155,7 +155,7 @@
       <div class="math display" data-tex="\sum_{n=2}^{\infty}n^{-\sigma}\le\int_1^{\infty}x^{-\sigma}\dd x=\frac1{\sigma-1},\qquad \zeta(\sigma)\le 1+\frac1{\sigma-1}&lt;\infty."></div>
       <p>同理 $\sum_{n&gt;N}n^{-\sigma}\le\int_N^\infty x^{-\sigma}\dd x=N^{1-\sigma}/(\sigma-1)\to0$，这是后面尾项估计要用的形式。</p>
       <p><em>复数情形.</em> $\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}$，而 $\sum n^{-(1+\delta)}&lt;\infty$。由 Weierstrass M-判别法，级数在 $\sigma\ge1+\delta$ 上一致绝对收敛；由 Weierstrass 定理（一致收敛的全纯函数项级数可逐项求导），$\zeta$ 在该半平面全纯。$\square$</p>
-      <p>注意 $\sigma=1$ 处调和级数发散，所以 $\sigma&gt;1$ 是 Dirichlet 级数的<strong>收敛横坐标</strong>；第二章会用 $\Gamma$ 与 theta 函数把它延拓到整个复平面。</p>
+      <p>注意 $\sigma=1$ 处调和级数发散，所以 $\sigma=1$ 是该 Dirichlet 级数的<strong>收敛横坐标</strong>（$\sigma&gt;1$ 是其<strong>收敛半平面</strong>）；第二章会用 $\Gamma$ 与 theta 函数把它延拓到整个复平面。</p>
     </div></details>
   </div>
 </section>
@@ -170,7 +170,7 @@
     <div class="math display" data-tex="\prod_{p\in P}\sum_{k=0}^{\infty}p^{-ks}=\sum_{n\in\langle P\rangle}n^{-s}."></div>
     <details class="ch1-proof" open><summary>展开完整证明（含重排合法性）</summary><div class="ch1-proof-body">
       <p><em>第一步：两个绝对收敛级数可以相乘.</em> 若 $\sum_i a_i$、$\sum_j b_j$ 绝对收敛，则
-      $\big(\sum_i a_i\big)\big(\sum_j b_j\big)=\sum_{i,j}a_ia_j$，因为二重级数 $\sum_{i,j}\abs{a_ib_j}=\big(\sum\abs{a_i}\big)\big(\sum\abs{b_j}\big)&lt;\infty$，由 Tonelli/Fubini 可任意重排。对有限多个因子反复使用即可。</p>
+      $\big(\sum_i a_i\big)\big(\sum_j b_j\big)=\sum_{i,j}a_ib_j$，因为二重级数 $\sum_{i,j}\abs{a_ib_j}=\big(\sum\abs{a_i}\big)\big(\sum\abs{b_j}\big)&lt;\infty$，由 Tonelli/Fubini 可任意重排。对有限多个因子反复使用即可。</p>
       <p><em>第二步：把选择翻译成整数.</em> 展开左边时，每一项来自为每个 $p\in P$ 选一个指数 $k_p\ge0$，贡献 $\prod_{p\in P}p^{-k_ps}=\big(\prod_{p\in P}p^{k_p}\big)^{-s}$。由算术基本定理（定理 1.3），映射 $(k_p)_{p\in P}\mapsto n=\prod p^{k_p}$ 是到 $\langle P\rangle$ 的<strong>双射</strong>。故所有项恰好是 $\{n^{-s}:n\in\langle P\rangle\}$，各出现一次。$\square$</p>
       <p>注意这里 $P$ <strong>必须有限</strong>：无限多个无穷级数相乘的重排需要额外论证，正是主定理要解决的。</p>
     </div></details>
@@ -182,7 +182,7 @@
       <div class="math display" data-tex="\Pi_N(s):=\prod_{p\le N}\left(1-p^{-s}\right)^{-1}=\sum_{n\in\langle P_N\rangle}n^{-s}."></div>
       <p><strong>第 2 步（夹逼）.</strong> 若 $n\le N$，则 $n$ 的每个素因子 $\le n\le N$，故 $n\in\langle P_N\rangle$。于是 $\sum_{n\le N}n^{-s}$ 是 $\Pi_N(s)$ 右端的一部分，且</p>
       <div class="math display" data-tex="\abs{\Pi_N(s)}\le\sum_{n\in\langle P_N\rangle}n^{-\sigma}\le\zeta(\sigma)."></div>
-      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些"含某个 $&gt;N$ 的素因子"或"$&gt;N$"的 $n$；无论如何 $n&gt;N$。故</p>
+      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些「所有素因子都 $\le N$，但本身 $&gt;N$」的整数 $n\in\langle P_N\rangle$（顺便一提，$\zeta(s)-\Pi_N(s)$ 才来自「含某个 $&gt;N$ 的素因子」的 $n$）；无论如何这些项都满足 $n&gt;N$。故</p>
       <div class="math display" data-tex="\left|\Pi_N(s)-\sum_{n\le N}n^{-s}\right|\le\sum_{n&gt;N}n^{-\sigma}\le\frac{N^{1-\sigma}}{\sigma-1}\xrightarrow[N\to\infty]{}0."></div>
       <p>而 $\sum_{n\le N}n^{-s}\to\zeta(s)$，故 $\Pi_N(s)\to\zeta(s)$。</p>
       <p><strong>乘积绝对收敛.</strong> $\sum_p\abs{p^{-s}}=\sum_p p^{-\sigma}\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$，故 $\prod(1-p^{-s})^{-1}$ 绝对收敛（等价地 $\sum_p\abs{(1-p^{-s})^{-1}-1}&lt;\infty$）。$\blacksquare$</p>
@@ -198,7 +198,7 @@
     <div class="ch1-note warn"><strong>三个常见误区.</strong>
       <br>① 不能把 $s=1$ 代进去：此时 $\prod(1-1/p)^{-1}$ 与调和级数一起发散；这正是 $\zeta$ 的极点。
       <br>② 不能把"有限乘积展开"直接对无限 $P$ 使用——重排合法性来自绝对收敛 + 尾项估计，不是自动的。
-      <br>③ $\prod_p(1-p^{-s})^{-1}$ <strong>只在</strong> $\sigma&gt;1$ 时收敛（且此时为绝对收敛）；第二章的解析延拓给出的是同一个函数在更大区域上的值。</div>
+      <br>③ $\prod_p(1-p^{-s})^{-1}$ <strong>只在</strong> $\sigma&gt;1$ 时<strong>绝对</strong>收敛（在直线 $\sigma=1,\ s\ne1$ 上它其实条件收敛到 $\zeta(s)$，但不能用本章的绝对收敛重排来证明）；第二章的解析延拓给出的是同一个函数在更大区域上的值。</div>
   </div>
 
   <h3 class="ch1-subhead">动手实验 A · 有限欧拉乘积的收敛</h3>
@@ -279,7 +279,7 @@
   <div class="ch1-head"><p class="ch1-kicker">§1.5</p><h2 id="s5">素数有多密：$\pi(x)$、Chebyshev 与 Bertrand</h2><p class="ch1-deck">从"无穷多"到"大约 $x/\log x$"，给出 Chebyshev 与 Bertrand 的完整推导。</p></div>
   <div class="ch1-prose">
     <p><strong>定义.</strong> $\pi(x)=\bigl|\{p\le x\}\bigr|$；$\Li(x)=\int_2^x \dd t/\log t$；</p>
-    <div class="math display" data-tex="\theta(x)=\sum_{p\le x}\log p,\qquad \psi(x)=\sum_{p^k\le x}\log p,\qquad \Lambda(n)=\begin{cases}\log p&amp;n=p^k\\0&amp;\text{否则}\end{cases}."></div>
+    <div class="math display" data-tex="\theta(x)=\sum_{p\le x}\log p,\qquad \psi(x)=\sum_{p^k\le x,\,k\ge1}\log p,\qquad \Lambda(n)=\begin{cases}\log p&amp;n=p^k\ (k\ge1)\\0&amp;\text{否则}\end{cases}."></div>
     <p>于是 $\psi(x)=\sum_{n\le x}\Lambda(n)$，且 $\psi(x)=\theta(x)+\theta(x^{1/2})+\theta(x^{1/3})+\cdots$（有限和，因为 $x^{1/k}&lt;2$ 时 $\theta=0$）。</p>
 
     <h3>引理 1.7（$\log n$ 的素因子分解）</h3>
@@ -306,7 +306,7 @@
       <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> $\log(N!)=N\log N-N+\bigO(\log N)$，故</p>
       <div class="math display" data-tex="T(x)=x\log x-x+\bigO(\log x),\quad A(x)=x\log x-2\cdot\frac x2\log\frac x2+\bigO(\log x)=x\log 2+\bigO(\log x)."></div>
       <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步左半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。把 $x,x/2,x/4,\dots$ 的不等式相加（$\psi(x/2^k)=0$ 当 $x/2^k&lt;2$），得</p>
-      <div class="math display" data-tex="\psi(x)\le 2x\log 2+\bigO(\log^2 x)=:C_2 x\quad(\text{大 }x)."></div>
+      <div class="math display" data-tex="\psi(x)\le 2x\log 2+\bigO(\log^2 x)\le C_2 x\quad(\text{例如 }C_2=2,\ \text{对大 }x)."></div>
       <p><strong>第 4 步（$\psi$ 的下界）.</strong> 由第 1 步右半 $\psi(x)\ge A(x)=x\log2+\bigO(\log x)\ge C_1 x$（$C_1=\log2/2$ 对大 $x$ 可行）。故 $\psi(x)\asymp x$。</p>
       <p><strong>第 5 步（转成 $\pi(x)$）.</strong> 一方面 $\theta(x)\le\pi(x)\log x$，且 $\psi(x)=\theta(x)+\bigO(\sqrt x\log x)$，故</p>
       <div class="math display" data-tex="\pi(x)\ge\frac{\theta(x)}{\log x}\ge\frac{\psi(x)-\bigO(\sqrt x\log x)}{\log x}\ge\frac{C_1}{2}\cdot\frac{x}{\log x}."></div>
@@ -325,7 +325,7 @@
       <p><strong>第 2 步（$p$-进赋值）.</strong> 由 Legendre 公式 $\nu_p(N!)=\sum_{j\ge1}\lfloor N/p^j\rfloor$，</p>
       <div class="math display" data-tex="\nu_p(C)=\sum_{j\ge1}\left(\left\lfloor\frac{2n}{p^j}\right\rfloor-2\left\lfloor\frac{n}{p^j}\right\rfloor\right)\le\frac{\log 2n}{\log p},\qquad p^{\nu_p(C)}\le 2n."></div>
       <p>且当 $p&gt;\sqrt{2n}$ 时只有 $j=1$ 项，$\lfloor2n/p\rfloor-2\lfloor n/p\rfloor\in\{0,1\}$，故 $\nu_p(C)\in\{0,1\}$。</p>
-      <p><strong>第 3 步（大素数不出现）.</strong> 若 $\frac{2n}{3}&lt;p\le n$，则 $\lfloor2n/p\rfloor=2$、$\lfloor n/p\rfloor=1$，故 $\nu_p(C)=0$。因此 $C$ 的素因子若 $&gt;\sqrt{2n}$，必 $\le 2n/3$ 或落在 $(n,2n]$。</p>
+      <p><strong>第 3 步（大素数不出现）.</strong> 若 $p&gt;\sqrt{2n}$ 且 $\frac{2n}{3}&lt;p\le n$（对 $n\ge3$，后一条件已自动蕴含 $p&gt;\sqrt{2n}$），则只有 $j=1$ 项，且 $\lfloor2n/p\rfloor=2$、$\lfloor n/p\rfloor=1$，故 $\nu_p(C)=0$。因此 $C$ 的素因子若 $&gt;\sqrt{2n}$，必 $\le 2n/3$ 或落在 $(n,2n]$。</p>
       <p><strong>第 4 步（反设）.</strong> 设 $(n,2n]$ 中无素数。把 $C$ 的素因子分成两类：</p>
       <div class="math display" data-tex="C=\prod_{p\le\sqrt{2n}}p^{\nu_p(C)}\cdot\prod_{\sqrt{2n}&lt;p\le 2n/3}p^{\nu_p(C)}\le (2n)^{\sqrt{2n}}\cdot\prod_{p\le 2n/3}p."></div>
       <p><strong>第 5 步（素数连乘积的界）.</strong> 引理：$\prod_{p\le x}p\le4^x$。证明（归纳）：$\binom{2m+1}{m}\le4^m$，而每个 $m+2\le p\le2m+1$ 的素数恰整除此二项式一次，故 $\prod_{m+2\le p\le2m+1}p\le4^m$；配合归纳假设 $\prod_{p\le m+1}p\le4^{m+1}$ 得 $\prod_{p\le2m+1}p\le4^{2m+1}$，对一般 $x$ 取整即得。</p>
@@ -373,8 +373,8 @@
       <p><strong>特殊情形 $q=4,a=3$（完整初等证明）.</strong> 引理：奇数 $M\equiv3\pmod4$ 必有素因子 $q\equiv3\pmod4$。因为 $M$ 的素因子都是奇数（$\equiv1$ 或 $3$）；若全 $\equiv1$，其乘积也 $\equiv1$，矛盾。反设 $\equiv3\pmod4$ 的素数只有 $q_1,\dots,q_k$；若 $k=0$，则 $3$ 本身已是这样的素数，直接矛盾，故 $k\ge1$。令 $N=4q_1\cdots q_k-1\equiv3\pmod4$，此时 $N\ge11$。由引理，$N$ 有素因子 $q\equiv3\pmod4$；但每个 $q_i\mid 4q_1\cdots q_k$，而 $N=4q_1\cdots q_k-1$，故 $q_i\nmid N$（否则 $q_i\mid1$）。矛盾。$\blacksquare$</p>
       <p><strong>一般情形的证明结构.</strong> 由命题 1.11 取对数，再用命题 1.12 把"落在 $a\bmod q$"筛出来：</p>
       <div class="math display" data-tex="\sum_{p\equiv a\ (q)}\frac1{p^s}=\frac1{\varphi(q)}\sum_{\chi}\overline{\chi(a)}\sum_p\frac{\chi(p)}{p^s}=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\log L(s,\chi)+\bigO(1)."></div>
-      <p>当 $s\to1^+$，主特征 $\chi_0$ 的 $L(s,\chi_0)$ 与 $\zeta(s)$ 一样发散；其余 $\chi\ne\chi_0$ 需要 <strong>$L(1,\chi)\ne0$</strong> 才能保证 $\log L(s,\chi)$ 有界。Dirichlet 用类数公式（二次特征）与 Fourier 分析（复特征）证明了这一点，于是右端 $\to\infty$，从而该等差数列中素数无穷多。</p>
-      <div class="ch1-note warn"><strong>诚实的边界.</strong> $L(1,\chi)\ne0$ 的完整证明需要二次互反律 / 类数公式 / 有限群上的调和分析，超出本章预备知识；第二章之后（解析延拓与函数方程）才具备工具。本章只给出 <strong>$q=4,a=3$ 的完整证明</strong>与一般情形的精确证明结构。</div>
+      <p>当 $s\to1^+$，主特征 $\chi_0$ 的 $L(s,\chi_0)$ 与 $\zeta(s)$ 一样发散；其余 $\chi\ne\chi_0$ 需要 <strong>$L(1,\chi)\ne0$</strong> 才能保证 $\log L(s,\chi)$ 有界。对非实复特征（$\chi\ne\overline\chi$），利用 $\prod_\chi L(s,\chi)\ge1$（$s&gt;1$）以及主特征在 $s=1$ 处仅有一阶极点即可推出 $L(1,\chi)\ne0$（否则 $\chi$ 与 $\overline\chi$ 共同贡献至少二阶零点，导致矛盾）；真正困难的是实（二次）非主特征，Dirichlet 当年用二次互反律与类数公式证出了这一点。于是右端 $\to\infty$，从而该等差数列中素数无穷多。</p>
+      <div class="ch1-note warn"><strong>诚实的边界.</strong> 实非主特征的 $L(1,\chi)\ne0$ 完整证明（无论是 Dirichlet 的类数公式路线，还是 Mertens/Landau 的实变量初等路线，抑或复分析解析延拓路线）篇幅较长且超出本章主线，因此这里只给出 <strong>$q=4,a=3$ 的完整证明</strong>与一般情形的精确证明结构。</div>
     </div></details>
   </div>
 </section>
@@ -386,7 +386,7 @@
     <p><strong>理由二：反演公式需要竖直围道.</strong> 要从 Dirichlet 级数 $\sum a_n n^{-s}$ 恢复系数（从而恢复 $\pi(x)$），需要 Mellin/Perron 反演</p>
     <div class="math display" data-tex="\frac1{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/y)^s}{s}\,\dd s=\begin{cases}1&amp;y&lt;x\\\tfrac12&amp;y=x\\0&amp;y&gt;x\end{cases},\qquad c&gt;1,"></div>
     <p>积分路径是复平面里的竖线 $\Ree s=c$。实数轴上没有"竖线"。</p>
-    <p><strong>理由三：函数方程是复平面对称.</strong> $s\leftrightarrow1-s$ 把右半平面映到左半平面；只有承认复变量，才能把 $\Ree s&lt;0$ 的值与 $\Ree s&gt;1$ 的值联系起来，得到 $\zeta(-2n)=0$ 与 $\zeta(0)=-1/2$。</p>
+    <p><strong>理由三：函数方程是复平面对称.</strong> $s\leftrightarrow1-s$ 把右半平面映到左半平面；只有承认复变量，才能把 $\Ree s&lt;0$ 的值与 $\Ree s&gt;1$ 的值联系起来，得到 $\zeta(-2n)=0$（$n\ge1$）与 $\zeta(0)=-1/2$。</p>
     <div class="ch1-note"><strong>给工程师的类比.</strong> $\zeta(s)$ 是素数序列在对数坐标下的拉普拉斯/Z 变换：$n^{-s}=\exp(-s\log n)$。$s=1$ 的极点决定"直流增益"（$\pi(x)\sim x/\log x$）；零点的实部决定"瞬态衰减速度"（误差项）。黎曼猜想给出 $\psi(x)=x+\bigO(\sqrt x\log^2x)$、$\pi(x)=\Li(x)+\bigO(\sqrt x\log x)$：指数速率是最优的 $\sqrt x$，只带至多多项式对数因子。</div>
   </div>
 </section>
@@ -493,7 +493,7 @@
     <details class="ch1-proof"><summary>习题 1 · 证明 $\sum_{p\le N}1/p\ge\log\log N-\bigO(1)$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 由 $H_N\le\prod_{p\le N}(1-1/p)^{-1}$ 取对数，用 $-\log(1-x)\le x+2x^2$ 与 $\sum 1/p^2&lt;\infty$、$H_N\ge\log N$。见 §1.4 初等版本。</p></div></details>
     <details class="ch1-proof"><summary>习题 2 · 验证 $\prod_{p\in\{2,3\}}(1+1/p+1/p^2)=\sum_{d\mid36}1/d$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> $36=2^2\cdot3^2$，其因子恰为 $2^a3^b$（$0\le a,b\le2$）；展开左边得到 9 项，用唯一分解一一对应。这正是 <code>EulerProduct.lean</code> 中 <code>native_decide</code> 例子的两素数版。</p></div></details>
     <details class="ch1-proof"><summary>习题 3 · 说明为什么 $\zeta(s)\ne0$ 在 $\Ree s&gt;1$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 每个因子 $(1-p^{-s})^{-1}\ne0$，且乘积绝对收敛；对部分积取对数，$\sum_p -\log(1-p^{-s})$ 绝对收敛，故极限 $\ne0$。见 §1.3 推论 (a)。</p></div></details>
-    <details class="ch1-proof"><summary>习题 4 · 由 Bertrand 定理推出 $p_{n+1}&lt;2p_n$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 取 $n=p_n$，Bertrand 给出素数 $p\in(p_n,2p_n]$；因 $p&gt;p_n$ 且 $p_n$ 是第 $n$ 个素数，必有 $p\ge p_{n+1}$，故 $p_{n+1}\le p\le2p_n$。</p></div></details>
+    <details class="ch1-proof"><summary>习题 4 · 由 Bertrand 定理推出 $p_{n+1}&lt;2p_n$</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 取 $m=p_n$，Bertrand 给出素数 $p\in(p_n,2p_n]$；因 $p&gt;p_n$ 且 $p_n$ 是第 $n$ 个素数，必有 $p\ge p_{n+1}$；又 $2p_n$ 是大于 $2$ 的偶数，不是素数，故 $p&lt;2p_n$，从而 $p_{n+1}\le p&lt;2p_n$。</p></div></details>
     <details class="ch1-proof"><summary>习题 5 · 为什么 $4k+1$ 的 Euclid 式证明不能照抄 $4k+3$？</summary><div class="ch1-proof-body"><p><strong>提示.</strong> 因为 $3\cdot3\equiv1\pmod4$：两个 $\equiv3$ 的素因子乘积可以 $\equiv1$，所以 $4Q+1$ 的素因子未必 $\equiv1$。正确做法用 $N=(2Q)^2+1$：$x^2+1$ 的奇素因子必 $\equiv1\pmod4$（$-1$ 是模 $q$ 的二次剩余）。</p></div></details>
   </section>
 </section>

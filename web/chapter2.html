@@ -257,7 +257,7 @@
     <h3>定理 2.4（$\xi$ 的性质，完整证明）</h3>
     <p>(i) $\xi$ 是整函数（处处有定义、可导）；(ii) $\xi(s)=\xi(1-s)$；(iii) $\xi$ 的零点恰好是 $\zeta$ 的非平凡零点。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p><strong>(i) 整函数.</strong> 上式右端只剩「常数 + $\int_1^\infty(\cdots)\psi(t)\dd t$」。积分上限 $\infty$ 处 $\psi(t)$ 指数衰减，被积函数中的 $t^{s/2-1}$ 虽随 $s$ 变化，但对<strong>任意固定</strong>的 $s$ 都只是 $t$ 的一个幂，指数衰减仍然压得住；积分下限是 $1$ 不是 $0$，所以没有 $t\to0$ 的麻烦。因此该积分对所有 $s\in\C$ 收敛，且可对 $s$ 求导（在紧集上一致收敛，<span class="ch1-tag">可跳过</span>）。故 $\xi$ 处处解析。<span class="ch1-tag">可跳过</span> 的严格化：把 $t^{s/2-1}$ 写成 $\ee^{(s/2-1)\log t}$，用 $\bigabs{\ee^{z\log t}}\le t^{\Ree z/2-1}$ 控制，再用支配收敛；思路与高数里「含参变量积分求导」完全一样。</p>
+      <p><strong>(i) 整函数.</strong> 上式右端只剩「常数 + $\int_1^\infty(\cdots)\psi(t)\dd t$」。积分上限 $\infty$ 处 $\psi(t)$ 指数衰减，被积函数中的 $t^{s/2-1}$ 虽随 $s$ 变化，但对<strong>任意固定</strong>的 $s$ 都只是 $t$ 的一个幂，指数衰减仍然压得住；积分下限是 $1$ 不是 $0$，所以没有 $t\to0$ 的麻烦。因此该积分对所有 $s\in\C$ 收敛，且可对 $s$ 求导（在紧集上一致收敛，<span class="ch1-tag">可跳过</span>）。故 $\xi$ 处处解析。<span class="ch1-tag">可跳过</span> 的严格化：把 $t^{s/2-1}$ 写成 $\ee^{(s/2-1)\log t}$，用 $\bigabs{\ee^{(s/2-1)\log t}}=t^{\Ree s/2-1}$ 控制，再用支配收敛；思路与高数里「含参变量积分求导」完全一样。</p>
       <p><strong>(ii) 对称性.</strong> 由定理 2.3 的 $\Lambda_0(s)=\Lambda_0(1-s)$，以及 $s(s-1)=(1-s)((1-s)-1)$（展开：$s^2-s$ 与 $(1-s)(-s)=s^2-s$，相等）：</p>
       <div class="math display" data-tex="\xi(1-s)=\tfrac12(1-s)(-s)\Lambda_0(1-s)=\tfrac12 s(s-1)\Lambda_0(s)=\xi(s).\qquad\square"></div>
       <p><strong>(iii) 零点.</strong> 把 $\xi=\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 逐因子看：
@@ -306,7 +306,7 @@
     <table class="ch1-table"><thead><tr><th>本章数学</th><th>Lean / mathlib</th><th>状态</th></tr></thead><tbody>
       <tr><td>$\zeta$ 已延拓到 $\C$</td><td><code>riemannZeta : ℂ → ℂ</code></td><td>mathlib 定义</td></tr>
       <tr><td>$\Ree s&gt;1$ 时等于欧拉级数</td><td><code>zeta_eq_tsum_one_div_nat_cpow</code></td><td>mathlib 已证</td></tr>
-      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$</td><td><code>completedRiemannZeta₀_one_sub</code></td><td>mathlib 已证</td></tr>
+      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$</td><td><code>completedRiemannZeta_one_sub</code>（以及去极点整函数版的 <code>completedRiemannZeta₀_one_sub</code>）</td><td>mathlib 已证</td></tr>
       <tr><td>函数方程的课本形式</td><td><code>riemannZeta_one_sub</code></td><td>mathlib 已证（带附加条件）</td></tr>
       <tr><td>平凡零点 $\zeta(-2(n+1))=0$</td><td><code>riemannZeta_neg_two_mul_nat_add_one</code></td><td>mathlib 已证</td></tr>
       <tr><td>$s\mapsto1-s$ 是对合</td><td><code>one_sub_one_sub</code>（本文件）</td><td>本文件证明（<code>ring</code>）</td></tr>

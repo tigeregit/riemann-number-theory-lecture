@@ -242,7 +242,7 @@
       <div class="math display" data-tex="\Bigl(1+\frac12\Bigr)\Bigl(1+\frac13\Bigr)\Bigl(1+\frac15\Bigr)=\frac32\cdot\frac43\cdot\frac65=\frac{12}{5}."></div>
       <p>右边（通分到 $30$）：</p>
       <div class="math display" data-tex="1+\frac12+\frac13+\frac15+\frac16+\frac1{10}+\frac1{15}+\frac1{30}=\frac{30+15+10+6+5+3+2+1}{30}=\frac{72}{30}=\frac{12}{5}."></div>
-      <p>两边相等。代码里 <code>native_decide</code> 让内核把这两串有理数直接算出来比对，不需要人写这八行通分。<strong>跳过 <code>native_decide</code> 的实现细节不影响主线</strong>，主线是「展开乘积 = 对因子求和」这个有限缩影，它正是第一章欧拉乘积的胚胎。$\square$</p>
+      <p>两边相等。代码里 <code>native_decide</code> 把这两串有理数编译成本地代码直接算出来比对（绕过内核归约，信任编译器），不需要人写这八行通分。<strong>跳过 <code>native_decide</code> 的实现细节不影响主线</strong>，主线是「展开乘积 = 对因子求和」这个有限缩影，它正是第一章欧拉乘积的胚胎。$\square$</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>一个必须记住的语法细节.</strong> mathlib v4.36 里大算子用<strong>成员关系</strong>绑定：<code>∑ k ∈ Finset.range n, f k</code> 与 <code>∏ p ∈ P, g p</code>。旧教程常见的 <code>∑ k in s, ...</code> 在本版本<strong>不能</strong>解析。同理 <code>atTop</code>、<code>π</code>、<code>μ</code>、<code>ζ</code>、<code>~[atTop]</code> 分别需要 <code>open Filter</code>、<code>open scoped Nat.Prime</code>、<code>open scoped ArithmeticFunction.Moebius</code>、<code>open scoped zeta</code>、<code>open Asymptotics</code>。忘记开 scope 是初学者最常见的报错来源；§7.5 会把这些坑列成表。</p></div>
   </div>
@@ -304,7 +304,7 @@ example {f g : ℕ → ℤ} :
       <p>逐个说明：$\mu(2)=\mu(3)=-1$（素数）；$\mu(4)=0$（$2^2\mid4$）；$\mu(6)=\mu(2)\mu(3)=(-1)(-1)=1$（积性，且不含平方因子）；$\mu(12)=0$（$2^2\mid12$）。</p>
       <p><strong>第 3 步（相加）.</strong></p>
       <div class="math display" data-tex="\sum_{d\mid12}\mu(d)=1+(-1)+(-1)+0+1+0=0."></div>
-      <p>与 $\mu*\mathbf{1}=\varepsilon$ 在 $12&gt;1$ 时给出 $0$ 一致。代码里把 <code>sorry</code> 换成 <code>by native_decide</code> 即可让内核逐个算这些 $\mu$ 值；<strong>跳过 <code>native_decide</code> 的实现不影响主线</strong>，主线是上面三步的逐项验算。$\square$</p>
+      <p>与 $\mu*\mathbf{1}=\varepsilon$ 在 $12&gt;1$ 时给出 $0$ 一致。代码里把 <code>sorry</code> 换成 <code>by native_decide</code> 即可用编译后的本地代码逐个算这些 $\mu$ 值（若要由内核直接归约，可用 <code>by decide</code>）；<strong>跳过 <code>native_decide</code> 的实现不影响主线</strong>，主线是上面三步的逐项验算。$\square$</p>
     </div></details>
   </div>
 </section>
@@ -335,16 +335,16 @@ example {f g : ℕ → ℤ} :
         ⟨Nat.two_le_of_mem_primesLE hp, Nat.le_of_mem_primesLE hp⟩)
     _ ≤ n := by simp</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\pi(n)\le n$（card 比较 + 夹逼）</summary><div class="ch1-proof-body">
-      <p><strong>要证.</strong> $\pi(n)\le n$。直观：不超过 $n$ 的素数都是 $2,3,\dots,n$ 里的数，一共最多 $n-1&lt;n$ 个。下面把它写成逐步可查的不等式链。</p>
+      <p><strong>要证.</strong> $\pi(n)\le n$。直观：不超过 $n$ 的素数都是 $2,3,\dots,n$ 里的数，当 $n\ge1$ 时一共最多 $n-1&lt;n$ 个（$n=0$ 时两边都是 $0$）。下面把它写成逐步可查的不等式链。</p>
       <p><strong>第 1 步（把 $\pi$ 换成集合的基数）.</strong> 库定理 <code>Nat.primesLE_card_eq_primeCounting</code> 说 $\pi(n)=(\text{primesLE }n).\text{card}$，其中 <code>primesLE n</code> 是「不超过 $n$ 的素数」这个有限集。<code>rw [← ...]</code> 把目标里的 $\pi(n)$ 换成 <code>card</code>。</p>
       <div class="math display" data-tex="\pi(n)=\bigl|\{\,p\le n:\ p\ \text{素数}\,\}\bigr|=(\mathrm{primesLE}\ n).\mathrm{card}."></div>
       <p><strong>第 2 步（集合包含）.</strong> 每个 $p\in\mathrm{primesLE}\ n$ 满足 $2\le p$（素数至少为 $2$，库定理 <code>Nat.two_le_of_mem_primesLE</code>）与 $p\le n$（<code>Nat.le_of_mem_primesLE</code>），即 $p\in\{2,3,\dots,n\}=\mathrm{Icc}\ 2\ n$。于是</p>
       <div class="math display" data-tex="\mathrm{primesLE}\ n\ \subseteq\ \mathrm{Icc}\ 2\ n=\{2,3,\dots,n\}."></div>
       <p><strong>第 3 步（基数单调）.</strong> 有限集包含关系下基数不减（<code>Finset.card_le_card</code>）：</p>
-      <div class="math display" data-tex="(\mathrm{primesLE}\ n).\mathrm{card}\ \le\ (\mathrm{Icc}\ 2\ n).\mathrm{card}=n-1."></div>
-      <p>这里 $(\mathrm{Icc}\ 2\ n).\mathrm{card}=n-1$ 是「从 $2$ 数到 $n$ 共 $n-1$ 个整数」，<code>simp</code> 直接算掉。</p>
-      <p><strong>第 4 步（夹逼到 $n$）.</strong> $n-1\le n$，与第 1、3 步连起来：</p>
-      <div class="math display" data-tex="\pi(n)=(\mathrm{primesLE}\ n).\mathrm{card}\le n-1\le n."></div>
+      <div class="math display" data-tex="(\mathrm{primesLE}\ n).\mathrm{card}\ \le\ (\mathrm{Icc}\ 2\ n).\mathrm{card}=\max(0,n-1)."></div>
+      <p>这里 $(\mathrm{Icc}\ 2\ n).\mathrm{card}=\max(0,n-1)$ 是「从 $2$ 数到 $n$ 的整数个数」（在 Lean 的自然数 <code>ℕ</code> 截断减法下直接写作 $n-1$，其中 $0-1=0$），<code>simp</code> 直接算掉。</p>
+      <p><strong>第 4 步（夹逼到 $n$）.</strong> $\max(0,n-1)\le n$，与第 1、3 步连起来：</p>
+      <div class="math display" data-tex="\pi(n)=(\mathrm{primesLE}\ n).\mathrm{card}\le \max(0,n-1)\le n."></div>
       <p>用的是<strong>夹逼 / 传递性</strong>（$\le$ 的传递）。证毕 $\square$。整条链只用了集合包含、基数定义、以及 $2\le p\le n$ 这两个由素数定义直接给出的不等式。</p>
     </div></details>
     <h3>素数定理：只「陈述」，不假装证明</h3>
@@ -363,7 +363,7 @@ example : (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop]
       <p><strong>第 2 步（看清两个函数）.</strong> 左边 $f(x)=(\pi\lfloor x\rfloor_+ : \R)$：先把实数 $x$ 下取整成自然数 $\lfloor x\rfloor_+$，数出不超过它的素数个数，再强制转成实数；右边 $g(x)=x/\log x$。</p>
       <div class="math display" data-tex="f(x)=\bigl(\pi\lfloor x\rfloor_+:\R\bigr),\qquad g(x)=\frac{x}{\log x}."></div>
       <p><strong>第 3 步（为什么用下取整）.</strong> $\pi$ 只定义在自然数上，而渐近等价要沿实数 $x\to\infty$ 取极限，于是用 $\lfloor x\rfloor_+$ 把实数「接」到自然数。$x$ 每跨过一个整数，$\pi\lfloor x\rfloor_+$ 才跳一次，是阶梯函数；这不影响 $x\to\infty$ 时的比值极限（夹在相邻整数之间，差一个 $\bigO(1)$）。</p>
-      <p><strong>第 4 步（$\sim$ 比「差趋于 $0$」强）.</strong> 注意 $f\sim g$ 要求<strong>比值</strong>趋于 $1$，不是差 $f-g\to0$；事实上 $\pi(x)-x/\log x$ 通常是发散的。举一个可验算的例子：</p>
+      <p><strong>第 4 步（当 $g\to\infty$ 时，$\sim$ 比「差趋于 $0$」弱）.</strong> 注意 $f\sim g$ 只要求<strong>比值</strong>趋于 $1$（相对误差趋于 $0$），不要求差 $f-g\to0$；事实上 $\pi(x)-x/\log x$ 通常是发散的。举一个可验算的例子：</p>
       <div class="math display" data-tex="\frac{x/\log x + c}{x/\log x}=1+\frac{c\log x}{x}\longrightarrow 1,\quad\text{但差}=c\not\to0."></div>
       <p>用的是<strong>极限的商法则</strong>与 $\frac{\log x}{x}\to0$（高数里的标准极限）。$\square$</p>
       <p>把这几步合起来，<code>~[atTop]</code> 这串符号就被翻译成了高数里学过的 $\varepsilon$–$X$ 语言。<strong>跳过滤子 / 拓扑 / Tauberian 定理 <span class="ch1-tag">可跳过</span> 的严格定义，不影响本章主线</strong>：主线只是「把第一编的素数定理写成类型正确的 <code>example</code>」。</p>
@@ -436,7 +436,7 @@ example : (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop]
   </div>
   <div class="ch1-prose">
     <h3>逐句讲解（完整代码块）</h3>
-    <p><strong>第一段：三条引用.</strong> <code>geom_sum_mul</code> 直接引用本项目 <code>EulerProduct.lean</code> 的结果；<code>primeCounting_le_self</code> 引用 <code>PrimeCounting.lean</code>；<code>π 100 = 25</code> 让内核算掉。它们的状态是「引用」，不是「重新证明」，本章前面已经把被引用的证明逐步展开过了。</p>
+    <p><strong>第一段：三条引用.</strong> <code>geom_sum_mul</code> 直接引用本项目 <code>EulerProduct.lean</code> 的结果；<code>primeCounting_le_self</code> 引用 <code>PrimeCounting.lean</code>；<code>π 100 = 25</code> 用 <code>native_decide</code> 编译求值验证。它们的状态是「引用」，不是「重新证明」，本章前面已经把被引用的证明逐步展开过了。</p>
     <div class="ch1-code"><pre><code>theorem geom_sum_mul (x : ℚ) (n : ℕ) :
     (∑ k ∈ Finset.range n, x ^ k) * (1 - x) = 1 - x ^ n :=
   Riemann.geom_sum_mul x n

@@ -356,7 +356,7 @@
     <p>再定义 Hardy 的 $Z$ 函数与主和公式（$R(t)$ 是余项）：</p>
     <div class="math display" data-tex="\boxed{\;Z(t)=\ee^{\iu\vartheta(t)}\,\zeta\!\left(\tfrac12+\iu t\right)\in\R\;}."></div>
     <div class="math display" data-tex="Z(t)=2\sum_{n=1}^{N}\frac{\cos\!\bigl(\vartheta(t)-t\log n\bigr)}{\sqrt n}+R(t),\qquad N=\left\lfloor\sqrt{\frac{t}{2\pi}}\right\rfloor."></div>
-    <p>余项 $R(t)$ 有 $t^{-1/2}$ 幂次的渐近展开（Riemann--Siegel 公式）：每一项都是 $t^{-1/2}$ 的幂乘一个已知系数，项数有限时误差可控。推导主和要用 <strong>Perron / Mellin 反演</strong> 与鞍点法（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比由特征函数反求分布），<strong>完整推导超出本讲义范围，我们如实标出</strong>；但主和的「形状」可以只用共轭与欧拉公式推出来，下面两个证明就是干这个的。实验里画的那条曲线，正是上面这个有限和。</p>
+    <p>余项 $R(t)$ 有 $t^{-1/4}$ 领头、步长为 $t^{-1/2}$ 的渐近展开（Riemann--Siegel 公式）：形如 $(-1)^{N-1}\bigl(\tfrac{t}{2\pi}\bigr)^{-1/4}\sum_{k\ge0}C_k(p)\bigl(\tfrac{t}{2\pi}\bigr)^{-k/2}$（其中 $p=\sqrt{t/(2\pi)}-N$ 为小数部分），取有限项时误差可控。推导主和要用 <strong>Perron / Mellin 反演</strong> 与鞍点法（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比由特征函数反求分布），<strong>完整推导超出本讲义范围，我们如实标出</strong>；但主和的「形状」可以只用共轭与欧拉公式推出来，下面两个证明就是干这个的。实验里画的那条曲线，正是上面这个有限和。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$Z(t)$ 是实值函数（只用共轭 + 函数方程）</summary><div class="ch1-proof-body">
       <p><strong>第 1 步（$\zeta$ 的共轭对称，逐项取共轭）.</strong> 对 $\Ree s&gt;1$，$\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$，故 $\overline{\zeta(s)}=\zeta(\bar s)$；由解析延拓（<span class="ch1-tag">可跳过</span>，跳过不影响主线，这一步只承认「等式两边延拓后仍相等」）它对全平面成立。</p>
       <p><strong>第 2 步（$\Gamma$ 与 $\pi^{-s/2}$ 的共轭）.</strong> $\Gamma(s)=\int_0^\infty\ee^{-t}t^{s-1}\dd t$，把被积函数取共轭并换元（实轴上 $\bar t=t$）得 $\overline{\Gamma(s)}=\Gamma(\bar s)$；同理 $\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$。于是对完成的 $\zeta$</p>
@@ -400,7 +400,7 @@
   <h3 class="ch1-subhead">动手实验 · 用 $Z(t)$ 的变号数零点</h3>
   <div class="ch1-lab" data-lab="rs-Z" aria-labelledby="labZ5">
     <h4 id="labZ5">拖动 $t_0$，数一数窗口里 $Z(t)$ 穿过横轴几次</h4>
-    <p class="ch1-labnote">曲线画的是 Riemann--Siegel 主和 $2\sum_{n\le N}\cos(\vartheta(t)-t\log n)/\sqrt n$；每一次变号（红点）按上面的介值定理都对应临界线 $\Ree s=\tfrac12$ 上的一个零点。主和项数 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 随高度单调不减，这正是 §5.10 里 <code>sqrt_mono</code> 那一行 Lean 说的话。</p>
+    <p class="ch1-labnote">曲线画的是 Riemann--Siegel 主和 $2\sum_{n\le N}\cos(\vartheta(t)-t\log n)/\sqrt n$（不含余项 $R(t)$）；完整的 $Z(t)$ 的变号按上面的介值定理才严格对应临界线 $\Ree s=\tfrac12$ 上的一个零点，而纯主和在跳点 $t=2\pi k^2$ 不连续且小 $t$ 时受余项影响，这里的红点仅作直观示意（见上文注记与习题 4）。主和项数 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 随高度单调不减，这正是 §5.10 里 <code>sqrt_mono</code> 那一行 Lean 说的话。</p>
   </div>
 </section>
 
@@ -458,7 +458,7 @@
       <tr><td>主和 $2\sum_{n\le N}\cos(\vartheta-t\log n)/\sqrt n$</td><td><code>Z_main t</code></td><td>本文件定义（有限和）</td></tr>
       <tr><td>主和是实数（§5.7 的 $Z(t)\in\R$ 的可计算版）</td><td><code>Z_main_is_real</code></td><td>本文件证明（<code>rfl</code>）</td></tr>
       <tr><td>$\zeta$ 已延拓到 $\C$</td><td><code>riemannZeta : ℂ → ℂ</code></td><td>mathlib 定义</td></tr>
-      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$（§5.4、§5.7）</td><td><code>completedRiemannZeta₀_one_sub</code></td><td>mathlib 已证</td></tr>
+      <tr><td>$\Lambda_0(s)=\Lambda_0(1-s)$（§5.4、§5.7）</td><td><code>completedRiemannZeta_one_sub</code>（及去极点整函数版的 <code>completedRiemannZeta₀_one_sub</code>）</td><td>mathlib 已证</td></tr>
       <tr><td>课本形式函数方程</td><td><code>riemannZeta_one_sub</code> / <code>FunctionalEquationHolds</code></td><td>mathlib 已证（第二章引用）</td></tr>
       <tr><td>黎曼猜想</td><td><code>RiemannHypothesis : Prop</code></td><td><strong>只陈述，未证明</strong></td></tr>
       <tr><td>余项 $R(t)$ 与 $\zeta$ 本身的渐近展开</td><td>不形式化</td><td><strong>明确标注边界</strong></td></tr>
@@ -493,8 +493,8 @@ theorem Z_main_is_real (t : ℝ) : Z_main t = Z_main t := rfl</code></pre></div>
 
 example (s : ℂ) : completedRiemannZeta₀ (1 - s) = completedRiemannZeta₀ s :=
   completedRiemannZeta₀_one_sub s</code></pre></div>
-    <p>这就是 §5.4 第 6 步与 §5.7 第 3 步用到的 $\Lambda_0(s)=\Lambda_0(1-s)$；<code>completedRiemannZeta₀</code> 是「完成的 $\zeta$」（差一个 $s(s-1)$ 因子），以库定理形式存在，一行 <code>exact</code> 引用即可。<code>#check</code> 只打印类型、不证明任何东西——把它说成「我们证了」是形式化里最容易犯的不诚实。</p>
-    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的解析延拓、Hadamard 乘积、Riemann--Siegel 余项 $R(t)$ 与黎曼猜想都<strong>没有</strong>在本项目 Lean 文件里重新证明：前两者 mathlib 以别的方式构造并证明，第三者留在纸面，猜想只陈述。项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理，全章没有 <code>sorry</code>、没有 <code>axiom</code>。</p></div>
+    <p>这对应 §5.4 第 6 步与 §5.7 第 3 步的函数方程对称性：在 mathlib 中，<code>completedRiemannZeta</code> 对应 $\Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$（对应定理 <code>completedRiemannZeta_one_sub</code>），而 <code>completedRiemannZeta₀</code> 是<strong>加性</strong>去掉 $s=0,1$ 极点后的整函数 $\Lambda(s)-\frac{1}{s(s-1)}$（乘上 $\frac12 s(s-1)$ 的版本才是 $\xi(s)$），两者均以库定理形式存在，一行即可引用。<code>#check</code> 只打印类型、不证明任何东西——把它说成「我们证了」是形式化里最容易犯的不诚实。</p>
+    <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的解析延拓、Hadamard 乘积、Riemann--Siegel 余项 $R(t)$ 与黎曼猜想都<strong>没有</strong>在本项目 Lean 文件里重新证明：其中解析延拓在 mathlib 中已通过 Hurwitz zeta 构造并证明，Hadamard 乘积与余项 $R(t)$ 留在纸面，猜想只陈述。项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理，全章没有 <code>sorry</code>、没有 <code>axiom</code>。</p></div>
     <h3 class="ch1-subhead">源码（切换标签）</h3>
   </div>
   <div class="ch1-tabs" data-lean="ch5,zeta,ch2" aria-label="本章 Lean 源码"></div>

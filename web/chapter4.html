@@ -125,13 +125,15 @@
       <p>又 $\zeta(0)=-1/2\ne0$（第二章），故 $\zeta'(0)/\zeta(0)=\log(2\pi)$。$\square$</p>
     </div></details>
     <p>现在回答标题里那句话。若存在零点 $\rho=1+\iu\gamma_0$（$\gamma_0\ne0$），则 $|x^\rho|=\bigl|x^{1+\iu\gamma_0}\bigr|=x\cdot\bigl|\ee^{\iu\gamma_0\log x}\bigr|=x$，于是 $\bigl|x^\rho/\rho\bigr|=x/|\rho|$ 与主项 $x$ <strong>同阶</strong>；$\psi_0(x)=x-\sum_\rho x^\rho/\rho+\cdots$ 里这一项不会随 $x\to\infty$ 变小，$\psi(x)\sim x$ 就不成立。</p>
-    <details class="ch1-proof" open><summary>展开完整证明：若 $\zeta(1+\iu\gamma_0)=0$ 则 $\psi(x)\sim x$ 不成立</summary><div class="ch1-proof-body">
-      <p>设 $\zeta$ 在 $1+\iu\gamma_0$ 处有 $m\ge1$ 阶零点（$\gamma_0\ne0$）。由显式公式与第 2 步的留数计算，把所有其它零点的影响记作 $R(x)$，可写成</p>
-      <div class="math display" data-tex="\frac{\psi_0(x)}{x}=1-\frac{m}{1+\iu\gamma_0}\,\ee^{\iu\gamma_0\log x}+\frac{R(x)}{x},\qquad \frac{R(x)}{x}\to0\ (x\to\infty)."></div>
-      <p>这里 $\frac{x^\rho}{\rho x}=\frac{x^{\iu\gamma_0}}{\rho}=\frac{\ee^{\iu\gamma_0\log x}}{1+\iu\gamma_0}$，用的只是 $x^{\iu\gamma}=\ee^{\iu\gamma\log x}$（指数与对数互逆）；$R(x)/x\to0$ 是因为其余零点成对配、常数与 $-\frac12\log(1-x^{-2})$ 除以 $x$ 后都趋于 $0$。</p>
-      <p><strong>找两列 $x$ 让振荡项取不同的极限.</strong> 取 $x_n=\ee^{2\pi n/|\gamma_0|}$、$y_n=\ee^{(2n+1)\pi/|\gamma_0|}$（$n\to\infty$，都趋于 $\infty$）。则</p>
-      <div class="math display" data-tex="\ee^{\iu\gamma_0\log x_n}=\ee^{2\pi\iu n}=1,\qquad \ee^{\iu\gamma_0\log y_n}=\ee^{(2n+1)\pi\iu}=-1."></div>
-      <p>若 $\psi(x)\sim x$，则 $\psi_0(x)/x\to1$，从而上面两列都应有 $\frac{m}{1+\iu\gamma_0}\ee^{\iu\gamma_0\log x}\to0$（因为 $R(x)/x\to0$）。但第一列给出 $\frac{m}{1+\iu\gamma_0}\cdot1\ne0$，第二列给出 $-\frac{m}{1+\iu\gamma_0}\ne0$，都非零——矛盾。夹逼地说：一个若收敛到 $1$ 的函数，在两列上被迫收敛到 $1\mp\frac{m}{1+\iu\gamma_0}$，不可能。故 $\psi(x)\sim x$ 不成立。$\square$</p>
+    <details class="ch1-proof" open><summary>展开完整证明：若 $\zeta(1+\iu\gamma_0)=0$ 则 $\psi(x)\sim x$ 不成立（Mellin 变换法）</summary><div class="ch1-proof-body">
+      <p><strong>第 1 步（把 $\psi(x)$ 变回 $-\zeta'/\zeta$）.</strong> 对 $\Ree s&gt;1$，由 $-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge1}\Lmb(n)n^{-s}$ 与分部求和（Abel 求和公式，取 $A(x)=\psi(x)$）可得</p>
+      <div class="math display" data-tex="-\frac{\zeta'(s)}{s\,\zeta(s)}=\int_1^{\infty}\psi(x)\,x^{-s-1}\,\dd x\qquad(\Ree s&gt;1)."></div>
+      <p><strong>第 2 步（若 $\psi(x)\sim x$，则沿 $s=\sigma+\iu\gamma_0$ 不会出现 $1/(\sigma-1)$ 极点）.</strong> 设 $\psi(x)=x+r(x)$，其中 $r(x)=o(x)$（对任意 $\eps&gt;0$，存在 $X$ 使 $x\ge X$ 时 $|r(x)|\le\eps x$）。代入积分并拆出 $\int_1^\infty x\cdot x^{-s-1}\dd x=\frac{1}{s-1}$：</p>
+      <div class="math display" data-tex="-\frac{\zeta'(s)}{s\,\zeta(s)}=\frac{1}{s-1}+\int_1^{\infty}r(x)\,x^{-s-1}\,\dd x."></div>
+      <p>固定 $\gamma_0\ne0$，令 $s=\sigma+\iu\gamma_0$ 且 $\sigma\to1^+$。此时 $\frac{1}{s-1}=\frac{1}{(\sigma-1)+\iu\gamma_0}$ 趋于有限值 $\frac{1}{\iu\gamma_0}$，而余项积分在 $[1,X]$ 上有界、在 $[X,\infty)$ 上满足 $\bigl|\int_X^\infty r(x)x^{-s-1}\dd x\bigr|\le\eps\int_X^\infty x^{-\sigma}\dd x\le\frac{\eps}{\sigma-1}$。由于 $\eps&gt;0$ 任意，故</p>
+      <div class="math display" data-tex="(\sigma-1)\left(-\frac{\zeta'(\sigma+\iu\gamma_0)}{(\sigma+\iu\gamma_0)\,\zeta(\sigma+\iu\gamma_0)}\right)\ \longrightarrow\ 0\qquad(\sigma\to1^+)."></div>
+      <p><strong>第 3 步（与 $m\ge1$ 阶零点矛盾）.</strong> 但若 $\zeta$ 在 $1+\iu\gamma_0$ 处有 $m\ge1$ 阶零点，则 $-\frac{\zeta'(s)}{\zeta(s)}\sim-\frac{m}{s-(1+\iu\gamma_0)}=-\frac{m}{\sigma-1}$，乘上 $\frac{\sigma-1}{\sigma+\iu\gamma_0}$ 后趋于 $-\frac{m}{1+\iu\gamma_0}\ne0$——矛盾！故 $\psi(x)\sim x$ 不成立。$\square$</p>
+      <p><em>直观注记.</em> 从显式公式看，一对共轭零点 $1\pm\iu\gamma_0$ 共同贡献实振荡项 $-2m\,\Ree\!\left(\frac{\ee^{\iu\gamma_0\log x}}{1+\iu\gamma_0}\right)$，幅度与主项 $1$ 同阶（不会衰减）；上面用 Mellin 变换绕开了其余无穷多个零点的收敛控制，给出严格反证。</p>
       <p><strong>反方向.</strong> 「$\zeta$ 在 $\Ree s=1$ 上无零点 $\Rightarrow$ $\psi(x)\sim x$」由 <strong>Wiener–Ikehara Tauberian 定理</strong> <span class="ch1-tag">可跳过</span> 给出（类比 Abel 定理的逆命题，需要系数非负这个额外条件）。这一步是本章唯一外借的黑箱，跳过它的证明不影响主线，因为 §4.2 会<strong>完全初等地</strong>证出「$\Ree s=1$ 无零点」本身。合起来就是：素数定理 $\Longleftrightarrow$ $\zeta$ 在 $\Ree s=1$ 上无零点。</p>
     </div></details>
   </div>
@@ -159,7 +161,7 @@
       <p>用<strong>二倍角公式</strong> $\cos2\theta=2\cos^2\theta-1$（由和角公式 $\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$ 取 $\alpha=\beta=\theta$，再用 $\sin^2\theta+\cos^2\theta=1$ 得到）。记 $c=\cos\theta$，代入：</p>
       <div class="math display" data-tex="3+4c+(2c^2-1)=2c^2+4c+2=2(c^2+2c+1)=2(c+1)^2."></div>
       <p>最后一步是<strong>配方</strong>（初等代数）。因为实数的平方非负，$(c+1)^2\ge0$，乘以 $2$ 仍 $\ge0$，故 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$。等号在 $c=-1$ 即 $\theta=\pi+2\pi n$ 时取到，最小值为 $0$。$\square$</p>
-      <p><strong>为什么系数是 $3,4,1$.</strong> 它是 $|1+\ee^{\iu\theta}|^4$ 展开后的实部形状：$(1+\ee^{\iu\theta})^2=1+2\ee^{\iu\theta}+\ee^{2\iu\theta}$，模平方给出 $3+4\cos\theta+\cos2\theta$。选这几个系数，正是为了让结果是一个完全平方、从而非负；换成别的系数就未必。</p>
+      <p><strong>为什么系数是 $3,4,1$.</strong> 它来自 $\tfrac12|1+\ee^{\iu\theta}|^4$ 的展开：$(1+\ee^{\iu\theta})^2=1+2\ee^{\iu\theta}+\ee^{2\iu\theta}$，模平方给出 $6+8\cos\theta+2\cos2\theta=2(3+4\cos\theta+\cos2\theta)$，除以 $2$ 即得 $3+4\cos\theta+\cos2\theta$。选这几个系数，正是为了让结果是一个完全平方、从而非负，且 $\cos\theta$ 的系数 $4$ 严格大于常数项 $3$。</p>
     </div></details>
     <p>于是上一步那个双重求和里每个 $[\cdots]\ge0$，系数 $\frac{p^{-k\sigma}}{k}&gt;0$，所以整个和 $\ge0$。再用 $\Ree\log z=\log|z|$（因为 $\exp(\log z)=z\Rightarrow|\exp(\log z)|=\exp(\Ree\log z)=|z|$），并注意 $3\log|u|=\log|u|^3$，取指数（$\exp$ 单调）得</p>
     <div class="math display" data-tex="\abs{\zeta(\sigma)}^{3}\,\abs{\zeta(\sigma+\iu t)}^{4}\,\abs{\zeta(\sigma+2\iu t)}\ \ge\ 1\qquad(\sigma&gt;1)."></div>
@@ -191,7 +193,7 @@
       <p>用 $\eps$ 语言写清楚：对任意 $\eps&gt;0$，存在 $\sigma$ 足够接近 $1$ 使三因子乘积小于 $\eps$；取 $\eps=\tfrac12$ 就有乘积小于 $\tfrac12$。但第 2 步的结论说它对<strong>所有</strong> $\sigma&gt;1$ 都 $\ge1$，矛盾。故反设不成立：$\zeta(1+\iu t)\ne0$ 对一切 $t\ne0$。$\square$</p>
       <p><strong>逐项核对用了什么.</strong> ① 欧拉乘积 + 对数级数（分配律、逐项求和）；② 欧拉公式与二倍角（三角恒等式）；③ 配方与实数平方非负；④ $\Ree\log z=\log|z|$ 与 $\exp$ 单调；⑤ 积分判别法 + 夹逼；⑥ 可导定义 / 泰勒（高数）；⑦ 连续性局部有界；⑧ 阶相乘取极限 + 反证。全部落在高数、线代、概率统计之内。</p>
     </div></details>
-    <div class="ch1-note warn"><p><strong>为什么偏偏是 $3,4,1$ 而不是 $1,1,1$.</strong> 若只用 $\Ree[\log\zeta(\sigma)+\log\zeta(\sigma+\iu t)]$，括号里是 $1+\cos\theta$，它在 $\theta=\pi$ 时等于 $0$、但也可能为负，定不了号。把系数取成 $(1+\ee^{\iu\theta})^2$ 模平方的展开系数 $3,4,1$，括号恰好变成 $2(1+\cos\theta)^2$——一个完全平方，永远非负。这就是「三角技巧」的全部秘密。</p></div>
+    <div class="ch1-note warn"><p><strong>为什么偏偏是 $3,4,1$ 而不是 $1,1$.</strong> 若只用 $\Ree[\log\zeta(\sigma)+\log\zeta(\sigma+\iu t)]$，括号里是 $1+\cos\theta\ge0$，确实非负，但它只给出 $|\zeta(\sigma)||\zeta(\sigma+\iu t)|\ge1$；在 $\sigma\to1^+$ 时阶数是 $(\sigma-1)^{-1}\cdot\bigO(\sigma-1)=\bigO(1)$，并不趋于 $0$，推不出矛盾。把系数取成 $\tfrac12|1+\ee^{\iu\theta}|^4$ 的展开系数 $3,4,1$，既保持 $2(1+\cos\theta)^2\ge0$ 非负，又让 $\cos\theta$ 的系数 $4$ 严格大于常数项 $3$，于是 $(\sigma-1)^{-3}\cdot(\sigma-1)^4\to0$。这就是「三角技巧」的全部秘密。</p></div>
   </div>
 
   <h3 class="ch1-subhead">动手实验 A · 三角不等式 $3+4\cos\theta+\cos2\theta\ge0$</h3>
@@ -252,7 +254,7 @@
     <details class="ch1-proof" open><summary>展开完整证明：$\sum_{p\le x}1/p=\log\log x+M+\bigO(1/\log x)$</summary><div class="ch1-proof-body">
       <p><strong>第 1 步：分部求和.</strong> 取 $a_n=1$ 当 $n$ 为素数、否则 $0$（$A(t)=\pit$），$f(t)=1/t$（$f'(t)=-1/t^2$）：</p>
       <div class="math display" data-tex="\sum_{p\le x}\frac1p=\frac{\pit}{x}+\int_2^x\frac{\pit}{t^2}\,\dd t."></div>
-      <p><strong>第 2 步：代入 PNT 的带余项形式.</strong> 由 §4.3 的 $\pit=\Li(x)+\bigO(x/\log^2x)=\frac{x}{\log x}+\bigO\!\left(\frac{x}{\log^2x}\right)$，得 $\frac{\pit}{x}=\bigO(1/\log x)$，且</p>
+      <p><strong>第 2 步：代入带余项的 PNT.</strong> 这里需要比 §4.3 弱素数定理更强的带余项形式 $\pit=\Li(x)+\bigO(x/\log^2x)=\frac{x}{\log x}+\bigO\!\left(\frac{x}{\log^2x}\right)$（注：Mertens 1874 年的原始证明其实是初等的，只需 $\sum_{p\le x}\frac{\log p}{p}=\log x+\bigO(1)$，并不依赖素数定理），得 $\frac{\pit}{x}=\bigO(1/\log x)$，且</p>
       <div class="math display" data-tex="\int_2^x\frac{\pit}{t^2}\dd t=\int_2^x\frac{\dd t}{t\log t}+\bigO\!\left(\int_2^x\frac{\dd t}{t\log^2t}\right)."></div>
       <p>主积分换元 $u=\log t$：$\int_2^x\frac{\dd t}{t\log t}=\int_{\log2}^{\log x}\frac{\dd u}{u}=\log\log x-\log\log2$。误差积分收敛：$\int_2^x\frac{\dd t}{t\log^2t}=\Bigl[-\frac1{\log t}\Bigr]_2^x=\frac1{\log2}-\frac1{\log x}=\bigO(1)$，且尾部给出 $\bigO(1/\log x)$。</p>
       <p><strong>第 3 步：合并常数.</strong> 把所有有界量（$-\log\log2$、收敛的误差积分极限等）收进一个常数 $M$：</p>
@@ -291,8 +293,8 @@
     <h3>为什么 RH 给出 $\bigO(\sqrt{x}\log x)$（完整推导）</h3>
     <p>先从零点计数得到一个小引理（$N(T)$ 的定义见 §4.0 表；Riemann–von Mangoldt 公式 $N(T)=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)$ 的证明要 <strong>Stirling 公式与辐角原理（留数）</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线：下面只用到它的弱形式 $N(T)\le C\,T\log T$）。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\sum_{|\gamma|\le T}\frac{1}{|\rho|}=\bigO(\log^2T)$（分组 + 分部求和）</summary><div class="ch1-proof-body">
-      <p>把零点按 $|\gamma|$ 落在区间 $[n,n+1)$ 分组（$n=1,2,\dots,\lfloor T\rfloor$）。该组内零点个数 $\le N(n+1)-N(n)$，且每个 $1/|\rho|\le1/n$（因 $|\rho|\ge|\gamma|\ge n$）。故</p>
-      <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac{1}{|\rho|}\le\sum_{n=1}^{\lfloor T\rfloor}\frac{N(n+1)-N(n)}{n}."></div>
+      <p>由共轭对称性，把零点按 $|\gamma|$ 落在区间 $(n,n+1]$ 分组（$n=1,2,\dots,\lfloor T\rfloor$，注意 $N(1)=0$，第一零点 $\gamma_1\approx14.13&gt;1$）。该组内上下半平面合计的零点个数为 $2\bigl(N(n+1)-N(n)\bigr)$，且每个 $1/|\rho|\le1/n$（因 $|\rho|\ge|\gamma|&gt;n$）。故</p>
+      <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac{1}{|\rho|}\le2\sum_{n=1}^{\lfloor T\rfloor}\frac{N(n+1)-N(n)}{n}."></div>
       <p>用<strong>分部求和</strong>（Abel，与 §4.3 同一个公式）把差分换成 $N$ 本身（记 $\Delta N(n)=N(n+1)-N(n)$）：</p>
       <div class="math display" data-tex="\sum_{n=1}^{K}\frac{\Delta N(n)}{n}=\frac{N(K+1)}{K}+\sum_{n=2}^{K}N(n)\left(\frac1{n-1}-\frac1n\right)\le\frac{N(K+1)}{K}+\sum_{n=2}^{K}\frac{N(n)}{n(n-1)}."></div>
       <p>代入 $N(t)\le C t\log t$（$t\ge2$）：第一项 $\le C\log K$；级数项 $\sum_{n\le K}\frac{C n\log n}{n(n-1)}\le2C\sum_{n\le K}\frac{\log n}{n}$。再用积分比较（高数）：$\sum_{n\le K}\frac{\log n}{n}\le\int_1^K\frac{\log t}{t}\dd t+\bigO(1)=\frac12\log^2K+\bigO(1)$。合起来是 $\bigO(\log^2T)$。$\square$</p>
@@ -308,7 +310,7 @@
       <p>先用 $\psi=\vartheta+\bigO(\sqrt x\log^2x)$（第 1 步）把 $\vartheta$ 换成 $\psi$，由此多出的两项分别为 $\bigO(\sqrt x\log x)$ 与 $\bigO(\sqrt x)$，都吸收进最终误差。再代入 $|\psi(t)-t|\le C\sqrt t\log^2t$：第一项 $\le C\sqrt{x}\log x$；积分项用 $\frac{\sqrt t\log^2t}{t\log^2t}=\frac{1}{\sqrt t}$，得 $\int_2^x\frac{\dd t}{\sqrt t}=\bigO(\sqrt x)$。故 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$。$\square$</p>
       <p><strong>反方向（结构）.</strong> 若 $\pit=\Li(x)+\bigO(\sqrt{x}\log x)$，则显式公式里不能出现 $\Ree\rho=\beta&gt;\tfrac12$ 的零点：那样的项 $x^\beta$ 会产生幅度 $x^\beta/\beta$ 的振荡（同 §4.1 两列夹逼的论证），超过 $\sqrt{x}\log x$。故所有 $\Ree\rho\le\tfrac12$；再由 $\xi(s)=\xi(1-s)$ 与共轭对称性（第二章四元组），只能 $\Ree\rho=\tfrac12$。这一步的严格化需要零点计数与显式公式的收敛控制，标 <span class="ch1-tag">可跳过</span>，跳过不影响主线。</p>
     </div></details>
-    <div class="ch1-note warn"><p><strong>一个「差点成立」的教训.</strong> 1885 年 Stieltjes 声称证明了更强的 <em>Mertens 猜想</em> $|M(x)|&lt;\sqrt{x}$，它蕴含 RH。1985 年 Odlyzko 与 te Riele 用大规模计算否定了它。注意：这<strong>不</strong>否定 RH——RH 对应的只是 $M(x)=\bigO(x^{1/2+\eps})$（见上表），比 $|M(x)|&lt;\sqrt{x}$ 弱得多。教训是：数值上亿万个样本都成立，也不能代替证明（概率统计里「样本频率逼近概率」是极限定理，不是对所有 $n$ 的恒等式）。</p></div>
+    <div class="ch1-note warn"><p><strong>一个「差点成立」的教训.</strong> 1885 年 Stieltjes 在给 Hermite 的信中声称证明了 $M(x)=\bigO(\sqrt{x})$（未发表证明），1897 年 Mertens 进一步提出更强的 <em>Mertens 猜想</em> $|M(x)|&lt;\sqrt{x}$（$x&gt;1$），两者都蕴含 RH。1985 年 Odlyzko 与 te Riele 用大规模计算否定了 Mertens 猜想。注意：这<strong>不</strong>否定 RH——RH 对应的只是 $M(x)=\bigO(x^{1/2+\eps})$（见上表），比 $|M(x)|&lt;\sqrt{x}$ 弱得多。教训是：数值上亿万个样本都成立，也不能代替证明（概率统计里「样本频率逼近概率」是极限定理，不是对所有 $n$ 的恒等式）。</p></div>
   </div>
 </section>
 
@@ -322,7 +324,7 @@
       <tr><td>1914</td><td>Hardy：$N_0(T)\to\infty$，临界线上有无穷多个零点</td></tr>
       <tr><td>1921</td><td>Hardy–Littlewood：$N_0(T)\gg T$</td></tr>
       <tr><td>1942</td><td>Selberg：$\kappa&gt;0$，即正比例零点在临界线上</td></tr>
-      <tr><td>1974</td><td>Levinson：$\kappa&gt;1/3$（且这些零点多为单零点）</td></tr>
+      <tr><td>1974</td><td>Levinson：$\kappa&gt;1/3$（后来 Heath-Brown 1979 与 Selberg 独立指出该方法实际计数的是单零点）</td></tr>
       <tr><td>1989</td><td>Conrey：$\kappa&gt;2/5=40\%$</td></tr>
       <tr><td>2020</td><td>Pratt–Robles–Zaharescu–Zeindler：$\kappa&gt;5/12\approx41.7\%$</td></tr>
     </tbody></table>
@@ -360,7 +362,7 @@
   <div class="ch1-prose">
     <p>这一节不进入本章主线，纯属「黎曼的思想后来长成了什么」。所有超出范围的名词都当场标注，跳过不影响任何结论。</p>
     <h3>Hilbert–Pólya 猜想</h3>
-    <p>若存在某个<strong>自伴算子</strong> <span class="ch1-tag">可跳过</span>（哈密顿量 $H$；类比线代里实对称矩阵——特征值必为实数，无穷维版本就是自伴算子），使 $\tfrac12+\iu\gamma_n$ 是它的<strong>谱</strong> <span class="ch1-tag">可跳过</span>（特征值集合），则 $\gamma_n$ 自动为实数，RH 得证。这把 RH 变成一个「谱问题」。跳过它不影响主线：本章的证明从没用过算子。</p>
+    <p>若存在某个<strong>自伴算子</strong> <span class="ch1-tag">可跳过</span>（哈密顿量 $H$；类比线代里实对称矩阵——特征值必为实数，无穷维版本就是自伴算子），使 $\gamma_n$（即零点 $\rho_n=\tfrac12+\iu\gamma_n$ 的虚部）是它的<strong>谱</strong> <span class="ch1-tag">可跳过</span>（特征值集合），则 $\gamma_n$ 自动为实数，从而 $\Ree\rho_n=\tfrac12$，RH 得证。这把 RH 变成一个「谱问题」。跳过它不影响主线：本章的证明从没用过算子。</p>
     <h3>Montgomery 1973 与随机矩阵</h3>
     <p>Montgomery 计算了零点在对数尺度下的<strong>对关联</strong> <span class="ch1-tag">可跳过</span>（两点相关函数，类比概率统计里样本的经验相关；跳过不影响主线），归一化的两点关联趋于</p>
     <div class="math display" data-tex="1-\left(\frac{\sin\pi u}{\pi u}\right)^2."></div>

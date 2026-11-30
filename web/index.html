@@ -536,7 +536,7 @@
     <details class="proof">
       <summary>展开：从 $\Lambda_0(s)=\Lambda_0(1-s)$ 到三角函数形式的函数方程</summary>
       <div class="proof-body">
-        <p>由 $\Gamma$ 的反射公式 $\Gamma(z)\Gamma(1-z)=\pi/\sin\pi z$ 与倍元公式 $\Gamma(z)\Gamma(z+\tfrac12)=2^{1-2z}\sqrt\pi\,\Gamma(2z)$，可把 $\pi^{-s/2}\Gamma(s/2)\zeta(s)=\pi^{-(1-s)/2}\Gamma((1-s)/2)\zeta(1-s)$ 整理成 $\zeta(1-s)=2(2\pi)^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$。注意 $\cos(\pi s/2)=0$ 在 $s=1,3,5,\dots$ 与 $\Gamma(1-s)$ 的极点抵消，而 $s=-2,-4,\dots$ 处 $\cos$ 为零、右侧其它因子有限，于是 $\zeta(-2n)=0$ —— 这就是<strong>平凡零点</strong>。</p>
+        <p>由 $\Gamma$ 的反射公式 $\Gamma(z)\Gamma(1-z)=\pi/\sin\pi z$ 与倍元公式 $\Gamma(z)\Gamma(z+\tfrac12)=2^{1-2z}\sqrt\pi\,\Gamma(2z)$，可把 $\pi^{-s/2}\Gamma(s/2)\zeta(s)=\pi^{-(1-s)/2}\Gamma((1-s)/2)\zeta(1-s)$ 整理成 $\zeta(1-s)=2(2\pi)^{-s}\cos(\pi s/2)\Gamma(s)\zeta(s)$。注意：当 $s=3,5,7,\dots$（即 $s=2n+1,\ n\ge1$）时，$\cos(\pi s/2)=0$ 而右侧其余因子有限，于是 $\zeta(1-s)=\zeta(-2n)=0$ —— 这就是<strong>平凡零点</strong>；在 $s=1$ 处 $\cos(\pi s/2)=0$ 与 $\zeta(s)$ 的极点抵消（给出 $\zeta(0)=-1/2$），在 $s=-1,-3,-5,\dots$ 处则与 $\Gamma(s)$ 的极点抵消。</p>
       </div>
     </details>
   </div>
@@ -722,7 +722,7 @@
 
   <div class="callout accent">
     <h3>物理里的回响</h3>
-    <p>Hilbert–Pólya 猜想：若某个自伴算子的本征值恰是 $\tfrac12+\iu\gamma_n$，RH 立即得证。Montgomery 1973 算出零点对关联函数趋于 $1-(\sin\pi u/\pi u)^2$ —— Dyson 指出这正是随机矩阵 GUE 本征值的对关联。Odlyzko 在 $10^{20}$ 高度附近的数值验证了这一点。素数分布的涨落，看起来像重原子核能级的涨落。</p>
+    <p>Hilbert–Pólya 猜想：若某个自伴算子 $H$ 的本征值恰是非平凡零点对应的 $\gamma_n$（其中 $\rho_n=\tfrac12+\iu\gamma_n$，即 $\tfrac12+\iu H$ 的本征值是零点），由于自伴算子的本征值必为实数，RH 立即得证。Montgomery 1973 算出零点对关联函数趋于 $1-(\sin\pi u/\pi u)^2$ —— Dyson 指出这正是随机矩阵 GUE 本征值的对关联。Odlyzko 在第 $10^{20}$ 个零点附近的数值验证了这一点。素数分布的涨落，看起来像重原子核能级的涨落。</p>
   </div>
 </section>
 
@@ -794,13 +794,14 @@
         <tr><td><code>by</code> 战术生成的证明项</td><td>内核检查，不需信任战术</td></tr>
         <tr><td><code>axiom</code></td><td>新增假设，危险</td></tr>
         <tr><td><code>sorry</code></td><td>留洞，Lean 会警告</td></tr>
-        <tr><td><code>native_decide</code></td><td>交给计算，结果可由内核复核</td></tr>
+        <tr><td><code>native_decide</code></td><td>交给编译器原生求值并引入信任公理（<strong>不</strong>经内核逐步复核；要内核核验需用 <code>decide</code>）</td></tr>
         <tr><td><code>#eval</code></td><td>求值，不产生证明</td></tr>
       </tbody></table>
     </div>
     <div class="card">
       <h3>mathlib 里已经有什么</h3>
-      <div class="math" data-tex="\texttt{riemannZeta}:\mathbb C\to\mathbb C,\quad \texttt{completedRiemannZeta}_0(1-s)=\texttt{completedRiemannZeta}_0(s)"></div>
+      <div class="math" data-tex="\texttt{riemannZeta}:\mathbb C\to\mathbb C,\quad \texttt{completedRiemannZeta}(1-s)=\texttt{completedRiemannZeta}(s)"></div>
+      <p>（其中 <code>completedRiemannZeta</code> 对应 $\pi^{-s/2}\Gamma(s/2)\zeta(s)$，<code>completedRiemannZeta₀</code> 是去掉 $s=0,1$ 极点后的整函数部分 $\Lambda(s)-\frac{1}{s(s-1)}$，两者均满足 $s\leftrightarrow 1-s$ 对称。）</p>
       <div class="math" data-tex="\texttt{Nat.isEquivalent\_primeCounting}:\ (\text{fun }x\mapsto\uparrow(\pi\lfloor x\rfloor_+))\sim[\texttt{atTop}]\ \text{fun }x\mapsto x/\log x"></div>
       <p>甚至直接定义了 <code>RiemannHypothesis : Prop</code>，并附了一句库作者的幽默：<em>「构造一个该类型的项值一百万美元」</em>。mathlib 里没有任何 <code>theorem RH_proof</code> —— 它只是被<strong>精确陈述</strong>出来了。</p>
     </div>
