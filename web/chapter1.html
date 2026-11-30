@@ -156,8 +156,14 @@
       <p>对 $n\ge2$ 求和，并计算反常积分（因 $\sigma&gt;1\Rightarrow 1-\sigma&lt;0$，故 $x^{1-\sigma}\to0$ 当 $x\to\infty$）：</p>
       <div class="math display" data-tex="\sum_{n=2}^{\infty}n^{-\sigma}\le\int_1^{\infty}x^{-\sigma}\dd x=\left[\frac{x^{1-\sigma}}{1-\sigma}\right]_1^{\infty}=\frac1{\sigma-1},\qquad \zeta(\sigma)=1+\sum_{n=2}^{\infty}n^{-\sigma}\le 1+\frac1{\sigma-1}&lt;\infty."></div>
       <p>同理，只对 $n\ge N+1$ 求和得 $\sum_{n&gt;N}n^{-\sigma}\le\sum_{n=N+1}^{\infty}\int_{n-1}^n x^{-\sigma}\dd x=\int_N^\infty x^{-\sigma}\dd x=\frac{N^{1-\sigma}}{\sigma-1}$；因为 $1-\sigma&lt;0$，当 $N\to\infty$ 时 $N^{1-\sigma}\to0$，这是后面尾项估计要用的形式。</p>
-      <p><em>复数情形.</em> $\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}$，而 $\sum n^{-(1+\delta)}&lt;\infty$。由 Weierstrass M-判别法，级数在 $\sigma\ge1+\delta$ 上一致绝对收敛；由 Weierstrass 定理（一致收敛的全纯函数项级数可逐项求导），$\zeta$ 在该半平面全纯。$\square$</p>
-      <p>注意 $\sigma=1$ 处调和级数发散，所以 $\sigma=1$ 是该 Dirichlet 级数的<strong>收敛横坐标</strong>（$\sigma&gt;1$ 是其<strong>收敛半平面</strong>）；第二章会用 $\Gamma$ 与 theta 函数把它延拓到整个复平面。</p>
+      <p><em>复数情形（为什么「模长级数收敛」就能推出「复数级数本身收敛」）.</em> 把每一项按实部与虚部拆开：$n^{-s}=u_n(s)+\iu v_n(s)$，其中 $u_n(s)=n^{-\sigma}\cos(t\log n)$、$v_n(s)=-n^{-\sigma}\sin(t\log n)$ 都是实值函数。对任意复数 $z=u+\iu v$，因 $|z|=\sqrt{u^2+v^2}$，恒有 $|u|\le|z|$ 且 $|v|\le|z|$。于是当 $\sigma\ge1+\delta$ 时，实部与虚部分别满足</p>
+      <div class="math display" data-tex="\abs{u_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)},\qquad \abs{v_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}."></div>
+      <p>上一步已经证明正项数项级数 $\sum n^{-(1+\delta)}&lt;\infty$，所以对<strong>实值</strong>函数项级数 $\sum u_n(s)$ 与 $\sum v_n(s)$ 分别应用高数里的实数 Weierstrass M-判别法，可知两者在 $\sigma\ge1+\delta$ 上都一致绝对收敛。而复数级数（一致）收敛等价于其实部与虚部同时（一致）收敛，因此复数级数 $\sum n^{-s}=\sum u_n(s)+\iu\sum v_n(s)$ 在 $\sigma\ge1+\delta$ 上一致绝对收敛（等价地，由复数三角不等式，尾项满足 $\bigl|\sum_{n&gt;N}n^{-s}\bigr|\le\sum_{n&gt;N}|n^{-s}|\le\sum_{n&gt;N}n^{-(1+\delta)}\to0$，且该上界与 $s$ 无关）。再由 Weierstrass 定理（一致收敛的全纯函数项级数可逐项求导），$\zeta$ 在该半平面全纯。$\square$</p>
+      <p><em>为什么发散边界恰好是 $\sigma=1$（含复数情形）.</em> 首先，在实点 $s=1$ 处，$\sum n^{-1}$ 是调和级数：由 $x\mapsto 1/x$ 在 $[n,n+1]$ 上递减，有 $\frac1n\ge\int_n^{n+1}\frac{\dd x}{x}$，累加得 $\sum_{n=1}^N\frac1n\ge\int_1^{N+1}\frac{\dd x}{x}=\log(N+1)\to\infty$，故发散。那么对一般的复数 $s=\sigma+\iu t$（$\sigma\le1$），会不会因为虚部 $\ee^{-\iu t\log n}$ 的正负抵消而变成条件收敛？答案是<strong>不会</strong>——级数 $\sum_{n\ge1}n^{-s}$ 在整个 $\sigma\le1$ 区域都发散：</p>
+      <p>· <strong>$\sigma\le0$ 时</strong>：通项模长 $\abs{n^{-s}}=n^{-\sigma}\ge1\not\to0$，不满足级数收敛的必要条件，立刻发散；
+      <br>· <strong>$0&lt;\sigma\le1$ 时（含 $\sigma=1,\ t\ne0$）</strong>：把每一项与积分比较。对 $x\in[n,n+1]$，由微积分基本定理 $\abs{n^{-s}-x^{-s}}=\bigl|s\int_n^x u^{-s-1}\dd u\bigr|\le\abs{s}\int_n^{n+1}u^{-\sigma-1}\dd u\le\frac{\abs{s}}{n^{\sigma+1}}$，对 $x\in[n,n+1]$ 积分得 $\bigl|n^{-s}-\int_n^{n+1}x^{-s}\dd x\bigr|\le\frac{\abs{s}}{n^{\sigma+1}}$。因为 $\sigma+1&gt;1$，级数 $\sum_{n\ge1}\frac{\abs{s}}{n^{\sigma+1}}$ 收敛，故差值 $\sum_{n=1}^N n^{-s}-\int_1^{N+1}x^{-s}\dd x$ 在 $N\to\infty$ 时趋于有限极限。于是部分和 $\sum_{n=1}^N n^{-s}$ 与积分 $\int_1^{N+1}x^{-s}\dd x$ <strong>同敛散</strong>。但直接算出该积分：</p>
+      <div class="math display" data-tex="\int_1^{N+1}x^{-s}\dd x=\begin{cases}\log(N+1)\to\infty,&amp; s=1,\\[4pt]\dfrac{\ee^{-\iu t\log(N+1)}-1}{-\iu t}\ \text{（在圆周上永不停止振荡，无极限）},&amp;\sigma=1,\ t\ne0,\\[6pt]\dfrac{(N+1)^{1-s}-1}{1-s}\ \text{（模长}\sim\dfrac{N^{1-\sigma}}{\abs{1-s}}\to\infty\text{）},&amp;0&lt;\sigma&lt;1.\end{cases}"></div>
+      <p>三种情形下积分均无极限，所以 Dirichlet 级数 $\sum_{n\ge1}n^{-s}$ 收敛<strong>当且仅当</strong> $\sigma&gt;1$——$\sigma=1$ 是它在复平面上精确的<strong>收敛横坐标</strong>（$\sigma&gt;1$ 是其<strong>收敛半平面</strong>）。顺带一提：尽管级数本身在 $s=1+\iu t$（$t\ne0$）处振荡发散，第二章解析延拓后的函数 $\zeta(1+\iu t)$ 却是有限且良定义的（只有 $s=1$ 是极点）。</p>
     </div></details>
   </div>
 </section>
@@ -171,9 +177,10 @@
     <p>设 $P$ 是<strong>有限</strong>素数集，记 $\langle P\rangle=\{n\ge1:\ n\ \text{的素因子全在}\ P\}$。则对 $\sigma&gt;1$，</p>
     <div class="math display" data-tex="\prod_{p\in P}\sum_{k=0}^{\infty}p^{-ks}=\sum_{n\in\langle P\rangle}n^{-s}."></div>
     <details class="ch1-proof" open><summary>展开完整证明（含重排合法性）</summary><div class="ch1-proof-body">
-      <p><em>第一步：两个绝对收敛级数可以相乘.</em> 若 $\sum_i a_i$、$\sum_j b_j$ 绝对收敛，则
+      <p><em>第 0 步：每个因子为什么等于几何级数（复数也成立）.</em> 令 $q=p^{-s}$，则 $\abs{q}=p^{-\sigma}&lt;1$。对任意复数 $q\ne1$，有限几何和 $\sum_{k=0}^{K-1}q^k=\frac{1-q^K}{1-q}$ 恒成立（两边同乘 $1-q$ 即得）；因为 $\abs{q^K}=\abs{q}^K=p^{-K\sigma}\to0$，复数 $q^K\to0$，故 $\sum_{k=0}^\infty p^{-ks}=(1-p^{-s})^{-1}$ 且绝对收敛。</p>
+      <p><em>第一步：两个绝对收敛级数可以相乘（复数归结到实数）.</em> 若复数级数 $\sum_i a_i$、$\sum_j b_j$ 绝对收敛，把 $a_i,b_j$ 拆成实部与虚部后各部分仍绝对收敛，故与实数情形一样有
       $\big(\sum_i a_i\big)\big(\sum_j b_j\big)=\sum_{i,j}a_ib_j$，因为二重级数 $\sum_{i,j}\abs{a_ib_j}=\big(\sum\abs{a_i}\big)\big(\sum\abs{b_j}\big)&lt;\infty$，由 Tonelli/Fubini 可任意重排。对有限多个因子反复使用即可。</p>
-      <p><em>第二步：把选择翻译成整数.</em> 展开左边时，每一项来自为每个 $p\in P$ 选一个指数 $k_p\ge0$，贡献 $\prod_{p\in P}p^{-k_ps}=\big(\prod_{p\in P}p^{k_p}\big)^{-s}$。由算术基本定理（定理 1.3），映射 $(k_p)_{p\in P}\mapsto n=\prod p^{k_p}$ 是到 $\langle P\rangle$ 的<strong>双射</strong>。故所有项恰好是 $\{n^{-s}:n\in\langle P\rangle\}$，各出现一次。$\square$</p>
+      <p><em>第二步：把选择翻译成整数（复数幂的乘法法则）.</em> 展开左边时，每一项来自为每个 $p\in P$ 选一个指数 $k_p\ge0$。由于复指数满足 $\exp(z_1)\exp(z_2)=\exp(z_1+z_2)$ 且 $\log(\prod p^{k_p})=\sum k_p\log p$，这一项正是 $\prod_{p\in P}p^{-k_ps}=\exp\bigl(-s\sum_{p\in P}k_p\log p\bigr)=\big(\prod_{p\in P}p^{k_p}\big)^{-s}$。由算术基本定理（定理 1.3），映射 $(k_p)_{p\in P}\mapsto n=\prod p^{k_p}$ 是到 $\langle P\rangle$ 的<strong>双射</strong>。故所有项恰好是 $\{n^{-s}:n\in\langle P\rangle\}$，各出现一次。$\square$</p>
       <p>注意这里 $P$ <strong>必须有限</strong>：无限多个无穷级数相乘的重排需要额外论证，正是主定理要解决的。</p>
     </div></details>
 
@@ -184,15 +191,15 @@
       <div class="math display" data-tex="\Pi_N(s):=\prod_{p\le N}\left(1-p^{-s}\right)^{-1}=\sum_{n\in\langle P_N\rangle}n^{-s}."></div>
       <p><strong>第 2 步（夹逼）.</strong> 若 $n\le N$，则 $n$ 的每个素因子 $\le n\le N$，故 $n\in\langle P_N\rangle$。于是 $\sum_{n\le N}n^{-s}$ 是 $\Pi_N(s)$ 右端的一部分，且</p>
       <div class="math display" data-tex="\abs{\Pi_N(s)}\le\sum_{n\in\langle P_N\rangle}n^{-\sigma}\le\zeta(\sigma)."></div>
-      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些「所有素因子都 $\le N$，但本身 $&gt;N$」的整数 $n\in\langle P_N\rangle$（顺便一提，$\zeta(s)-\Pi_N(s)$ 才来自「含某个 $&gt;N$ 的素因子」的 $n$）；无论如何这些项都满足 $n&gt;N$。故</p>
+      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些「所有素因子都 $\le N$，但本身 $&gt;N$」的整数 $n\in\langle P_N\rangle$（顺便一提，$\zeta(s)-\Pi_N(s)$ 才来自「含某个 $&gt;N$ 的素因子」的 $n$）；无论如何这些项都满足 $n&gt;N$。由复数三角不等式 $\bigl|\sum z_n\bigr|\le\sum\abs{z_n}$ 与 $\abs{n^{-s}}=n^{-\sigma}$，得</p>
       <div class="math display" data-tex="\left|\Pi_N(s)-\sum_{n\le N}n^{-s}\right|\le\sum_{n&gt;N}n^{-\sigma}\le\frac{N^{1-\sigma}}{\sigma-1}\xrightarrow[N\to\infty]{}0."></div>
-      <p>而 $\sum_{n\le N}n^{-s}\to\zeta(s)$，故 $\Pi_N(s)\to\zeta(s)$。</p>
-      <p><strong>乘积绝对收敛.</strong> $\sum_p\abs{p^{-s}}=\sum_p p^{-\sigma}\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$，故 $\prod(1-p^{-s})^{-1}$ 绝对收敛（等价地 $\sum_p\abs{(1-p^{-s})^{-1}-1}&lt;\infty$）。$\blacksquare$</p>
+      <p>而 $\sum_{n\le N}n^{-s}\to\zeta(s)$（引理 1.4），由复数极限的三角不等式 $\bigl|\Pi_N(s)-\zeta(s)\bigr|\le\bigl|\Pi_N(s)-\sum_{n\le N}n^{-s}\bigr|+\bigl|\sum_{n\le N}n^{-s}-\zeta(s)\bigr|\to0$，故 $\Pi_N(s)\to\zeta(s)$。</p>
+      <p><strong>乘积绝对收敛.</strong> 因为 $(1-p^{-s})^{-1}-1=\frac{p^{-s}}{1-p^{-s}}$，且由反三角不等式 $\abs{1-p^{-s}}\ge1-\abs{p^{-s}}=1-p^{-\sigma}\ge1-2^{-\sigma}&gt;0$，故 $\bigl|(1-p^{-s})^{-1}-1\bigr|\le\frac{p^{-\sigma}}{1-2^{-\sigma}}$；又 $\sum_p p^{-\sigma}\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$，所以 $\sum_p\bigl|(1-p^{-s})^{-1}-1\bigr|&lt;\infty$，即 $\prod(1-p^{-s})^{-1}$ 绝对收敛。$\blacksquare$</p>
     </div></details>
 
     <h3>推论与对数展开</h3>
     <p><strong>(a) $\zeta(s)\ne0$ 当 $\sigma&gt;1$.</strong> 每个因子 $(1-p^{-s})^{-1}\ne0$，且可写成 $\exp\bigl(-\log(1-p^{-s})\bigr)$；把有限部分积写成 $\Pi_N(s)=\exp\bigl(\sum_{p\le N}-\log(1-p^{-s})\bigr)$。因为右侧级数绝对收敛到有限复数 $L$（见下方 (b)），由指数函数 $\exp$ 的连续性得 $\zeta(s)=\lim_{N\to\infty}\Pi_N(s)=\exp(L)$，而复指数函数永不为 $0$，故 $\zeta(s)\ne0$。</p>
-    <p><strong>(b) $\log\zeta(s)$ 的展开.</strong> 由 $-\log(1-x)=\sum_{k\ge1}x^k/k$（$\abs{x}&lt;1$，取 $x=p^{-s}$，其模 $\abs{x}=p^{-\sigma}&lt;1$）与绝对收敛保证的重排：</p>
+    <p><strong>(b) $\log\zeta(s)$ 的展开.</strong> 对任意复数 $\abs{x}&lt;1$，幂级数 $f(x):=\sum_{k\ge1}x^k/k$ 绝对收敛且满足 $f'(x)=\sum_{k\ge0}x^k=\frac{1}{1-x}$，从而 $\frac{\dd}{\dd x}\bigl((1-x)\exp(f(x))\bigr)=0$ 且 $x=0$ 时为 $1$，故 $\exp(f(x))=(1-x)^{-1}$（即 $-\log(1-x)=\sum_{k\ge1}x^k/k$ 对复数 $\abs{x}&lt;1$ 同样成立）。取 $x=p^{-s}$（$\abs{x}=p^{-\sigma}&lt;1$）并用绝对收敛保证重排：</p>
     <div class="math display" data-tex="\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}{k}=\sum_p\frac1{p^s}+R(s),\qquad R(s)=\sum_p\sum_{k\ge2}\frac{1}{k\,p^{ks}}."></div>
     <p>并且 $R(s)$ 在 $\sigma\ge1$ 上一致有界（§1.4 会用到）：因为 $k\ge2$ 且 $\sigma\ge1$ 时有 $\frac1k\le1$ 与 $p^{k\sigma}\ge p^k$，先用几何级数求和 $\sum_{k\ge2}p^{-k}=\frac{p^{-2}}{1-p^{-1}}=\frac{1}{p(p-1)}$，再由 $p\ge2\Rightarrow p-1\ge\frac p2$ 得 $\frac{1}{p(p-1)}\le\frac{2}{p^2}$；最后结合引理 1.4 的积分比较 $\sum_{n\ge2}\frac1{n^2}\le\int_1^\infty\frac{\dd x}{x^2}=1$：</p>
     <div class="math display" data-tex="\sum_{k\ge2}\frac{1}{k\,p^{k\sigma}}\le\sum_{k\ge2}p^{-k}=\frac1{p(p-1)}\le\frac2{p^2},\qquad |R(s)|\le2\sum_{n\ge2}\frac1{n^2}\le 2&lt;4."></div>
@@ -356,7 +363,7 @@
 <section id="ch1-6" class="ch1-section" tabindex="-1" aria-labelledby="s6">
   <div class="ch1-head"><p class="ch1-kicker">§1.6</p><h2 id="s6">狄利克雷 1837：把欧拉乘积再推广一次</h2><p class="ch1-deck">同一套机制，搬到等差数列上；这里把能完整证明的部分全部证完。</p></div>
   <div class="ch1-prose">
-    <p><strong>定义（Dirichlet 特征）.</strong> 固定模 $q\ge1$。函数 $\chi:\Z\to\C$ 称为模 $q$ 的特征，若 (i) $\chi(n+q)=\chi(n)$；(ii) $\chi(mn)=\chi(m)\chi(n)$；(iii) $\chi(n)=0$ 当 $(n,q)&gt;1$；(iv) $\chi(1)=1$。记 $L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}$（$\Ree s&gt;1$ 绝对收敛）。</p>
+    <p><strong>定义（Dirichlet 特征）.</strong> 固定模 $q\ge1$。函数 $\chi:\Z\to\C$ 称为模 $q$ 的特征，若 (i) $\chi(n+q)=\chi(n)$；(ii) $\chi(mn)=\chi(m)\chi(n)$；(iii) $\chi(n)=0$ 当 $(n,q)&gt;1$；(iv) $\chi(1)=1$。记 $L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}$（因 $\abs{\chi(n)}\le1$，见下证，故 $\abs{\chi(n)n^{-s}}\le n^{-\sigma}$，与引理 1.4 同样拆成实部虚部即知在 $\Ree s&gt;1$ 绝对收敛）。</p>
 
     <h3>命题 1.11（$L$ 函数的欧拉乘积）</h3>
     <p>$\Ree s&gt;1$ 时 $L(s,\chi)=\prod_p(1-\chi(p)p^{-s})^{-1}$。</p>
