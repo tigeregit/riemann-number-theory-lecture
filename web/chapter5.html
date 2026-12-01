@@ -139,22 +139,22 @@
     <div class="math display" data-tex="z=x+\iu y=r(\cos\varphi+\iu\sin\varphi)=r\,\ee^{\iu\varphi},\qquad r=\sqrt{x^2+y^2}&gt;0,\quad \varphi=\arg z."></div>
     <p>注意 $\varphi$ 与 $\varphi+2\pi$ 给出<strong>同一个</strong> $z$，因为 $\ee^{\iu(\varphi+2\pi)}=\ee^{\iu\varphi}\ee^{2\pi\iu}=\ee^{\iu\varphi}$。这句话就是一切多值性的来源。于是很自然地猜 $\sqrt z=\sqrt r\,\ee^{\iu\varphi/2}$。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\sqrt r\,\ee^{\iu\varphi/2}$ 确实是 $\sqrt z$，且绕一圈后变号</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（验证平方根，用指数乘法）.</strong> 幂的运算法则 $(\ee^{a})^2=\ee^{2a}$：</p>
-      <div class="math display" data-tex="w:=\sqrt r\,\ee^{\iu\varphi/2}\ \Longrightarrow\ w^2=\left(\sqrt r\right)^2\left(\ee^{\iu\varphi/2}\right)^2=r\,\ee^{\iu\varphi}=z."></div>
-      <p><strong>第 2 步（同一个 $z$ 的另一个 $\varphi$ 给出另一个值）.</strong> 把 $\varphi$ 换成 $\varphi+2\pi$：</p>
+      <p><strong>第 1 步（验证平方根）.</strong> <strong>复指数的幂运算法则</strong>指出：对任意复数 $a$ 与整数 $m$，有 $(\ee^a)^m=\ee^{ma}$；<strong>算术平方根定义</strong>指出：对正实数 $r&gt;0$，有 $(\sqrt r)^2=r$。这里取 $w:=\sqrt r\,\ee^{\iu\varphi/2}$，满足 $r&gt;0$，所以根据乘法交换结合律与上述两条法则可得</p>
+      <div class="math display" data-tex="w^2=\left(\sqrt r\right)^2\left(\ee^{\iu\varphi/2}\right)^2=r\,\ee^{\iu\varphi}=z."></div>
+      <p><strong>第 2 步（同一个 $z$ 的另一个 $\varphi$ 给出另一个值）.</strong> <strong>复指数加法法则</strong>指出：对任意复数 $a,b$ 有 $\ee^{a+b}=\ee^a\ee^b$；<strong>欧拉公式</strong>指出：对任意实数 $\alpha$ 有 $\ee^{\iu\alpha}=\cos\alpha+\iu\sin\alpha$，特别取 $\alpha=\pi$ 得 $\ee^{\iu\pi}=\cos\pi+\iu\sin\pi=-1$。这里把 $\varphi$ 换成代表同一个 $z$ 的 $\varphi+2\pi$，指数变为 $\frac{\iu\varphi}{2}+\iu\pi$，所以根据复指数加法法则与欧拉公式得</p>
       <div class="math display" data-tex="\sqrt r\,\ee^{\iu(\varphi+2\pi)/2}=\sqrt r\,\ee^{\iu\varphi/2}\,\ee^{\iu\pi}=\sqrt r\,\ee^{\iu\varphi/2}(-1)=-w."></div>
-      <p>这里用了欧拉公式 $\ee^{\iu\pi}=\cos\pi+\iu\sin\pi=-1$（高数）。所以同一个 $z\ne0$ 对应<strong>两个</strong>平方根：</p>
+      <p>又由<strong>代数方程根的个数定理</strong>，复系数二次方程 $w^2-z=0$（$z\ne0$）至多有两个不同的根，而 $w\ne-w$（因 $r&gt;0$ 且 $\ee^{\iu\varphi/2}\ne0$ 故 $w\ne0$），所以同一个 $z\ne0$ 恰好对应<strong>两个</strong>平方根：</p>
       <div class="math display" data-tex="\bigl|\{w\in\C:\ w^2=z\}\bigr|=2,\qquad \sqrt z=\pm\sqrt r\,\ee^{\iu\varphi/2}."></div>
-      <p><strong>第 3 步（再绕一圈回到原值，归纳）.</strong> 把 $\varphi$ 换成 $\varphi+4\pi k$（$k\in\Z$）：$\ee^{\iu(\varphi+4\pi k)/2}=\ee^{\iu\varphi/2}\ee^{2\pi\iu k}=\ee^{\iu\varphi/2}$，因为 $\ee^{2\pi\iu k}=1$。对 $k$ 用归纳就知道：绕偶数圈回到 $w$，绕奇数圈到 $-w$，只有两个值。<strong>这就是「二值」的全部内容</strong>。</p>
+      <p><strong>第 3 步（再绕一圈回到原值）.</strong> <strong>复指数的 $2\pi\iu$ 周期性</strong>指出：对任意整数 $k\in\Z$，由欧拉公式有 $\ee^{2\pi\iu k}=\cos(2\pi k)+\iu\sin(2\pi k)=1$。将 $\varphi$ 换成 $\varphi+2\pi m$（$m\in\Z$）：若 $m=2k$ 为偶数，则 $\ee^{\iu(\varphi+4\pi k)/2}=\ee^{\iu\varphi/2}\ee^{2\pi\iu k}=\ee^{\iu\varphi/2}$（回到 $w$）；若 $m=2k+1$ 为奇数，则多出一个因子 $\ee^{\iu\pi}=-1$（落到 $-w$）。因此绕偶数圈回 $w$、绕奇数圈到 $-w$，只有两个值。<strong>这就是「二值」的全部内容</strong>。</p>
       <p><strong>第 4 步（怎样变单值）.</strong> 取两张复平面的拷贝，都沿正实轴剪开，把第一张的下岸和第二张的上岸交叉粘起来、反之亦然（这一步的严格化属于 <span class="ch1-tag">可跳过</span> 的拓扑，跳过不影响主线）。在这个双层曲面上，点不再只是 $(r,\varphi)$，而是 $(r,\varphi,\text{第几张})$；定义 $\sqrt{}$ 时把「第几张」也算进 $\varphi$ 的圈数，函数值就唯一了。类比：给每张纸编号，翻到另一张时函数值自动换成另一个分支。$\square$</p>
     </div></details>
     <h3>把 $\log z$ 算清楚</h3>
     <p>对数的多值性更直白，因为 $\ee^{2\pi\iu k}=1$ 对<strong>所有</strong>整数 $k$ 都成立：</p>
     <div class="math display" data-tex="\log z=\log\!\left(r\,\ee^{\iu(\varphi+2\pi k)}\right)=\log r+\iu\varphi+2\pi\iu k,\qquad k\in\Z."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\log z$ 有无穷多个值，以及怎样用「层数」把它变单值</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（指数相加）.</strong> $\log(ab)=\log a+\log b$（对正数 $r$ 用实对数，对 $\ee^{\iu\alpha}$ 用欧拉公式）：</p>
-      <div class="math display" data-tex="\log\!\left(r\,\ee^{\iu(\varphi+2\pi k)}\right)=\log r+\log\ee^{\iu(\varphi+2\pi k)}=\log r+\iu(\varphi+2\pi k)=\log r+\iu\varphi+2\pi\iu k."></div>
-      <p><strong>第 2 步（这些值互不相同，用反证）.</strong> 若 $k_1\ne k_2$ 却相等，则 $2\pi\iu(k_1-k_2)=0$，即 $k_1=k_2$，矛盾。所以值有<strong>无穷多个</strong>，彼此相差 $2\pi\iu$ 的整数倍。</p>
+      <p><strong>第 1 步（解方程 $\ee^w=z$）.</strong> <strong>复对数的定义</strong>指出：复数 $w=a+\iu b$（$a,b\in\R$）是 $z\ne0$ 的对数，当且仅当 $\ee^w=z$；<strong>复指数的极坐标等价条件</strong>指出：$\ee^{a+\iu b}=r\ee^{\iu\varphi}$（$r&gt;0$）当且仅当模长相等 $\ee^a=r$（即 $a=\log r$）且辐角相差 $2\pi$ 的整数倍（即 $b=\varphi+2\pi k$，$k\in\Z$）。这里 $z=r\ee^{\iu\varphi}$ 满足 $r&gt;0$，所以根据上述充要条件，$\log z$ 的全部取值恰为</p>
+      <div class="math display" data-tex="w_k=\log r+\iu(\varphi+2\pi k)=\log r+\iu\varphi+2\pi\iu k,\qquad k\in\Z."></div>
+      <p><strong>第 2 步（这些值互不相同）.</strong> <strong>复数乘法的无零因子律（消去律）</strong>指出：若复数 $c\ne0$ 且 $c\cdot d=0$，则 $d=0$。用<strong>反证法</strong>：假设存在 $k_1\ne k_2$ 使 $w_{k_1}=w_{k_2}$，两式相减得 $2\pi\iu(k_1-k_2)=0$。这里 $c=2\pi\iu\ne0$，所以由无零因子律得 $k_1-k_2=0$，即 $k_1=k_2$，与假设矛盾。因此所有 $w_k$ 互不相同，取值有<strong>无穷多个</strong>，且任意两值之差 $w_{k_1}-w_{k_2}=2\pi\iu(k_1-k_2)\in2\pi\iu\Z$：</p>
       <div class="math display" data-tex="\bigl|\{\log z\ \text{的取值}\}\bigr|=\infty,\qquad \log z\ \text{的任意两值之差}\ \in 2\pi\iu\Z."></div>
       <p><strong>第 3 步（单值化）.</strong> 这次要<strong>无穷多张</strong>纸，按 $k$ 编号：第 $k$ 张上规定 $\arg z\in(\varphi_0+2\pi k,\ \varphi_0+2\pi(k+1))$，并定义 $\log z=\log r+\iu\varphi$ 里的 $\varphi$ 取这一张上的那个代表。绕原点一圈就从第 $k$ 张走到第 $k+1$ 张，值加 $2\pi\iu$；<strong>函数和点都变成了单值的</strong>。这里只用到「给整数编号」和指数相加，没有新工具。$\square$</p>
       <p><strong>为什么这跟 1859 有关.</strong> 第二章把 $\zeta(s)$ 从 $\Ree s&gt;1$ 「接」到全平面，本质上就是问：沿不同路径延拓，回来会不会撞上<strong>另一个分支</strong>？$\sqrt{}$ 与 $\log$ 是最小的两个例子；黎曼 1851 年正是在这里把「一个函数由它的奇点与延拓行为决定」变成了可操作的语言。</p>
@@ -163,12 +163,12 @@
     <p>解析函数在极坐标下的条件（由链式法则从直角坐标版本换元得到，是高数里的多元复合函数求导）：</p>
     <div class="math display" data-tex="\frac{\partial u}{\partial r}=\frac{1}{r}\frac{\partial v}{\partial\varphi},\qquad \frac{\partial v}{\partial r}=-\frac{1}{r}\frac{\partial u}{\partial\varphi},\qquad f=u+\iu v."></div>
     <details class="ch1-proof" open><summary>展开完整证明：取 $f(z)=\log z$ 逐项验算</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步.</strong> 在单值的一张上 $f=\log r+\iu\varphi$，故 $u=\log r$、$v=\varphi$（都是实值）。</p>
-      <p><strong>第 2 步（求四个偏导，高数）.</strong> $u_r=\frac1r$、$u_\varphi=0$、$v_r=0$、$v_\varphi=1$。</p>
+      <p><strong>第 1 步（分离实部与虚部）.</strong> 在单值的一张上（$r&gt;0$），$f(r\ee^{\iu\varphi})=\log r+\iu\varphi$，其中 $\log r$ 与 $\varphi$ 均为实值函数，故实部 $u(r,\varphi)=\log r$、虚部 $v(r,\varphi)=\varphi$。</p>
+      <p><strong>第 2 步（计算四个偏导数）.</strong> <strong>偏导数的求导法则</strong>指出：对某自变量求偏导时将其余自变量视为常数，且 $(\log r)'=\frac{1}{r}$、常数导数为 $0$、$(\varphi)'=1$。这里 $u(r,\varphi)=\log r$ 不含 $\varphi$、$v(r,\varphi)=\varphi$ 不含 $r$，且 $r&gt;0$，所以依次求得</p>
       <div class="math display" data-tex="u_r=\frac{1}{r},\quad u_\varphi=0,\qquad v_r=0,\quad v_\varphi=1."></div>
-      <p><strong>第 3 步（代入两个方程）.</strong></p>
+      <p><strong>第 3 步（对照极坐标 Cauchy–Riemann 方程）.</strong> <strong>极坐标下的 Cauchy–Riemann 方程</strong>要求在 $r&gt;0$ 处同时满足 $u_r=\frac{1}{r}v_\varphi$ 与 $v_r=-\frac{1}{r}u_\varphi$。将第 2 步结果逐一代入：</p>
       <div class="math display" data-tex="u_r=\frac{1}{r}=\frac{1}{r}\cdot 1=\frac{1}{r}v_\varphi,\qquad v_r=0=-\frac{1}{r}\cdot 0=-\frac{1}{r}u_\varphi."></div>
-      <p>两式都成立。对 $\sqrt z$ 同理：$u=\sqrt r\cos(\varphi/2)$、$v=\sqrt r\sin(\varphi/2)$，用乘积求导与三角恒等式也能逐项验算，留作习题 1。$\square$</p>
+      <p>两式均恒成立，因此 $f(z)=\log z$ 在每个单值分支上满足 Cauchy–Riemann 方程。对 $\sqrt z$ 同理：$u=\sqrt r\cos(\varphi/2)$、$v=\sqrt r\sin(\varphi/2)$，用乘积求导与三角恒等式也能逐项验算，留作习题 1。$\square$</p>
     </div></details>
     <div class="ch1-table-wrapper" tabindex="0" role="region" aria-label="sqrt 与 log 的多值性对照">
       <table class="ch1-table"><thead><tr><th>函数</th><th>同一个 $z$ 下的值</th><th>Riemann 面层数</th><th>绕原点一圈后的变化</th></tr></thead><tbody>
@@ -195,16 +195,16 @@
     <p>设 $y=y(x)$ 是另一组坐标，$J_{ia}=\frac{\partial x_i}{\partial y_a}$ 是雅可比矩阵。链式法则（高数）给出</p>
     <div class="math display" data-tex="\dd x_i=\sum_{a=1}^{n}\frac{\partial x_i}{\partial y_a}\,\dd y_a=\sum_{a=1}^{n}J_{ia}\,\dd y_a."></div>
     <details class="ch1-proof" open><summary>展开完整证明：新度量矩阵是 $H=J^{\mathsf T}GJ$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（把 $\dd x=J\,\dd y$ 代进二次型，用分配律展开）.</strong></p>
-      <div class="math display" data-tex="ds^2=\sum_{i,j=1}^{n}g_{ij}\left(\sum_{a}J_{ia}\dd y_a\right)\left(\sum_{b}J_{jb}\dd y_b\right)=\sum_{a,b}\left(\sum_{i,j}J_{ia}\,g_{ij}\,J_{jb}\right)\dd y_a\,\dd y_b."></div>
-      <p><strong>第 2 步（认出矩阵乘法）.</strong> 括号里的 $\sum_{i,j}J_{ia}g_{ij}J_{jb}$ 正是 $(J^{\mathsf T}GJ)_{ab}$，因为 $(J^{\mathsf T})_{ai}=J_{ia}$、矩阵乘法就是「对相邻下标求和」：</p>
-      <div class="math display" data-tex="(J^{\mathsf T}GJ)_{ab}=\sum_{i=1}^{n}\sum_{j=1}^{n}(J^{\mathsf T})_{ai}\,g_{ij}\,J_{jb}=\sum_{i,j}J_{ia}\,g_{ij}\,J_{jb}."></div>
-      <p><strong>第 3 步（结论）.</strong> 记 $H=J^{\mathsf T}GJ$，则 $ds^2=\dd y^{\mathsf T}H\,\dd y$，且 $H^{\mathsf T}=J^{\mathsf T}G^{\mathsf T}J=H$ 仍对称。整个推导只用了：链式法则、分配律、求和换序、矩阵乘法定义——全是高数与线代。$\square$</p>
+      <p><strong>第 1 步（代入全微分并展开）.</strong> <strong>多元复合函数的全微分法则（链式法则）</strong>指出：若 $x=x(y)$ 可微，则 $\dd x_i=\sum_{a=1}^n J_{ia}\dd y_a$（$J_{ia}=\frac{\partial x_i}{\partial y_a}$）；<strong>有限和的乘法分配律与求和换序法则</strong>指出：多个有限和相乘可以逐项展开并自由交换有限求和的次序。这里 $i,j,a,b$ 均在有限集 $\{1,\dots,n\}$ 上取值，将 $\dd x_i,\dd x_j$ 代入 $ds^2=\sum_{i,j=1}^n g_{ij}\dd x_i\dd x_j$ 并交换求和次序，得</p>
+      <div class="math display" data-tex="ds^2=\sum_{i,j=1}^{n}g_{ij}\left(\sum_{a=1}^{n}J_{ia}\dd y_a\right)\left(\sum_{b=1}^{n}J_{jb}\dd y_b\right)=\sum_{a,b=1}^{n}\left(\sum_{i,j=1}^{n}J_{ia}\,g_{ij}\,J_{jb}\right)\dd y_a\,\dd y_b."></div>
+      <p><strong>第 2 步（认出矩阵乘法）.</strong> <strong>矩阵转置与矩阵乘法的定义</strong>指出：$(J^{\mathsf T})_{ai}=J_{ia}$，且三个矩阵连乘的 $(a,b)$ 元满足 $(ABC)_{ab}=\sum_{i,j}A_{ai}B_{ij}C_{jb}$。这里取 $A=J^{\mathsf T}$、$B=G$、$C=J$，内层求和 $\sum_{i,j}J_{ia}g_{ij}J_{jb}$ 恰好等于 $(J^{\mathsf T}GJ)_{ab}$：</p>
+      <div class="math display" data-tex="(J^{\mathsf T}GJ)_{ab}=\sum_{i=1}^{n}\sum_{j=1}^{n}(J^{\mathsf T})_{ai}\,g_{ij}\,J_{jb}=\sum_{i,j=1}^{n}J_{ia}\,g_{ij}\,J_{jb}."></div>
+      <p><strong>第 3 步（对称性与结论）.</strong> 记 $H:=J^{\mathsf T}GJ$，则 $ds^2=\dd y^{\mathsf T}H\,\dd y$。又<strong>矩阵乘积的转置法则</strong>指出：$(ABC)^{\mathsf T}=C^{\mathsf T}B^{\mathsf T}A^{\mathsf T}$ 且 $(J^{\mathsf T})^{\mathsf T}=J$。这里 $G$ 对称（$G^{\mathsf T}=G$），所以 $H^{\mathsf T}=(J^{\mathsf T}GJ)^{\mathsf T}=J^{\mathsf T}G^{\mathsf T}(J^{\mathsf T})^{\mathsf T}=J^{\mathsf T}GJ=H$，仍为对称矩阵。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：正定性在换基下保持</summary><div class="ch1-proof-body">
-      <p>设 $G$ 正定、$J$ 可逆（换坐标可逆）。任取 $w\ne0$，令 $v=Jw$，则 $v\ne0$：</p>
+      <p>设 $G$ 正定且雅可比矩阵 $J$ 可逆（坐标变换可逆）。<strong>可逆矩阵的单射性（零空间平凡）</strong>指出：若方阵 $J$ 可逆且列向量 $w\ne0$，则 $Jw\ne0$（否则两边左乘 $J^{-1}$ 得 $w=0$，矛盾）。这里任取 $w\in\R^n\setminus\{0\}$，令 $v:=Jw$，由 $J$ 可逆得 $v\ne0$。再由<strong>矩阵乘积的转置法则</strong>（$(Jw)^{\mathsf T}=w^{\mathsf T}J^{\mathsf T}$）、<strong>矩阵乘法结合律</strong>，以及<strong>正定矩阵的定义</strong>（对任意非零实向量 $v$ 恒有 $v^{\mathsf T}Gv&gt;0$），依次可得</p>
       <div class="math display" data-tex="w^{\mathsf T}Hw=w^{\mathsf T}\bigl(J^{\mathsf T}GJ\bigr)w=(Jw)^{\mathsf T}G(Jw)=v^{\mathsf T}Gv&gt;0."></div>
-      <p>中间等号用的是 $(Jw)^{\mathsf T}=w^{\mathsf T}J^{\mathsf T}$（转置的性质）与矩阵乘法结合律；最后一步是 $G$ 正定的定义。故 $H$ 也正定，弧长与「距离为正」这件事不依赖于你选哪组坐标。$\square$</p>
+      <p>因为这对所有 $w\ne0$ 均成立且 $H$ 对称，根据正定矩阵的定义，$H$ 也正定；故弧长与「距离为正」不依赖于坐标选择。$\square$</p>
       <p>这一结论的物理版本——把 $G=I$ 换成随点变化的 $g_{ij}(x)$ 就是<strong>广义相对论</strong>里的时空度量，把 $G$ 换成内积空间上的算子就通向<strong>规范场论</strong>（<span class="ch1-tag">可跳过</span>；两者都只是背景，跳过不影响主线）。本章后面再出现 $g_{ij}$，指的始终只是「一个对称正定矩阵」。</p>
     </div></details>
   </div>
@@ -219,48 +219,46 @@
     <div class="math display" data-tex="n^{\mathsf T}Fn=\sum_{i,j=1}^{g}F_{ij}\,n_i n_j,\qquad n^{\mathsf T}z=\sum_{i=1}^{g}n_i z_i."></div>
     <p>第一项是<strong>二次型</strong>，第二项是<strong>线性函数</strong>；$F$ 对称、$\Imm F$ <strong>正定</strong>（<span class="ch1-tag">不超纲</span>，就是线代里 $x^{\mathsf T}Bx&gt;0$）。所以 $\Theta$ 不过是把高斯型级数 $\sum\ee^{-\pi n^2t}$ 推广到 $g$ 个整数变量，指数上放一个二次型。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\Theta(z,F)$ 绝对收敛（用正定、夹逼与几何级数）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（把 $F$ 拆成实部与虚部）.</strong> 写 $F=A+\iu B$，$A=A^{\mathsf T}$、$B=B^{\mathsf T}$ 都是实矩阵，$B=\Imm F$ 正定：</p>
+      <p><strong>第 1 步（把 $F$ 拆成实部与虚部）.</strong> 写 $F=A+\iu B$，其中 $A=\Ree F$、$B=\Imm F$ 均为实对称矩阵，且由假设 $B$ 正定。按矩阵线性性展开得</p>
       <div class="math display" data-tex="F=A+\iu B,\qquad \tfrac12 n^{\mathsf T}Fn=\tfrac12 n^{\mathsf T}An+\tfrac{\iu}{2}n^{\mathsf T}Bn."></div>
-      <p><strong>第 2 步（算每一项的模，用 $\ee^{\iu\alpha}$ 模为 $1$）.</strong> 令 $z=u+\iu v$（$u,v\in\R^g$），则</p>
-      <div class="math display" data-tex="2\pi\iu\left(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z\right)=\underbrace{\pi\iu n^{\mathsf T}An}_{\text{纯虚}}-\pi n^{\mathsf T}Bn+2\pi\iu n^{\mathsf T}u-2\pi n^{\mathsf T}v."></div>
-      <p>实部是 $-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v$，故（指数运算 + 欧拉公式）</p>
+      <p><strong>第 2 步（算每一项的模）.</strong> 令 $z=u+\iu v$（$u,v\in\R^g$），由乘法分配律与 $\iu^2=-1$ 展开指数：</p>
+      <div class="math display" data-tex="2\pi\iu\left(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z\right)=\underbrace{\pi\iu n^{\mathsf T}An+2\pi\iu n^{\mathsf T}u}_{\text{纯虚}}-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v."></div>
+      <p><strong>复指数的模长公式</strong>指出：对任意实数 $a,b$，有 $|\exp(a+\iu b)|=\ee^a|\ee^{\iu b}|=\ee^a$（因欧拉公式给出 $|\ee^{\iu b}|=\sqrt{\cos^2b+\sin^2b}=1$）。这里指数的实部为 $a=-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v$、虚部为 $b=\pi n^{\mathsf T}An+2\pi n^{\mathsf T}u$，两者均为实数；所以根据复指数模长公式得</p>
       <div class="math display" data-tex="\bigl|\exp\!\left(2\pi\iu\left(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z\right)\right)\bigr|=\ee^{-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v}."></div>
-      <p><strong>第 3 步（用正定性做夹逼）.</strong> 设 $\lambda&gt;0$ 是 $B$ 的最小特征值，由线代里的 Rayleigh 商 $n^{\mathsf T}Bn\ge\lambda\lVert n\rVert^2$；又 $|n^{\mathsf T}v|\le\lVert n\rVert\,\lVert v\rVert$（柯西--施瓦茨，线代）。于是对固定 $z$，</p>
-      <div class="math display" data-tex="\ee^{-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v}\le C\,\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}\qquad(\lVert n\rVert\ \text{充分大时})."></div>
-      <p><strong>第 4 步（化成几何级数，逐维相乘）.</strong> $\lVert n\rVert^2=n_1^2+\cdots+n_g^2$，所以</p>
-      <div class="math display" data-tex="\sum_{n\in\Z^g}\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}=\left(\sum_{m\in\Z}\ee^{-\frac{\pi\lambda}{2}m^2}\right)^{g}&lt;\infty,"></div>
-      <p>因为一维级数可用比值判别法（后项 / 前项 $\to0$）或直接与几何级数 $\sum\ee^{-cm}$ 比较而收敛。由<strong>夹逼</strong>与比较判别法，$\Theta(z,F)$ 绝对收敛；再和「函数项级数<strong>一致收敛</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，这里只需承认可对 $z$ 逐项求导）」配合，就知道它处处有定义。$\square$</p>
+      <p><strong>第 3 步（用正定性与柯西–施瓦茨做放缩）.</strong> <strong>实对称矩阵的 Rayleigh 商不等式</strong>指出：若实对称矩阵 $B$ 的最小特征值为 $\lambda$，则对所有实向量 $n\in\R^g$ 有 $n^{\mathsf T}Bn\ge\lambda\lVert n\rVert^2$（正定时 $\lambda&gt;0$）；<strong>柯西–施瓦茨不等式</strong>指出：对任意 $n,v\in\R^g$，有 $|n^{\mathsf T}v|\le\lVert n\rVert\lVert v\rVert$。这里 $B$ 实对称正定，故最小特征值 $\lambda&gt;0$；应用上述两条不等式并配方得 $-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v\le -\pi\lambda\lVert n\rVert^2+2\pi\lVert v\rVert\lVert n\rVert=-\frac{\pi\lambda}{2}\lVert n\rVert^2-\frac{\pi\lambda}{2}\bigl(\lVert n\rVert-\frac{2\lVert v\rVert}{\lambda}\bigr)^2+\frac{2\pi\lVert v\rVert^2}{\lambda}\le -\frac{\pi\lambda}{2}\lVert n\rVert^2+\frac{2\pi\lVert v\rVert^2}{\lambda}$。再由<strong>实指数函数的单调递增性</strong>，记 $C:=\exp\!\left(\frac{2\pi\lVert v\rVert^2}{\lambda}\right)$，对所有 $n\in\Z^g$ 恒有</p>
+      <div class="math display" data-tex="\ee^{-\pi n^{\mathsf T}Bn-2\pi n^{\mathsf T}v}\le C\,\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}."></div>
+      <p><strong>第 4 步（化成一维收敛级数的乘积）.</strong> 因为 $\lVert n\rVert^2=n_1^2+\cdots+n_g^2$，由复指数加法法则与<strong>正项级数的乘积展开（有限维 Fubini 定理）</strong>，有</p>
+      <div class="math display" data-tex="\sum_{n\in\Z^g}\ee^{-\frac{\pi\lambda}{2}\lVert n\rVert^2}=\left(\sum_{m\in\Z}\ee^{-\frac{\pi\lambda}{2}m^2}\right)^{g}."></div>
+      <p>对一维级数，因为所有整数 $m$ 满足 $m^2\ge|m|$，有 $\ee^{-\frac{\pi\lambda}{2}m^2}\le\ee^{-\frac{\pi\lambda}{2}|m|}$；<strong>几何级数收敛定理</strong>指出：当 $0&lt;r&lt;1$ 时 $\sum_{k=0}^\infty r^k=\frac{1}{1-r}&lt;\infty$。这里 $r=\ee^{-\frac{\pi\lambda}{2}}\in(0,1)$，故 $\sum_{m\in\Z}\ee^{-\frac{\pi\lambda}{2}|m|}=1+2\sum_{k=1}^\infty r^k&lt;\infty$。最后根据<strong>正项级数的比较判别法</strong>，$\sum_{n\in\Z^g}\bigl|\exp\!\bigl(2\pi\iu(\tfrac12 n^{\mathsf T}Fn+n^{\mathsf T}z)\bigr)\bigr|\le C\bigl(\sum_{m\in\Z}\ee^{-\frac{\pi\lambda}{2}m^2}\bigr)^g&lt;\infty$，故 $\Theta(z,F)$ 对任意 $z\in\C^g$ <strong>绝对收敛</strong>（再配合<strong>一致收敛</strong> <span class="ch1-tag">可跳过</span>，跳过不影响主线，可知其在 $\C^g$ 上全纯）。$\square$</p>
     </div></details>
     <h3>$g=1$ 的特例：一步步化到第二章的 $\theta(t)$</h3>
     <p>取 $g=1$。此时 $n\in\Z$ 是标量，$F$ 是 $1\times1$ 矩阵，即一个复数；$\Imm F&gt;0$ 意味着取 $F=\iu t$、$t&gt;0$。再取 $z=0$：</p>
     <div class="math display" data-tex="g=1,\quad F=\iu t\ (t&gt;0),\quad z=0:\qquad \tfrac12 n^{\mathsf T}Fn=\tfrac12(\iu t)n^2=\tfrac{\iu t n^2}{2}."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\Theta(0,\iu t)=\theta(t)$（逐项代入，不跳任何一步）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（把 $2\pi\iu$ 乘进指数）.</strong> 用 $\iu^2=-1$：</p>
+      <p><strong>第 1 步（对照 $\Theta(z,F)$ 的定义条件并化简二次项）.</strong> <strong>Riemann theta 函数的定义</strong>要求 $F$ 为 $g\times g$ 对称复矩阵且 $\Imm F$ 正定。当 $g=1$、$F=(\iu t)$（$t&gt;0$）时，$1\times1$ 矩阵自动对称且 $\Imm F=(t)&gt;0$ 正定，满足定义条件。又<strong>虚数单位的定义</strong>指出 $\iu^2=-1$，将 $2\pi\iu$ 乘进 $\tfrac12 n^{\mathsf T}Fn=\frac{\iu t n^2}{2}$ 得</p>
       <div class="math display" data-tex="2\pi\iu\cdot\frac{\iu t n^2}{2}=\pi\iu\cdot\iu t n^2=\pi\iu^2 t n^2=-\pi t n^2."></div>
-      <p><strong>第 2 步（$z=0$ 使线性项消失）.</strong> $n^{\mathsf T}z=n\cdot0=0$，故 $2\pi\iu\cdot0=0$。</p>
-      <p><strong>第 3 步（代回定义，$\Z^1=\Z$）.</strong></p>
+      <p><strong>第 2 步（$z=0$ 使线性项消失）.</strong> 取 $z=0\in\C^1$，则 $n^{\mathsf T}z=n\cdot0=0$，故 $2\pi\iu\,n^{\mathsf T}z=0$。</p>
+      <p><strong>第 3 步（代回定义，$\Z^1=\Z$）.</strong> 将第 1、2 步代入 $\Theta(z,F)$ 定义式，得</p>
       <div class="math display" data-tex="\Theta(0,\iu t)=\sum_{n\in\Z}\exp\!\left(-\pi t n^2\right)=\sum_{n\in\Z}\ee^{-\pi n^2 t}."></div>
-      <p><strong>第 4 步（认出第二章记号）.</strong> 第二章 §2.3 定义 $\theta(t)=\sum_{n\in\Z}\ee^{-\pi n^2t}=1+2\psi(t)$，其中 $\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$。所以</p>
+      <p><strong>第 4 步（对照 Jacobi theta 定义）.</strong> <strong>第二章 §2.3 的 Jacobi theta 定义</strong>指出：对 $t&gt;0$，$\theta(t):=\sum_{n\in\Z}\ee^{-\pi n^2t}=1+2\psi(t)$（其中 $\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$）。与第 3 步逐项相同，所以直接得到</p>
       <div class="math display" data-tex="\boxed{\;\Theta(0,\iu t)=\theta(t)\;}\qquad(\text{黎曼 1857 的 }g=1\text{ 特例就是 Jacobi theta})."></div>
-      <p>四步只用了 $\iu^2=-1$、幂的运算与求和符号，没有新工具。$\square$</p>
+      <p>四步只用了定义、$\iu^2=-1$ 与乘法运算，没有新工具。$\square$</p>
       <p><strong>顺带看一眼「回环」.</strong> 更一般的 $\Theta$ 变换公式是<strong>模形式</strong>（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比 $\sin(x+2\pi)=\sin x$ 的周期性）的祖先；Hecke 在 1930 年代证明一大类 $L$ 函数的函数方程都来自相应 theta 级数的 Poisson 求和变换，后来长成<strong>自守形式</strong>与 <strong>Langlands 纲领</strong>（<span class="ch1-tag">可跳过</span>，纯背景）。黎曼 1857 年造的工具，成了 20 世纪整个领域的入口。</p>
     </div></details>
     <h3>把 Jacobi 变换公式完整证一遍</h3>
     <p>第二章 §2.3 只给了结构证明，这里把配方、换元、高斯积分每一步都写出来（这正是本章「把跳过的展开」要补的地方）。</p>
     <div class="math display" data-tex="\boxed{\;\theta(t)=t^{-1/2}\,\theta(1/t)\;}\qquad(t&gt;0)."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\theta(t)=t^{-1/2}\theta(1/t)$（Poisson 求和 + 配方 + 高斯积分）</summary><div class="ch1-proof-body">
-      <p><strong>第 0 步（唯一要借用的外部事实）.</strong> <strong>Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span>（跳过不影响主线：它只用来解释恒等式从哪来，实验里可以直接数值验证）：设 $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\dd x$（<strong>傅里叶变换</strong> <span class="ch1-tag">可跳过</span>，类比高数里的傅里叶级数），则 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。全章只用它这一次。</p>
-      <p><strong>第 1 步（取 $f(x)=\ee^{-\pi t x^2}$，配方）.</strong> 指数上配成完全平方（高数）：</p>
+      <p><strong>第 0 步（唯一要借用的外部事实）.</strong> <strong>Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span> 指出：若函数 $f$ 及其<strong>傅里叶变换</strong> $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\dd x$ <span class="ch1-tag">可跳过</span> 在无穷远处足够快地衰减（例如 Schwartz 速降函数），则 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。跳过它的严格证明不影响主线，全章只用它这一次。</p>
+      <p><strong>第 1 步（取 $f(x)=\ee^{-\pi t x^2}$ 并配方）.</strong> 固定 $t&gt;0$，函数 $f(x)=\ee^{-\pi t x^2}$ 是速降高斯函数，满足 Poisson 求和条件。<strong>二次式配方法</strong>指出：对 $a\ne0$，有 $ax^2+bx=a\bigl(x+\frac{b}{2a}\bigr)^2-\frac{b^2}{4a}$。这里取 $a=-\pi t$、$b=-2\pi\iu\xi$（于是 $\frac{b}{2a}=\frac{\iu\xi}{t}$，$-\frac{b^2}{4a}=-\frac{-4\pi^2\xi^2}{-4\pi t}=-\frac{\pi\xi^2}{t}$），所以可得</p>
       <div class="math display" data-tex="-\pi t x^2-2\pi\iu x\xi=-\pi t\left(x+\frac{\iu\xi}{t}\right)^2-\frac{\pi\xi^2}{t}."></div>
-      <p>验算：右边展开 $=-\pi t\left(x^2+\frac{2\iu\xi}{t}x-\frac{\xi^2}{t^2}\right)-\frac{\pi\xi^2}{t}=-\pi t x^2-2\pi\iu\xi x+\frac{\pi\xi^2}{t}-\frac{\pi\xi^2}{t}$，正是左边。</p>
-      <p><strong>第 2 步（算高斯函数的傅里叶变换，用高斯积分换元）.</strong></p>
+      <p>展开右边验算：$-\pi t\left(x^2+\frac{2\iu\xi}{t}x-\frac{\xi^2}{t^2}\right)-\frac{\pi\xi^2}{t}=-\pi t x^2-2\pi\iu\xi x+\frac{\pi\xi^2}{t}-\frac{\pi\xi^2}{t}$，与左边完全一致。</p>
+      <p><strong>第 2 步（算高斯函数的傅里叶变换）.</strong> 由复指数加法法则，把与 $x$ 无关的因子 $\ee^{-\pi\xi^2/t}$ 提到积分外：</p>
       <div class="math display" data-tex="\hat f(\xi)=\int_{\R}\ee^{-\pi t x^2-2\pi\iu x\xi}\dd x=\ee^{-\pi\xi^2/t}\int_{\R}\ee^{-\pi t\left(x+\iu\xi/t\right)^2}\dd x."></div>
-      <p>把平移 $y=x+\iu\xi/t$ 看成复平移（这一步严格化属于 <span class="ch1-tag">可跳过</span> 的复变技术，跳过不影响主线；数值上实验会验证结果），再用概率统计里正态分布的归一化：令 $u=\sqrt{t}\,y$、$\dd y=\dd u/\sqrt t$，</p>
-      <div class="math display" data-tex="\int_{\R}\ee^{-\pi t y^2}\dd y=\frac{1}{\sqrt t}\int_{\R}\ee^{-\pi u^2}\dd u=t^{-1/2},\qquad \int_{\R}\ee^{-\pi u^2}\dd u=1."></div>
-      <p>所以</p>
-      <div class="math display" data-tex="\hat f(\xi)=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
+      <p><strong>高斯积分的复平移不变性</strong> <span class="ch1-tag">可跳过</span>（由柯西积分定理沿水平带状区域平移围道，且两端竖边按 $\ee^{-\pi t R^2}\to0$ 消失；跳过不影响主线）指出：对任意 $c\in\C$ 与 $t&gt;0$，有 $\int_{\R}\ee^{-\pi t(x+c)^2}\dd x=\int_{\R}\ee^{-\pi t y^2}\dd y$。这里取 $c=\frac{\iu\xi}{t}$，故积分化为实积分 $\int_{\R}\ee^{-\pi t y^2}\dd y$。再由<strong>反常积分换元法</strong>（令 $u=\sqrt{t}\,y$，单调递增，$\dd y=\frac{\dd u}{\sqrt t}$，积分限仍为 $(-\infty,\infty)$）与<strong>标准高斯积分公式</strong>（$\int_{\R}\ee^{-\pi u^2}\dd u=1$，等价于正态分布 $N(0,\frac{1}{2\pi})$ 的归一化），可得</p>
+      <div class="math display" data-tex="\int_{\R}\ee^{-\pi t y^2}\dd y=\frac{1}{\sqrt t}\int_{\R}\ee^{-\pi u^2}\dd u=t^{-1/2},\qquad \hat f(\xi)=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
       <p>特别地 $t=1$ 时 $\hat f=f$：<strong>高斯函数是傅里叶变换的不动点</strong>，这是整件事的核心。</p>
-      <p><strong>第 3 步（代入 Poisson 求和）.</strong> 左边 $\sum_{n\in\Z}f(n)=\sum_{n\in\Z}\ee^{-\pi n^2t}=\theta(t)$；右边 $\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$。故</p>
+      <p><strong>第 3 步（代入 Poisson 求和公式）.</strong> 因 $f(x)=\ee^{-\pi t x^2}$ 与 $\hat f(\xi)=t^{-1/2}\ee^{-\pi\xi^2/t}$ 均速降，满足第 0 步的 Poisson 求和公式条件；代入得左边 $\sum_{n\in\Z}f(n)=\sum_{n\in\Z}\ee^{-\pi n^2t}=\theta(t)$，右边 $\sum_{m\in\Z}\hat f(m)=\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$，所以</p>
       <div class="math display" data-tex="\theta(t)=t^{-1/2}\theta(1/t).\qquad\square"></div>
       <p><strong>不依赖 Poisson 的验证.</strong> 下面的实验直接数值计算两边，拖到任意 $t$ 都能看见重合；恒等式本身可以「看见」，即使暂时不接受它的证明，也不影响后面使用它。</p>
     </div></details>
@@ -268,17 +266,18 @@
     <p>由 $\psi=(\theta-1)/2$ 与上式，先把 $\psi$ 的变换算出来（逐项代数）：</p>
     <div class="math display" data-tex="\psi(t)=\frac{\theta(t)-1}{2}=\frac{t^{-1/2}\theta(1/t)-1}{2}=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}."></div>
     <details class="ch1-proof" open><summary>展开完整证明：由 $\theta$ 变换推出 $\Lambda_0(s)=\Lambda_0(1-s)$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（$\Gamma$ 换元，第二章 §2.2）.</strong> 令 $u=\pi n^2t$，得到</p>
-      <div class="math display" data-tex="\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\pi^{-s/2}\Gamma\!\left(\frac s2\right)n^{-s}\ \Longrightarrow\ \Lambda_0(s)=\int_0^\infty t^{s/2-1}\psi(t)\dd t."></div>
-      <p><strong>第 2 步（在 $t=1$ 切开，用 $\psi$ 变换改写 $[0,1]$ 段）.</strong></p>
-      <div class="math display" data-tex="\Lambda_0(s)=\int_0^1 t^{s/2-1}\left[t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}\right]\dd t+\int_1^\infty t^{s/2-1}\psi(t)\dd t."></div>
-      <p><strong>第 3 步（含 $\psi(1/t)$ 那项换元 $u=1/t$）.</strong> $t=u^{-1}$、$\dd t=-u^{-2}\dd u$，积分限 $(0,1]\to[1,\infty)$ 翻转吃掉负号；指数：</p>
-      <div class="math display" data-tex="t^{s/2-1}t^{-1/2}\dd t=u^{(3-s)/2}u^{-2}\dd u=u^{\frac{1-s}{2}-1}\dd u\ \Longrightarrow\ \int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u."></div>
-      <p><strong>第 4 步（剩下的初等积分）.</strong> 用 $\int_0^1 t^{a-1}\dd t=\frac1a$：</p>
-      <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t=\frac{1}{s-1}-\frac{1}{s}=\frac{1}{s(s-1)}."></div>
-      <p><strong>第 5 步（合并，得到对一切 $s$ 收敛的公式）.</strong></p>
+      <p><strong>第 1 步（$\Gamma$ 换元与逐项积分，第二章 §2.2）.</strong> 先设 $\Ree s&gt;1$。<strong>$\Gamma$ 函数的积分定义</strong>指出：对 $\Ree w&gt;0$，有 $\Gamma(w)=\int_0^\infty u^{w-1}\ee^{-u}\dd u$；<strong>反常积分换元法</strong>允许作线性伸缩 $u=\pi n^2 t$（$n\ge1$，$\dd u=\pi n^2\dd t$）。这里取 $w=\frac{s}{2}$（因 $\Ree s&gt;1$ 故 $\Ree w&gt;\frac12&gt;0$），代入得 $\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\pi^{-s/2}\Gamma\!\left(\frac s2\right)n^{-s}$。对所有 $n\ge1$ 求和：因为 $\sum_{n\ge1}\int_0^\infty\bigl|t^{s/2-1}\ee^{-\pi n^2t}\bigr|\dd t=\pi^{-\Ree s/2}\Gamma(\Ree s/2)\zeta(\Ree s)&lt;\infty$，根据<strong>Fubini–Tonelli 定理（绝对收敛下的求和与积分交换）</strong>，可交换 $\sum$ 与 $\int$ 得</p>
+      <div class="math display" data-tex="\Lambda_0(s):=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\int_0^\infty t^{s/2-1}\psi(t)\,\dd t\qquad(\Ree s&gt;1)."></div>
+      <p><strong>第 2 步（切分区间并代入 $\psi$ 变换）.</strong> <strong>积分区间可加性</strong>指出 $\int_0^\infty=\int_0^1+\int_1^\infty$。在 $(0,1]$ 上代入刚导出的变换公式 $\psi(t)=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$，得</p>
+      <div class="math display" data-tex="\Lambda_0(s)=\int_0^1 t^{s/2-1}\left[t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}\right]\dd t+\int_1^\infty t^{s/2-1}\psi(t)\,\dd t."></div>
+      <p><strong>第 3 步（含 $\psi(1/t)$ 项换元）.</strong> <strong>反常积分换元法</strong>指出：若 $t=\varphi(u)$ 在区间上严格单调可微，则 $\int_{\varphi(a)}^{\varphi(b)}g(t)\dd t=\int_a^b g(\varphi(u))\varphi'(u)\dd u$。对 $\int_0^1 t^{s/2-3/2}\psi(1/t)\dd t$ 作严格递减换元 $t=u^{-1}$（$u\in[1,\infty)$，$\dd t=-u^{-2}\dd u$，积分限 $(0,1]$ 变为 $(\infty,1]$，翻转积分限吃掉负号），指数化为 $t^{s/2-3/2}u^{-2}=u^{3/2-s/2-2}=u^{\frac{1-s}{2}-1}$；所以根据换元法得</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-1}t^{-1/2}\psi(1/t)\,\dd t=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\,\dd u."></div>
+      <p><strong>第 4 步（计算初等幂函数积分）.</strong> <strong>幂函数反常积分公式</strong>指出：当 $\Ree a&gt;0$ 时，$\int_0^1 t^{a-1}\dd t=\bigl[\frac{t^a}{a}\bigr]_0^1=\frac{1}{a}$。这里因 $\Ree s&gt;1$，两项的指数分别满足 $\Ree(\frac{s-1}{2})&gt;0$ 与 $\Ree(\frac{s}{2})&gt;0$，均满足条件；所以根据该公式并通分得</p>
+      <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t=\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac{1}{s}=\frac{1}{s(s-1)}."></div>
+      <p><strong>第 5 步（合并并解析延拓到全平面）.</strong> 将第 3、4 步代回第 2 步，把哑变量 $u$ 改写为 $t$，得</p>
       <div class="math display" data-tex="\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t."></div>
-      <p><strong>第 6 步（$s\leftrightarrow1-s$ 对称性）.</strong> $\frac{1}{(1-s)(-s)}=\frac{1}{s(s-1)}$，积分里两项只是交换位置（加法交换律），故 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
+      <p>因为 $t\ge1$ 时 $\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}$ 按 $\ee^{-\pi t}$ 指数衰减，该反常积分对<strong>一切</strong> $s\in\C$ 均绝对一致收敛从而定义整函数；根据<strong>解析延拓的唯一性</strong>，右端给出了 $\Lambda_0(s)$ 在全平面 $\C\setminus\{0,1\}$ 上的表达式。</p>
+      <p><strong>第 6 步（验证 $s\leftrightarrow1-s$ 对称性）.</strong> <strong>乘法交换律与加法交换律</strong>指出：在右端将 $s$ 换成 $1-s$ 后，有理项 $\frac{1}{(1-s)((1-s)-1)}=\frac{1}{(1-s)(-s)}=\frac{1}{s(s-1)}$ 不变，被积函数中的两项 $t^{s/2-1}+t^{\frac{1-s}{2}-1}$ 恰好互换位置而和不变；所以对一切 $s\ne0,1$ 恒有 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
       <p>这样，1857 年的 $\Theta(z,F)$ 在 $g=1$ 的退化、1851 年造的延拓语言、与 1859 年那条函数方程，被一条完整的初等推导串起来了：<strong>跳过 Poisson 求和的严格证明不影响这条链</strong>，因为第 1--6 步全是换元、分部积分与代数。</p>
     </div></details>
   </div>
@@ -298,16 +297,16 @@
     <p>它满足超几何方程（把 $F$ 代入后系数必须全为零）：</p>
     <div class="math display" data-tex="x(1-x)F''+\bigl(\gamma-(\alpha+\beta+1)x\bigr)F'-\alpha\beta F=0."></div>
     <details class="ch1-proof" open><summary>展开完整证明：系数递推 $c_{n+1}=\frac{(n+\alpha)(n+\beta)}{(n+1)(n+\gamma)}c_n$（幂级数解法）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（逐项求导，高数里的幂级数）.</strong></p>
+      <p><strong>第 1 步（逐项求导）.</strong> <strong>幂级数的逐项求导定理</strong>指出：若幂级数 $F(x)=\sum_{n=0}^{\infty}c_n x^n$ 在 $|x|&lt;R$ 内收敛，则其在 $|x|&lt;R$ 内无穷次可导，且导数可逐项求导得到。这里超几何级数在 $|x|&lt;1$ 内绝对收敛（由比值判别法），满足条件，所以逐项求一阶与二阶导数得</p>
       <div class="math display" data-tex="F=\sum_{n\ge0}c_nx^n,\quad F'=\sum_{n\ge1}nc_nx^{n-1},\quad F''=\sum_{n\ge2}n(n-1)c_nx^{n-2}."></div>
-      <p><strong>第 2 步（把三项分别展开，统一换成 $x^n$ 的系数）.</strong> 用换下标（令 $m=n-1$ 或 $m=n-2$）：</p>
-      <div class="math display" data-tex="xF''=\sum_{n\ge1}(n+1)n\,c_{n+1}x^n,\qquad -x^2F''=-\sum_{n\ge2}n(n-1)c_nx^n."></div>
-      <div class="math display" data-tex="\gamma F'=\sum_{n\ge0}\gamma(n+1)c_{n+1}x^n,\qquad -(\alpha+\beta+1)xF'=-\sum_{n\ge1}(\alpha+\beta+1)n\,c_nx^n,\qquad -\alpha\beta F=-\sum_{n\ge0}\alpha\beta c_nx^n."></div>
-      <p><strong>第 3 步（令 $x^n$ 的总系数为 $0$，整理 $c_{n+1}$ 与 $c_n$）.</strong> 含 $c_{n+1}$ 的是 $(n+1)n+\gamma(n+1)=(n+1)(n+\gamma)$；含 $c_n$ 的是 $-\bigl[n(n-1)+(\alpha+\beta+1)n+\alpha\beta\bigr]=-(n+\alpha)(n+\beta)$（展开核对：$n(n-1)+(\alpha+\beta+1)n+\alpha\beta=n^2-n+\alpha n+\beta n+n+\alpha\beta=(n+\alpha)(n+\beta)$）。于是</p>
+      <p><strong>第 2 步（把各项统一写成 $x^n$ 的幂级数）.</strong> <strong>级数求和的换标（平移指标）法则</strong>指出：将哑指标 $n$ 替换为 $m+k$（同时相应调整下限）不改变级数的和。在 $xF''=\sum_{n\ge2}n(n-1)c_n x^{n-1}$ 与 $\gamma F'=\sum_{n\ge1}\gamma n c_n x^{n-1}$ 中令 $m=n-1$（再把 $m$ 改记为 $n$），并注意 $n=0$ 时 $(n+1)n=0$、$n=0,1$ 时 $n(n-1)=0$，于是五项全部统一为 $\sum_{n\ge0}(\cdots)x^n$ 的形式：</p>
+      <div class="math display" data-tex="xF''=\sum_{n\ge0}(n+1)n\,c_{n+1}x^n,\qquad -x^2F''=-\sum_{n\ge0}n(n-1)c_nx^n."></div>
+      <div class="math display" data-tex="\gamma F'=\sum_{n\ge0}\gamma(n+1)c_{n+1}x^n,\qquad -(\alpha+\beta+1)xF'=-\sum_{n\ge0}(\alpha+\beta+1)n\,c_nx^n,\qquad -\alpha\beta F=-\sum_{n\ge0}\alpha\beta c_nx^n."></div>
+      <p><strong>第 3 步（合并同类幂次并令系数为零）.</strong> <strong>幂级数恒等定理（系数唯一性）</strong>指出：若幂级数 $\sum_{n=0}^{\infty}d_n x^n$ 在原点的某邻域内恒等于 $0$，则必有每个系数 $d_n=0$（$n\ge0$）。这里将第 2 步五项相加，按分配律合并 $x^n$ 的总系数：含 $c_{n+1}$ 的部分为 $(n+1)n+\gamma(n+1)=(n+1)(n+\gamma)$；含 $c_n$ 的部分为 $-\bigl[n(n-1)+(\alpha+\beta+1)n+\alpha\beta\bigr]=-(n^2+(\alpha+\beta)n+\alpha\beta)=-(n+\alpha)(n+\beta)$。因为 $F$ 在 $|x|&lt;1$ 内满足超几何方程（总和恒为 $0$），所以根据幂级数恒等定理，对所有 $n\ge0$ 有</p>
       <div class="math display" data-tex="(n+1)(n+\gamma)c_{n+1}-(n+\alpha)(n+\beta)c_n=0."></div>
-      <p><strong>第 4 步（解出递推并归纳）.</strong></p>
+      <p><strong>第 4 步（解出递推并验证通项）.</strong> 当 $\gamma\notin\Z_{\le0}$ 时，对所有 $n\ge0$ 有 $(n+1)(n+\gamma)\ne0$，移项并两边同除以 $(n+1)(n+\gamma)$ 得</p>
       <div class="math display" data-tex="c_{n+1}=\frac{(n+\alpha)(n+\beta)}{(n+1)(n+\gamma)}c_n,\qquad c_0=1."></div>
-      <p>对 $n$ 用<strong>归纳</strong>连乘即得 $c_n=\frac{(\alpha)_n(\beta)_n}{(\gamma)_n n!}$，与定义一致。$\square$</p>
+      <p><strong>数学归纳法</strong>指出：若命题对 $n=0$ 成立，且由 $n$ 成立可推出 $n+1$ 成立，则对一切 $n\ge0$ 成立。这里 $n=0$ 时 $\frac{(\alpha)_0(\beta)_0}{(\gamma)_0 0!}=1=c_0$；若 $c_n=\frac{(\alpha)_n(\beta)_n}{(\gamma)_n n!}$，代入递推即得 $c_{n+1}=\frac{(\alpha)_n(n+\alpha)\cdot(\beta)_n(n+\beta)}{(\gamma)_n(n+\gamma)\cdot n!(n+1)}=\frac{(\alpha)_{n+1}(\beta)_{n+1}}{(\gamma)_{n+1}(n+1)!}$。故通项与定义完全一致。$\square$</p>
       <p>整节到此为止：这些内容与 $\zeta$ 的零点和 $Z(t)$ 没有计算上的依赖，<strong>跳过不影响主线</strong>；留下它，只是为了看清「函数由奇点决定」这条哲学在黎曼头脑里有多早。</p>
     </div></details>
   </div>
@@ -322,12 +321,12 @@
     <p>最简单的模型是输运方程（一阶线性偏微分方程，特征线法，高数 <span class="ch1-tag">不超纲</span>）：</p>
     <div class="math display" data-tex="u_t+c\,u_x=0,\qquad u(x,0)=\phi(x)."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$u(x,t)=\phi(x-ct)$ 满足方程与初值（链式法则）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（猜解）.</strong> 令 $\xi=x-ct$，设 $u(x,t)=\phi(\xi)$。特征是直线 $x-ct=\text{常数}$。</p>
-      <p><strong>第 2 步（求两个偏导，用链式法则）.</strong> $\frac{\partial\xi}{\partial t}=-c$、$\frac{\partial\xi}{\partial x}=1$：</p>
+      <p><strong>第 1 步（设特征变量）.</strong> 设 $\phi$ 为一元可微函数，令中间变量 $\xi(x,t):=x-ct$，构造 $u(x,t):=\phi(\xi(x,t))=\phi(x-ct)$（直线 $x-ct=\text{常数}$ 即特征线）。</p>
+      <p><strong>第 2 步（求两个偏导数）.</strong> <strong>多元复合函数求导的链式法则</strong>指出：若 $\phi(\xi)$ 可微且 $\xi(x,t)$ 对 $x,t$ 存在偏导数，则复合函数 $u(x,t)=\phi(\xi(x,t))$ 满足 $u_t=\phi'(\xi)\frac{\partial\xi}{\partial t}$ 与 $u_x=\phi'(\xi)\frac{\partial\xi}{\partial x}$。这里 $\xi(x,t)=x-ct$ 对 $t,x$ 的偏导分别为 $\frac{\partial\xi}{\partial t}=-c$ 与 $\frac{\partial\xi}{\partial x}=1$，且 $\phi$ 可微，满足链式法则条件；所以可得</p>
       <div class="math display" data-tex="u_t=\phi'(\xi)\cdot(-c)=-c\,\phi'(x-ct),\qquad u_x=\phi'(\xi)\cdot 1=\phi'(x-ct)."></div>
-      <p><strong>第 3 步（代入方程）.</strong></p>
+      <p><strong>第 3 步（代入方程）.</strong> 将第 2 步的两个偏导代入方程左端，正负两项相消：</p>
       <div class="math display" data-tex="u_t+c\,u_x=-c\,\phi'(x-ct)+c\,\phi'(x-ct)=0."></div>
-      <p><strong>第 4 步（验初值）.</strong> $t=0$ 时 $\xi=x$，故 $u(x,0)=\phi(x)$。$\square$</p>
+      <p><strong>第 4 步（验证初值条件）.</strong> 取 $t=0$，此时 $\xi(x,0)=x-c\cdot0=x$，故 $u(x,0)=\phi(x)$，初值条件成立。$\square$</p>
       <p><strong>「Riemann 问题」是什么.</strong> 把初值取成分段常数：$x&lt;0$ 时 $u=u_L$，$x&gt;0$ 时 $u=u_R$（就是高数里的分段函数），再允许方程带非线性通量 $\partial_t u+\partial_x f(u)=0$。解里会出现<strong>激波</strong>（间断），激波速度由两侧状态差与通量差之比给出（用格林公式 / 分部积分可导出，属 <span class="ch1-tag">可跳过</span> 的 PDE 背景）。本章主线不依赖这一节，跳过它完全不影响 §5.7 的 $Z(t)$ 论证。</p>
     </div></details>
     <div class="ch1-note"><p><strong>别把「顺手」理解成「不重要」.</strong> 数论那六页与空气波那篇，共享的是同一个习惯：先给问题找到<strong>正确的变量</strong>（复变量 $s$、特征线 $\xi=x-ct$），再把剩下的计算交给初等工具。§5.7 里的 $\vartheta(t)$ 与 $Z(t)$，也是这种「先换变量」的做法。</p></div>
@@ -342,12 +341,12 @@
     <div class="math display" data-tex="\boxed{\;\ell(D)-\ell(K-D)=\deg D+1-g\;}."></div>
     <p>$\ell(D)$ 是「满足这些极点条件的亚纯函数」组成的<strong>线性空间维数</strong>——线代里的对象。20 世纪经 Weil、Grothendieck 发展，它长成<strong>层上同调</strong>与<strong>指标定理</strong>的原型（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比秩–零化度定理），而 <strong>Weil 猜想</strong>（有限域上的 RH 类比，<span class="ch1-tag">可跳过</span>，类比把整数换成模 $p$ 的钟表算术）正沿这条线提出、最终由 Deligne 证明。这些都属于<strong>拓扑</strong>与算术几何（<span class="ch1-tag">可跳过</span>，纯背景）。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$g=0$（Riemann 球面）时定理就是「次数 $\le d$ 的多项式空间维数 $=d+1$」</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（认出球面上的亚纯函数）.</strong> Riemann 球面上的亚纯函数恰是<strong>有理函数</strong> $P(z)/Q(z)$；若只允许在 $\infty$ 有极点、且阶数 $\le d$，则 $Q$ 必为常数，函数就是多项式 $P(z)=a_0+a_1z+\cdots+a_dz^d$（用部分分式分解，高数）。</p>
-      <p><strong>第 2 步（把它写成线代）.</strong> 这些多项式构成线性空间，基是 $1,z,z^2,\dots,z^d$：</p>
+      <p><strong>第 1 步（认出球面上的亚纯函数）.</strong> <strong>Riemann 球面上亚纯函数的刻画定理</strong>指出：Riemann 球面 $\widehat\C=\C\cup\{\infty\}$ 上的全体亚纯函数恰好是全体有理函数 $P(z)/Q(z)$（$P,Q$ 互素多项式），其有限点极点恰为 $Q$ 的零点，而在 $\infty$ 处的极点阶数为 $\max(\deg P-\deg Q,0)$。这里取除子 $D=d\cdot(\infty)$（$d\ge0$），要求函数在有限平面 $\C$ 上无极点且在 $\infty$ 处极点阶数 $\le d$；前者迫使分母 $Q(z)$ 无复根（由代数基本定理即 $Q$ 为非零常数），后者迫使 $\deg P\le d$；所以 $\mathcal{L}(D)$ 恰好是所有次数 $\le d$ 的复系数多项式 $P(z)=a_0+a_1z+\cdots+a_dz^d$。</p>
+      <p><strong>第 2 步（写成线性空间）.</strong> <strong>线性空间的生成集与维数定义</strong>指出：若向量组 $v_0,v_1,\dots,v_d$ 既张成线性空间 $V$ 又线性无关，则它是 $V$ 的一组基，且 $\dim V=d+1$。这里每个次数 $\le d$ 的多项式都是 $1,z,\dots,z^d$ 的线性组合，故</p>
       <div class="math display" data-tex="\mathcal{L}(D)=\operatorname{span}\{1,z,\dots,z^d\},\qquad \ell(D)=\dim\mathcal{L}(D)."></div>
-      <p><strong>第 3 步（证这 $d+1$ 个向量线性无关）.</strong> 若 $\sum_{k=0}^d a_kz^k\equiv0$（恒等为零多项式），取 $z=0$ 得 $a_0=0$；逐次求导再代 $z=0$ 得 $a_k=0$（或用范德蒙德行列式，线代）。故它们线性无关，</p>
+      <p><strong>第 3 步（证明 $1,z,\dots,z^d$ 线性无关）.</strong> <strong>多项式逐次求导法则</strong>指出：$(z^m)^{(k)}$ 当 $m=k$ 时为 $k!$、当 $m&lt;k$ 时为 $0$、当 $m&gt;k$ 时在 $z=0$ 处取值为 $0$（等价地，也可由<strong>范德蒙德行列式非零性</strong>对 $d+1$ 个互异点推出）。设线性组合 $P(z)=\sum_{m=0}^d a_m z^m\equiv0$，对其两边求 $k$ 阶导数并代入 $z=0$（$k=0,1,\dots,d$），得 $k!\,a_k=0$；因 $k!\ne0$，故所有 $a_k=0$。所以 $1,z,\dots,z^d$ 线性无关，根据维数定义得</p>
       <div class="math display" data-tex="\ell(D)=d+1=\deg D+1."></div>
-      <p><strong>第 4 步（对照定理）.</strong> 球面上 $g=0$、且 $K-D$ 的条件使 $\ell(K-D)=0$（没有满足它的非零函数，可用次数比较：要求次数 $\le -2$ 只能是零）。代入 $\ell(D)-\ell(K-D)=\deg D+1-g$ 得 $(d+1)-0=d+1-0$，成立。$\square$</p>
+      <p><strong>第 4 步（对照 Riemann–Roch 定理）.</strong> <strong>Riemann–Roch 定理</strong>指出：对亏格为 $g$ 的紧 Riemann 面上的除子 $D$，有 $\ell(D)-\ell(K-D)=\deg D+1-g$。这里 Riemann 球面亏格 $g=0$，典范除子 $K=-2(\infty)$，故 $K-D=-(d+2)(\infty)$ 要求函数在 $\C$ 上无极点且在 $\infty$ 处有至少 $d+2$ 阶零点，即多项式次数 $\le -(d+2)\le -2$，只有零函数满足，从而 $\ell(K-D)=0$。代入定理得 $(d+1)-0=d+1-0$，两边完全一致。$\square$</p>
       <p>这里的全部工具是：多项式、线性无关、维数、秩–零化度。<strong>跳过一般 $g$ 的拓扑语言，不影响本章后面的任何计算</strong>。</p>
     </div></details>
     <h3>Riemann--Siegel 主和与相位</h3>
@@ -358,37 +357,37 @@
     <div class="math display" data-tex="Z(t)=2\sum_{n=1}^{N}\frac{\cos\!\bigl(\vartheta(t)-t\log n\bigr)}{\sqrt n}+R(t),\qquad N=\left\lfloor\sqrt{\frac{t}{2\pi}}\right\rfloor."></div>
     <p>余项 $R(t)$ 有 $t^{-1/4}$ 领头、步长为 $t^{-1/2}$ 的渐近展开（Riemann--Siegel 公式）：形如 $(-1)^{N-1}\bigl(\tfrac{t}{2\pi}\bigr)^{-1/4}\sum_{k\ge0}C_k(p)\bigl(\tfrac{t}{2\pi}\bigr)^{-k/2}$（其中 $p=\sqrt{t/(2\pi)}-N$ 为小数部分），取有限项时误差可控。推导主和要用 <strong>Perron / Mellin 反演</strong> 与鞍点法（<span class="ch1-tag">可跳过</span>；跳过不影响主线，类比由特征函数反求分布），<strong>完整推导超出本讲义范围，我们如实标出</strong>；但主和的「形状」可以只用共轭与欧拉公式推出来，下面两个证明就是干这个的。实验里画的那条曲线，正是上面这个有限和。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$Z(t)$ 是实值函数（只用共轭 + 函数方程）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（$\zeta$ 的共轭对称，逐项取共轭）.</strong> 对 $\Ree s&gt;1$，$\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$，故 $\overline{\zeta(s)}=\zeta(\bar s)$；由解析延拓（<span class="ch1-tag">可跳过</span>，跳过不影响主线，这一步只承认「等式两边延拓后仍相等」）它对全平面成立。</p>
-      <p><strong>第 2 步（$\Gamma$ 与 $\pi^{-s/2}$ 的共轭）.</strong> $\Gamma(s)=\int_0^\infty\ee^{-t}t^{s-1}\dd t$，把被积函数取共轭并换元（实轴上 $\bar t=t$）得 $\overline{\Gamma(s)}=\Gamma(\bar s)$；同理 $\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$。于是对完成的 $\zeta$</p>
+      <p><strong>第 1 步（$\zeta$ 的共轭对称）.</strong> <strong>复共轭的运算律</strong>指出：对任意复数有 $\overline{\exp(w)}=\exp(\bar w)$，且对收敛级数有 $\overline{\sum c_n}=\sum\overline{c_n}$。当 $\Ree s&gt;1$ 时，$\zeta(s)=\sum_{n\ge1}\ee^{-s\log n}$ 收敛且 $\log n\in\R$，故逐项取共轭得 $\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$，从而 $\overline{\zeta(s)}=\zeta(\bar s)$。再由<strong>解析延拓的唯一性（Schwarz 反射原理）</strong> <span class="ch1-tag">可跳过</span>（跳过不影响主线：两个全纯函数在 $\Ree s&gt;1$ 上相等则在公共解析域上恒等），该共轭对称对全平面 $s\ne1$ 成立。</p>
+      <p><strong>第 2 步（$\Gamma$ 与 $\pi^{-s/2}$ 的共轭）.</strong> <strong>积分的复共轭线性性</strong>指出：对实区间上的收敛积分有 $\overline{\int_a^b g(u)\dd u}=\int_a^b\overline{g(u)}\dd u$。对 $\Ree s&gt;0$，在 $\Gamma(s)=\int_0^\infty\ee^{-u}u^{s-1}\dd u$ 中因 $u&gt;0$ 为实数，有 $\overline{\ee^{-u}u^{s-1}}=\ee^{-u}u^{\bar s-1}$，故 $\overline{\Gamma(s)}=\Gamma(\bar s)$（同样延拓到全平面）；同理 $\overline{\pi^{-s/2}}=\pi^{-\bar s/2}$。再由<strong>复共轭的乘法性</strong>（$\overline{z_1z_2z_3}=\overline{z_1}\,\overline{z_2}\,\overline{z_3}$），得</p>
       <div class="math display" data-tex="\Lambda_0(s)=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)\ \Longrightarrow\ \overline{\Lambda_0(s)}=\Lambda_0(\bar s)."></div>
-      <p><strong>第 3 步（把 $s=\tfrac12+\iu t$ 代进去）.</strong> 此时 $\bar s=\tfrac12-\iu t=1-s$。由第二章的函数方程 $\Lambda_0(s)=\Lambda_0(1-s)=\Lambda_0(\bar s)$，结合第 2 步：</p>
+      <p><strong>第 3 步（在临界线上应用函数方程）.</strong> <strong>$\Lambda_0$ 的函数方程（§5.4 / 第二章）</strong>指出：对所有 $s\ne0,1$ 恒有 $\Lambda_0(s)=\Lambda_0(1-s)$；<strong>复数为实数的充要条件</strong>指出：$w\in\R$ 当且仅当 $\bar w=w$。这里取临界线上的点 $s=\tfrac12+\iu t$（$t\in\R$），满足 $s\ne0,1$ 且 $\bar s=\tfrac12-\iu t=1-s$；结合第 2 步与函数方程得 $\overline{\Lambda_0(s)}=\Lambda_0(\bar s)=\Lambda_0(1-s)=\Lambda_0(s)$，所以根据充要条件得</p>
       <div class="math display" data-tex="\Lambda_0\!\left(\tfrac12+\iu t\right)=\overline{\Lambda_0\!\left(\tfrac12+\iu t\right)}\quad\Longrightarrow\quad \Lambda_0\!\left(\tfrac12+\iu t\right)\in\R."></div>
-      <p><strong>第 4 步（把 $\Lambda_0$ 的「相位」剥出来）.</strong> $s/2=\tfrac14+\tfrac{\iu t}{2}$，且 $\pi^{-s/2}=\pi^{-1/4}\ee^{-\frac{\iu t}{2}\log\pi}$，所以</p>
+      <p><strong>第 4 步（剥离相位得出 $Z(t)\in\R$）.</strong> <strong>非零复数的极坐标分解定理</strong>指出：任意非零复数 $w$ 可写成 $w=|w|\ee^{\iu\arg w}=|w|\ee^{\iu\Imm\log w}$。这里 $\tfrac s2=\tfrac14+\tfrac{\iu t}{2}$ 的实部为 $\tfrac14&gt;0$，故 $\Gamma(\tfrac14+\tfrac{\iu t}{2})\ne0$，且 $\pi^{-s/2}=\pi^{-1/4}\ee^{-\frac{\iu t}{2}\log\pi}$；应用极坐标分解并对照 <strong>$\vartheta(t)$ 的定义</strong> $\vartheta(t):=\Imm\log\Gamma(\tfrac14+\tfrac{\iu t}{2})-\frac{t}{2}\log\pi$，得</p>
       <div class="math display" data-tex="\pi^{-s/2}\Gamma\!\left(\frac s2\right)=\pi^{-1/4}\ee^{-\frac{\iu t}{2}\log\pi}\,\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)=\pi^{-1/4}\left|\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)\right|\ee^{\iu\vartheta(t)}."></div>
-      <p>最后一步正是 $\vartheta(t)$ 的定义（取虚部）：$\Imm\log\Gamma(\tfrac14+\tfrac{\iu t}{2})-\frac t2\log\pi=\vartheta(t)$。于是</p>
-      <div class="math display" data-tex="\Lambda_0\!\left(\tfrac12+\iu t\right)=\underbrace{\pi^{-1/4}\left|\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)\right|}_{&gt;0}\cdot\Bigl[\ee^{\iu\vartheta(t)}\zeta\!\left(\tfrac12+\iu t\right)\Bigr]=\text{正数}\cdot Z(t)."></div>
-      <p>左边是实数、前面的因子是正实数，故括号里 $Z(t)\in\R$。$\square$</p>
+      <p>代回 $\Lambda_0(\tfrac12+\iu t)$ 的定义式，得</p>
+      <div class="math display" data-tex="\Lambda_0\!\left(\tfrac12+\iu t\right)=\underbrace{\pi^{-1/4}\left|\Gamma\!\left(\tfrac14+\tfrac{\iu t}{2}\right)\right|}_{&gt;0}\cdot\Bigl[\ee^{\iu\vartheta(t)}\zeta\!\left(\tfrac12+\iu t\right)\Bigr]=\text{正实数}\cdot Z(t)."></div>
+      <p>因为左端 $\Lambda_0(\tfrac12+\iu t)\in\R$ 且前置因子为正实数（非零），两边同除以该正实数（实数对除法封闭），即得 $Z(t)\in\R$。$\square$</p>
       <p><strong>顺带两个推论.</strong> $\bigl|Z(t)\bigr|=\bigl|\zeta(\tfrac12+\iu t)\bigr|$（因为 $|\ee^{\iu\vartheta}|=1$），且 $Z(t)=0$ 当且仅当 $\zeta(\tfrac12+\iu t)=0$。</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：两段共轭和为什么合成 $2\sum\cos(\vartheta-t\log n)/\sqrt n$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（把 $n^{-s}$ 写成振幅 × 相位）.</strong> 在 $s=\tfrac12+\iu t$ 上，</p>
-      <div class="math display" data-tex="n^{-s}=n^{-1/2-\iu t}=n^{-1/2}\ee^{-\iu t\log n}\quad(\text{用}\ n^{-\iu t}=\ee^{-\iu t\log n})."></div>
-      <p><strong>第 2 步（乘上 $\ee^{\iu\vartheta}$）.</strong></p>
+      <p><strong>第 1 步（把 $n^{-s}$ 写成振幅 × 相位）.</strong> <strong>复数幂的定义与复指数加法法则</strong>指出：对正整数 $n$ 与 $s=\sigma+\iu t$，有 $n^{-s}:=\ee^{-(\sigma+\iu t)\log n}=\ee^{-\sigma\log n}\ee^{-\iu t\log n}=n^{-\sigma}\ee^{-\iu t\log n}$。这里在临界线上取 $\sigma=\tfrac12$，故</p>
+      <div class="math display" data-tex="n^{-s}=n^{-1/2-\iu t}=\frac{1}{\sqrt n}\,\ee^{-\iu t\log n}."></div>
+      <p><strong>第 2 步（乘上 $\ee^{\iu\vartheta(t)}$）.</strong> 再次应用<strong>复指数加法法则</strong> $\ee^a\ee^b=\ee^{a+b}$，得</p>
       <div class="math display" data-tex="\ee^{\iu\vartheta(t)}\,n^{-s}=\frac{1}{\sqrt n}\,\ee^{\iu\left(\vartheta(t)-t\log n\right)}."></div>
-      <p><strong>第 3 步（函数方程把 $s$ 与 $1-s$ 配成一对，取共轭相加）.</strong> 另一半贡献是它的共轭（因为 $\overline{n^{-s}}=n^{-\bar s}$ 且 $\bar s=1-s$）：</p>
+      <p><strong>第 3 步（配对共轭项）.</strong> <strong>复共轭运算律</strong>指出：对实数 $r,\alpha$ 有 $\overline{r\,\ee^{\iu\alpha}}=r\,\ee^{-\iu\alpha}$。函数方程将 $s=\tfrac12+\iu t$ 与 $1-s=\bar s$ 的贡献配成一对，因为 $\frac{1}{\sqrt n}$ 与 $\vartheta(t)-t\log n$ 均为实数，另一半的通项正是第 2 步通项的共轭：</p>
       <div class="math display" data-tex="\overline{\frac{1}{\sqrt n}\ee^{\iu\left(\vartheta-t\log n\right)}}=\frac{1}{\sqrt n}\ee^{-\iu\left(\vartheta-t\log n\right)}."></div>
-      <p><strong>第 4 步（用欧拉公式 $\ee^{\iu a}+\ee^{-\iu a}=2\cos a$，三角恒等式）.</strong></p>
+      <p><strong>第 4 步（合成为余弦）.</strong> <strong>欧拉公式的余弦推论</strong>指出：对任意实数 $a$，由 $\ee^{\iu a}=\cos a+\iu\sin a$ 与 $\ee^{-\iu a}=\cos a-\iu\sin a$ 相加得 $\ee^{\iu a}+\ee^{-\iu a}=2\cos a$。这里取实数 $a=\vartheta(t)-t\log n$，将第 2、3 步通项相加得</p>
       <div class="math display" data-tex="\frac{1}{\sqrt n}\left(\ee^{\iu\left(\vartheta-t\log n\right)}+\ee^{-\iu\left(\vartheta-t\log n\right)}\right)=\frac{2\cos\!\bigl(\vartheta(t)-t\log n\bigr)}{\sqrt n}."></div>
-      <p><strong>第 5 步（对 $n\le N$ 求和）.</strong> 有限项相加用分配律，得到主和 $2\sum_{n=1}^N\frac{\cos(\vartheta-t\log n)}{\sqrt n}$；截断取 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 是因为两半 Dirichlet 级数的「分界点」在 $\sqrt{t/(2\pi)}$（这来自鞍点处的换元，属 <span class="ch1-tag">可跳过</span> 的渐近分析，跳过不影响主线）。$\square$</p>
+      <p><strong>第 5 步（对 $n\le N$ 求和）.</strong> <strong>有限和分配律</strong>指出 $\sum_{n=1}^N(u_n+v_n)=\sum_{n=1}^N u_n+\sum_{n=1}^N v_n$，提取公因子 $2$ 即得主和 $2\sum_{n=1}^N\frac{\cos(\vartheta(t)-t\log n)}{\sqrt n}$；截断取 $N=\lfloor\sqrt{t/(2\pi)}\rfloor$ 是因为两半 Dirichlet 级数的「分界点」在 $\sqrt{t/(2\pi)}$（这来自鞍点处的换元，属 <span class="ch1-tag">可跳过</span> 的渐近分析，跳过不影响主线）。$\square$</p>
     </div></details>
     <h3>为什么「变号」就能严格确认一个零点</h3>
     <details class="ch1-proof" open><summary>展开完整证明：$Z(t_1)Z(t_2)&lt;0$ 时，$(t_1,t_2)$ 里必有临界线上的零点</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（连续性）.</strong> 连续性来自定义式 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$：$\zeta$ 在临界线 $\Ree s=\tfrac12$ 上全纯（$s=1$ 不在该线上），$\vartheta(t)$ 光滑，指数函数连续，故 $Z(t)$ 在 $t&gt;0$ 上连续，可对它用介值定理。<span class="ch1-note warn">注意不能改用「有限项之和连续」来论证：主和截断项数 $N(t)=\lfloor\sqrt{t/2\pi}\rfloor$ 是阶梯函数，在 $t=2\pi k^2$ 处会跳增一项 $2\cos(\vartheta-t\log(N+1))/\sqrt{N+1}$，一般非零，所以<strong>主和本身在跳点不连续</strong>。同理，实验里画的纯主和的变号点不能当作真实零点——小 $t$ 时余项 $R(t)$ 与主和同量级。</span></p>
-      <p><strong>第 2 步（用介值定理，高数）.</strong> 设 $Z(t_1)&lt;0&lt;Z(t_2)$（另一种符号同理）。连续函数在区间上取遍两端之间的一切值，故存在 $t_0\in(t_1,t_2)$ 使</p>
+      <p><strong>第 1 步（验证 $Z(t)$ 的实值性与连续性）.</strong> <strong>连续函数的复合与乘积连续性定理</strong>指出：若两个函数在某区间上连续，则它们的复合与乘积在该区间上也连续。这里对 $t&gt;0$，由上一证明 $Z(t)\in\R$；在定义式 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$ 中，$\zeta$ 在临界线 $\Ree s=\tfrac12$ 上全纯（唯一极点 $s=1$ 不在该线上）从而连续，$\vartheta(t)$ 光滑连续，复指数函数 $\ee^w$ 处处连续；所以根据该定理，$Z(t)$ 在闭区间 $[t_1,t_2]\subset(0,\infty)$ 上连续。<span class="ch1-note warn">注意不能改用「有限项之和连续」来论证：主和截断项数 $N(t)=\lfloor\sqrt{t/2\pi}\rfloor$ 是阶梯函数，在 $t=2\pi k^2$ 处会跳增一项 $2\cos(\vartheta-t\log(N+1))/\sqrt{N+1}$，一般非零，所以<strong>主和本身在跳点不连续</strong>。同理，实验里画的纯主和的变号点不能当作真实零点——小 $t$ 时余项 $R(t)$ 与主和同量级。</span></p>
+      <p><strong>第 2 步（应用介值定理）.</strong> <strong>闭区间上连续函数的介值定理（零点存在定理）</strong>指出：若实值函数 $f$ 在闭区间 $[t_1,t_2]$ 上连续且两端点异号（$f(t_1)f(t_2)&lt;0$），则至少存在一点 $t_0\in(t_1,t_2)$ 使 $f(t_0)=0$。这里 $Z(t)$ 是 $[t_1,t_2]$ 上的实值连续函数（第 1 步），且按假设 $Z(t_1)Z(t_2)&lt;0$，满足介值定理的全部条件；所以根据介值定理，存在 $t_0\in(t_1,t_2)$ 使</p>
       <div class="math display" data-tex="Z(t_0)=0."></div>
-      <p><strong>第 3 步（翻译回 $\zeta$）.</strong> 由 $Z(t)=\ee^{\iu\vartheta(t)}\zeta(\tfrac12+\iu t)$ 与 $\ee^{\iu\vartheta(t)}\ne0$（指数函数永不为零），得</p>
+      <p><strong>第 3 步（翻译回 $\zeta$ 的临界线零点）.</strong> <strong>复指数函数的非零性与复数无零因子律</strong>指出：对任意复数 $w$ 恒有 $\ee^w\ne0$（因 $\ee^w\ee^{-w}=1$），且若 $ab=0$ 而 $a\ne0$，则必有 $b=0$。这里 $0=Z(t_0)=\ee^{\iu\vartheta(t_0)}\zeta(\tfrac12+\iu t_0)$ 中第一因子 $\ee^{\iu\vartheta(t_0)}\ne0$，所以必有第二因子为零：</p>
       <div class="math display" data-tex="\zeta\!\left(\tfrac12+\iu t_0\right)=0,\qquad \Ree\!\left(\tfrac12+\iu t_0\right)=\frac12."></div>
-      <p><strong>第 4 步（为什么是「严格」确认）.</strong> 介值定理是构造性的存在性定理，不依赖任何猜想；只要数值上把 $Z(t_1)$、$Z(t_2)$ 算到足够精度、确认异号，就<strong>逻辑上保证</strong>临界线上有零点，且能夹逼定位。这正是 Turing 方法、Lehmer、Odlyzko 及当代大规模验证的算法基础。$\square$</p>
+      <p><strong>第 4 步（为什么是「严格」确认）.</strong> 介值定理是经典的存在性定理，不依赖任何猜想；只要数值上把 $Z(t_1)$、$Z(t_2)$ 算到足够精度、确认异号，就<strong>逻辑上保证</strong>临界线上有零点，且能夹逼定位。这正是 Turing 方法、Lehmer、Odlyzko 及当代大规模验证的算法基础。$\square$</p>
       <p>反过来，若 $Z(t)=0$ 则 $\zeta(\tfrac12+\iu t)=0$；两者零点一一对应。于是「数零点」变成了「数一条实值曲线的穿轴次数」——把一个复分析问题变成了高数里的看图说话。</p>
     </div></details>
     <figure class="ch1-figure">

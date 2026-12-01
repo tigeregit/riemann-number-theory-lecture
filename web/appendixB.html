@@ -107,13 +107,12 @@
     <p>把有限多个这样的括号相乘，展开就是分配律：每一项都是从每个括号里挑一个 $\frac1{p^k}$ 再相乘，即 $\frac1{p_1^{k_1}\cdots p_r^{k_r}}$。由算术基本定理，每个 $n\le N$ 的素因子都 $\le N$，且分解唯一，所以 $\frac1n$ 在这些项里恰好出现一次；乘积里还有更多项（含大于 $N$ 的素数幂），因此乘积 $\ge$ 调和数：</p>
     <div class="math display" data-tex="\prod_{p\le N}\left(1-\frac1p\right)^{-1}=\prod_{p\le N}\sum_{k\ge0}\frac1{p^k}\ \ge\ \sum_{n\le N}\frac1n=H_N."></div>
     <details class="ch1-proof" open><summary>展开完整证明：乘积展开里的每一项与 $n\le N$ 一一对应</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（两个括号就够看）.</strong> 取两个素数 $p\ne q$，用分配律逐项乘：</p>
-      <div class="math display" data-tex="\left(\sum_{a\ge0}p^{-a}\right)\left(\sum_{b\ge0}q^{-b}\right)=\sum_{a\ge0}\sum_{b\ge0}\frac1{p^a q^b}."></div>
-      <p>右边出现的分母恰好是形如 $p^a q^b$ 的整数，每个只出现一次（这是唯一分解）。</p>
-      <p><strong>第 2 步（归纳到任意有限个括号）.</strong> 设对 $r$ 个素数已证 $\prod_{i\le r}\bigl(\sum_{k\ge0}p_i^{-k}\bigr)=\sum_{m\in M_r}\frac1m$，其中 $M_r$ 是「素因子只落在 $\{p_1,\dots,p_r\}$ 里」的整数集合。再乘一个括号：</p>
+      <p><strong>第 0 步：每个因子展开为绝对收敛的几何级数.</strong> <strong>几何级数公式</strong>指出：对任意 $|q|&lt;1$，有 $(1-q)^{-1}=\sum_{k=0}^\infty q^k$，且该级数绝对收敛。这里对每个素数 $p\ge2$ 取 $q=1/p\in(0,\frac12]$，满足 $|q|&lt;1$；所以根据几何级数公式得 $(1-1/p)^{-1}=\sum_{k=0}^\infty p^{-k}$（正项收敛级数）。</p>
+      <p><strong>第 1 步：两个绝对收敛级数相乘与唯一分解.</strong> <strong>绝对收敛级数乘法定理</strong>指出：若 $\sum a_i$ 与 $\sum b_j$ 绝对收敛，则其乘积等于所有交叉项 $a_i b_j$ 按任意顺序求和，且结果仍绝对收敛。<strong>算术基本定理</strong>指出：每个正整数的素因子分解在次序意义下唯一。对两个不同素数 $p\ne q$，因 $\sum_{a\ge0}p^{-a}$ 与 $\sum_{b\ge0}q^{-b}$ 均正项收敛，相乘得 $\sum_{a\ge0}\sum_{b\ge0}\frac{1}{p^a q^b}$；由算术基本定理，不同指数对 $(a,b)$ 给出不同的整数 $p^a q^b$，故每个形如 $p^a q^b$ 的整数恰出现一次。</p>
+      <p><strong>第 2 步：归纳到任意有限个素数.</strong> <strong>数学归纳法</strong>指出：若命题对 $r=1$ 成立，且由 $r$ 成立可推出 $r+1$ 成立，则对一切正整数 $r$ 成立。记 $M_r$ 为素因子全落在 $\{p_1,\dots,p_r\}$ 中的正整数集合。$r=1$ 时即第 0 步。设对 $r$ 个素数已有 $\prod_{i=1}^r\bigl(\sum_{k\ge0}p_i^{-k}\bigr)=\sum_{m\in M_r}\frac1m$（正项收敛）；再乘第 $r+1$ 个收敛级数 $\sum_{k\ge0}p_{r+1}^{-k}$，由绝对收敛级数乘法定理得</p>
       <div class="math display" data-tex="\left(\sum_{m\in M_r}\frac1m\right)\left(\sum_{k\ge0}p_{r+1}^{-k}\right)=\sum_{m\in M_r}\sum_{k\ge0}\frac1{m\,p_{r+1}^{k}}=\sum_{m'\in M_{r+1}}\frac1{m'},"></div>
-      <p>最后一步还是唯一分解：$m'=m\,p_{r+1}^k$ 的分解唯一，故每项只出现一次。归纳完成（用的是数学归纳法，高数里数列归纳的同一套）。</p>
-      <p><strong>第 3 步（为什么 $\ge H_N$）.</strong> 设 $P_N=\{p:p\le N\}$。任何 $n\le N$ 的素因子都 $\le n\le N$，故 $n\in M_{|P_N|}$，于是 $\frac1n$ 出现在乘积展开里；且所有项都是正数。所以</p>
+      <p>最后一步依据<strong>算术基本定理</strong>：$p_{r+1}\notin\{p_1,\dots,p_r\}$，故每个 $m'\in M_{r+1}$ 唯一写成 $m'=m\,p_{r+1}^k$（$m\in M_r,\ k\ge0$），映射 $(m,k)\mapsto m'$ 是双射，重标号合法。根据数学归纳法，结论对任意有限个素数成立。</p>
+      <p><strong>第 3 步：正项级数的子集不等式.</strong> <strong>正项级数的部分和单调性</strong>指出：若级数各项均非负且收敛，则其任意子集上的和不超过总和。这里取 $P_N=\{p:p\le N\}$，任何正整数 $n\le N$ 的所有素因子必 $\le n\le N$，故 $\{1,2,\dots,N\}\subseteq M_{|P_N|}$；又每一项 $\frac1m&gt;0$，满足条件；所以根据子集不等式得</p>
       <div class="math display" data-tex="\prod_{p\le N}\left(1-\frac1p\right)^{-1}=\sum_{m\in M_{|P_N|}}\frac1m\ \ge\ \sum_{n\le N}\frac1n=H_N.\qquad\square"></div>
     </div></details>
 
@@ -123,11 +122,10 @@
     <p>现在把 $k\ge2$ 的尾巴<strong>放大</strong>：因为 $k\ge2$ 时 $\frac1k\le1$，且 $0\le x\le\frac12$ 时 $\sum_{k\ge2}x^k=\frac{x^2}{1-x}\le2x^2$（几何级数求和 + 夹逼）。于是</p>
     <div class="math display" data-tex="-\log(1-x)=x+\sum_{k\ge2}\frac{x^k}{k}\ \le\ x+\sum_{k\ge2}x^k=x+\frac{x^2}{1-x}\ \le\ x+2x^2."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$-\log(1-x)\le x+2x^2$ 的每一步放大都合法</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步.</strong> $-\log(1-x)=\int_0^x\frac{\dd t}{1-t}$：这是换元积分，$\frac{\dd}{\dd t}\bigl[-\log(1-t)\bigr]=\frac1{1-t}$。</p>
-      <p><strong>第 2 步.</strong> 对 $0\le t\le x\le\frac12$，$\frac1{1-t}=\sum_{k\ge0}t^k$ 收敛且各项 $\ge0$，逐项积分得 $\sum_{k\ge1}x^k/k$。</p>
-      <p><strong>第 3 步.</strong> $k\ge2\Rightarrow \frac1k\le1$，故 $\sum_{k\ge2}\frac{x^k}k\le\sum_{k\ge2}x^k$。这里用的是「逐项比较」：每个系数都不变大，和就不变大。</p>
-      <p><strong>第 4 步.</strong> $\sum_{k\ge2}x^k=x^2(1+x+x^2+\cdots)=\frac{x^2}{1-x}$，就是几何级数求和（首项 $x^2$、公比 $x$）。</p>
-      <p><strong>第 5 步.</strong> $x\le\frac12\Rightarrow1-x\ge\frac12\Rightarrow\frac1{1-x}\le2$，故 $\frac{x^2}{1-x}\le2x^2$。合起来：</p>
+      <p><strong>第 1 步：写成定积分.</strong> <strong>微积分基本定理（牛顿–莱布尼茨公式）</strong>指出：若 $F'(t)=f(t)$ 在 $[0,x]$ 上连续，则 $\int_0^x f(t)\dd t=F(x)-F(0)$。这里取 $F(t)=-\log(1-t)$，因 $0\le x\le\frac12&lt;1$，在 $[0,x]$ 上 $F'(t)=\frac{1}{1-t}$ 连续且 $F(0)=0$，满足条件；所以得 $-\log(1-x)=\int_0^x\frac{\dd t}{1-t}$。</p>
+      <p><strong>第 2 步：幂级数展开与逐项积分.</strong> <strong>几何级数公式</strong>指出：当 $|t|&lt;1$ 时 $\frac{1}{1-t}=\sum_{k=0}^\infty t^k$；<strong>幂级数在收敛区间内逐项积分定理</strong>指出：在收敛半径内的闭区间 $[0,x]$ 上幂级数一致收敛，可逐项积分。这里 $0\le t\le x\le\frac12&lt;1$ 落在收敛区间内，满足两个定理的条件；所以逐项积分得 $-\log(1-x)=\sum_{k=0}^\infty\frac{x^{k+1}}{k+1}=\sum_{k=1}^\infty\frac{x^k}{k}$。</p>
+      <p><strong>第 3 步：逐项比较放缩.</strong> <strong>正项级数比较不等式</strong>指出：若 $0\le a_k\le b_k$ 且 $\sum b_k$ 收敛，则 $\sum a_k\le\sum b_k$。这里对 $k\ge2$ 有 $x^k\ge0$ 且 $\frac1k\le1$，故 $0\le\frac{x^k}{k}\le x^k$；同时由<strong>几何级数公式</strong>（公比 $x\in[0,\frac12]$ 满足 $|x|&lt;1$），$\sum_{k=2}^\infty x^k=x^2\sum_{j=0}^\infty x^j=\frac{x^2}{1-x}$ 收敛。所以根据比较不等式得 $-\log(1-x)\le x+\frac{x^2}{1-x}$。</p>
+      <p><strong>第 4 步：倒数单调性收尾.</strong> <strong>正数倒数的单调递减性</strong>指出：若 $0&lt;a\le b$，则 $\frac1b\le\frac1a$。这里由 $x\le\frac12$ 得 $1-x\ge\frac12&gt;0$，满足条件，故 $\frac{1}{1-x}\le2$；乘以 $x^2\ge0$ 得 $\frac{x^2}{1-x}\le 2x^2$。合起来即得</p>
       <div class="math display" data-tex="-\log(1-x)\le x+2x^2\qquad\left(0\le x\le\tfrac12\right).\qquad\square"></div>
       <p>顺便记一句：其实也能直接给出更强的 $-\log(1-x)\le x+x^2$（把 $\int_0^x\frac1{1-t}\dd t$ 用 $\frac1{1-t}\le1+2t$ 夹逼），两条都够用，讲义选了 $x+2x^2$ 是因为记号整齐。</p>
     </div></details>
@@ -138,17 +136,16 @@
     <p>对每个 $p\le N$ 取 $x=\frac1p\le\frac12$（$p\ge2$ 时成立），套用第 2 块：</p>
     <div class="math display" data-tex="\sum_{p\le N}-\log\left(1-\frac1p\right)\ \le\ \sum_{p\le N}\frac1p+2\sum_{p\le N}\frac1{p^2}."></div>
     <details class="ch1-proof" open><summary>展开完整证明：合并成 $\log\log N-\bigO(1)$，并算出具体常数</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：$H_N$ 的下界（积分比较）.</strong> $\frac1n\ge\int_n^{n+1}\frac{\dd t}{t}$（因为 $\frac1t\le\frac1n$ 当 $t\in[n,n+1]$），求和得</p>
+      <p><strong>第 1 步：$H_N$ 的下界（单调递减函数积分比较）.</strong> <strong>单调递减函数的积分比较不等式</strong>指出：若 $f(t)$ 在 $[n,n+1]$ 上单调递减，则 $f(n)\ge\int_n^{n+1}f(t)\dd t$。这里 $f(t)=\frac1t$ 在 $[1,\infty)$ 上严格递减，对每个 $n=1,\dots,N$ 满足条件；相加并用<strong>积分的区间可加性</strong>，得</p>
       <div class="math display" data-tex="H_N=\sum_{n\le N}\frac1n\ \ge\ \int_1^{N+1}\frac{\dd t}{t}=\log(N+1)\ \ge\ \log N."></div>
-      <p>于是 $\log H_N\ge\log\log N$（注意 $N\ge3$ 时 $\log N&gt;1$，取对数安全）。</p>
-      <p><strong>第 2 步：二次项被一个常数压住（夹逼 + 积分判别）.</strong> 素数只是正整数的一部分，故</p>
+      <p><strong>自然对数的单调递增性</strong>指出：若 $0&lt;a\le b$，则 $\log a\le\log b$。当 $N\ge3$ 时 $\log N&gt;1&gt;0$，故 $0&lt;\log N\le H_N$ 满足条件，取对数得 $\log\log N\le\log H_N$。</p>
+      <p><strong>第 2 步：二次项被常数压住（正项子集不等式 + 积分判别法）.</strong> <strong>单调递减函数的积分上界</strong>指出：若 $g(t)\ge0$ 在 $[1,\infty)$ 上单调递减，则对任意 $n\ge2$ 有 $g(n)\le\int_{n-1}^n g(t)\dd t$，从而 $\sum_{n=1}^\infty g(n)\le g(1)+\int_1^\infty g(t)\dd t$。这里素数集是正整数集的子集且 $g(t)=\frac{1}{t^2}&gt;0$ 在 $[1,\infty)$ 上严格递减，满足条件；所以根据子集不等式与积分上界得</p>
       <div class="math display" data-tex="\sum_{p\le N}\frac1{p^2}\ \le\ \sum_{n\ge1}\frac1{n^2}\ \le\ 1+\int_1^\infty\frac{\dd t}{t^2}=1+1=2."></div>
-      <p>这里 $\sum_{n\ge1}n^{-2}\le1+\int_1^\infty t^{-2}\dd t$ 用的是高数里的积分判别法：把 $\frac1{n^2}$ 看成 $[n-1,n]$ 上矩形的面积，与 $t^{-2}$ 的曲线比较。</p>
-      <p><strong>第 3 步：移项.</strong> 把上面三行串起来：</p>
+      <p><strong>第 3 步：不等式传递与移项.</strong> <strong>实数不等式的传递性</strong>指出：若 $A\le B\le C\le D$，则 $A\le D$。把第 1 步、第 1–2 块与第 2 步串起来：</p>
       <div class="math display" data-tex="\log\log N\ \le\ \log H_N\ \le\ \sum_{p\le N}\frac1p+2\sum_{p\le N}\frac1{p^2}\ \le\ \sum_{p\le N}\frac1p+4."></div>
-      <p>两边减去 $4$：</p>
-      <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log\log N-4=\log\log N-\bigO(1).\qquad\square"></div>
-      <p>常数 $C=4$ 是随手算的（把 $\sum 1/n^2$ 估成 $2$、再乘 $2$ 得 $4$），紧一点能更小，但题目只要求它与 $N$ 无关。这一步只用了分配律、几何级数、换元积分、积分判别、夹逼，全部在三门课里。</p>
+      <p>两边同减 $4$，即得</p>
+      <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log\log N-4=\log\log N-\bigO(1)\qquad(N\ge3).\qquad\square"></div>
+      <p>常数 $C=4$ 是随手算的（把 $\sum 1/n^2$ 估成 $2$、再乘 $2$ 得 $4$），紧一点能更小，但题目只要求它与 $N$ 无关。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>一个诚实的边界</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这道题在第一章被用来说明「素数倒数和发散」；反过来，$\sum_p 1/p$ 发散也可以由欧拉乘积在 $s\to1^+$ 时发散这件事看出来。更精细的 $\sum_{p\le N}1/p=\log\log N+M+\bigO(1/\log N)$（Mertens 常数 $M$）需要更多工具，本附录不证，也不假装证过。</p></div>
   </div>
@@ -171,20 +168,12 @@
     <p>令 $u=1/t$，则 $t=u^{-1}$、$\dd t=-u^{-2}\dd u$、积分限 $(0,1]\to[1,\infty)$ 翻转吃掉负号；先合并 $t^{s/2-1}\cdot t^{-1/2}=t^{s/2-3/2}$，再算 $(u^{-1})^{s/2-3/2}=u^{(3-s)/2}$，最后乘 $u^{-2}$ 得 $u^{(3-s)/2-2}=u^{(1-s)/2-1}$。</p>
 
     <details class="ch1-proof" open><summary>展开完整证明：每一步的指数与积分限都写出来</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：合并 $t$ 的两个幂（同底数幂相乘，指数相加）.</strong></p>
+      <p><strong>第 1 步：合并 $t$ 的两个幂.</strong> <strong>同底数幂乘法法则</strong>指出：对正实数 $t&gt;0$ 与任意复数 $a,b$，有 $t^a\cdot t^b=t^{a+b}$（因 $t^a=\ee^{a\log t}$ 且 $\ee^{z_1}\ee^{z_2}=\ee^{z_1+z_2}$）。这里 $t\in(0,1)$ 为正实数，取 $a=\frac s2-1,\ b=-\frac12$，满足条件；所以得</p>
       <div class="math display" data-tex="t^{s/2-1}\cdot t^{-1/2}=t^{\,s/2-1-1/2}=t^{\,s/2-3/2}."></div>
-      <p><strong>第 2 步：换元 $u=1/t$，即 $t=u^{-1}$.</strong> 用幂的乘方 $(u^{-1})^a=u^{-a}$：</p>
-      <div class="math display" data-tex="t^{\,s/2-3/2}=\left(u^{-1}\right)^{s/2-3/2}=u^{\,-(s/2-3/2)}=u^{\,(3-s)/2}."></div>
-      <p>验算指数：$-\left(\frac s2-\frac32\right)=-\frac s2+\frac32=\frac{3-s}{2}$，就是通分。</p>
-      <p><strong>第 3 步：微分与积分限.</strong> $t=u^{-1}\Rightarrow \dd t=-u^{-2}\dd u$；当 $t:0\to1$ 时 $u=\frac1t:\infty\to1$。于是</p>
-      <div class="math display" data-tex="\dd t=-u^{-2}\,\dd u,\qquad t:0\to1\ \Longleftrightarrow\ u:\infty\to1."></div>
-      <p><strong>第 4 步：把三段拼起来，负号翻回积分方向.</strong></p>
-      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_\infty^1 u^{(3-s)/2}\psi(u)\left(-u^{-2}\dd u\right)=\int_1^\infty u^{(3-s)/2}\,u^{-2}\,\psi(u)\,\dd u."></div>
-      <p>第二个等号：$\int_\infty^1(-f(u))\dd u=\int_1^\infty f(u)\dd u$，即交换积分限变号，与微分带来的负号恰好抵消。</p>
-      <p><strong>第 5 步：合并 $u$ 的指数.</strong></p>
-      <div class="math display" data-tex="\frac{3-s}{2}-2=\frac{3-s-4}{2}=\frac{-1-s}{2}=\frac{1-s}{2}-1."></div>
-      <p>逐步看：$3-4=-1$；$\frac{-1-s}{2}=\frac{1-s-2}{2}=\frac{1-s}{2}-1$。于是</p>
-      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\,\dd u.\qquad\square"></div>
+      <p><strong>第 2 步：反常积分换元与幂的乘方.</strong> <strong>反常积分换元公式</strong>指出：若 $t=\varphi(u)$ 在 $(1,\infty)$ 上严格单调、连续可微，且 $\varphi(1)=1$、$\varphi(+\infty)=0^+$，则 $\int_0^1 f(t)\dd t=\int_\infty^1 f(\varphi(u))\varphi'(u)\dd u$。这里令 $u=1/t$，即 $t=\varphi(u)=u^{-1}$，在 $(1,\infty)$ 上严格递减且连续可微，微分 $\dd t=-u^{-2}\dd u$，满足条件。再由<strong>正实数底的幂的乘方法则</strong> $(u^{-1})^c=\ee^{c\log(u^{-1})}=\ee^{-c\log u}=u^{-c}$（$u&gt;0$），得 $t^{s/2-3/2}=(u^{-1})^{s/2-3/2}=u^{-(s/2-3/2)}=u^{(3-s)/2}$。代入积分得</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_\infty^1 u^{(3-s)/2}\psi(u)\left(-u^{-2}\dd u\right)."></div>
+      <p><strong>第 3 步：翻转积分限与合并指数.</strong> <strong>定积分上下限交换性质</strong>指出：$\int_b^a g(u)\dd u=-\int_a^b g(u)\dd u$。这里交换积分限 $\infty$ 与 $1$ 产生的负号与 $-u^{-2}\dd u$ 的负号恰好抵消。最后再次应用<strong>同底数幂乘法法则</strong>，将指数相加并通分 $\frac{3-s}{2}-2=\frac{3-s-4}{2}=\frac{-1-s}{2}=\frac{1-s}{2}-1$，即得</p>
+      <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\,\dd t=\int_1^\infty u^{(3-s)/2}\,u^{-2}\,\psi(u)\,\dd u=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\,\dd u.\qquad\square"></div>
       <p>注意结果里 $s$ 被换成了 $1-s$：这正是函数方程 $\Lambda_0(s)=\Lambda_0(1-s)$ 的来源，而整件事只用了同底数幂、换元积分、积分限翻转这三样高数工具。</p>
     </div></details>
 
@@ -192,12 +181,12 @@
     <p>theta 变换还留下 $\frac12(t^{-1/2}-1)$ 这一项，乘上 $t^{s/2-1}$ 后是</p>
     <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t."></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s(s-1)}$</summary><div class="ch1-proof-body">
-      <p><strong>工具.</strong> 幂函数积分（要求 $\Ree a&gt;0$，高数里的反常积分）：</p>
-      <div class="math display" data-tex="\int_0^1 t^{a-1}\,\dd t=\frac1a\qquad(\Ree a&gt;0)."></div>
-      <p><strong>第 1 项.</strong> $a=\frac s2-\frac12=\frac{s-1}{2}$，故 $\int_0^1 t^{s/2-3/2}\dd t=\frac{1}{(s-1)/2}=\frac{2}{s-1}$。</p>
-      <p><strong>第 2 项.</strong> $a=\frac s2$，故 $\int_0^1 t^{s/2-1}\dd t=\frac{1}{s/2}=\frac{2}{s}$。合起来：</p>
+      <p>· <strong>幂函数反常积分公式</strong>（由牛顿–莱布尼茨公式与 $\lim_{t\to0^+}t^{\Ree a}=0$ 得出）指出：对任意复数 $a$ 满足 $\Ree a&gt;0$，有 $\int_0^1 t^{a-1}\dd t=\bigl[\frac{t^a}{a}\bigr]_0^1=\frac1a$。</p>
+      <p>· <strong>反常积分的线性性</strong>指出：若两个反常积分各自收敛，则线性组合的积分等于积分的线性组合。这里限定 $\Ree s&gt;1$，检验两项的指数：</p>
+      <p><strong>第 1 项.</strong> $t^{s/2-3/2}=t^{a_1-1}$，其中 $a_1=\frac{s-1}{2}$；因 $\Ree s&gt;1$，有 $\Ree a_1=\frac{\Ree s-1}{2}&gt;0$，满足条件，故 $\int_0^1 t^{s/2-3/2}\dd t=\frac{1}{(s-1)/2}=\frac{2}{s-1}$。</p>
+      <p><strong>第 2 项.</strong> $t^{s/2-1}=t^{a_2-1}$，其中 $a_2=\frac{s}{2}$；因 $\Ree s&gt;1&gt;0$，有 $\Ree a_2&gt;0$，满足条件，故 $\int_0^1 t^{s/2-1}\dd t=\frac{1}{s/2}=\frac{2}{s}$。</p>
+      <p>由线性性与<strong>分式通分法则</strong>合并两项，得</p>
       <div class="math display" data-tex="\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac{1}{s}=\frac{s-(s-1)}{s(s-1)}=\frac{1}{s(s-1)}."></div>
-      <p>第三步是通分（分配律）：$\frac{1}{s-1}-\frac1s=\frac{s}{s(s-1)}-\frac{s-1}{s(s-1)}=\frac{1}{s(s-1)}$。</p>
       <p><strong>为什么这是「延拓」发生的地方.</strong> 推导时要求 $\Ree s&gt;1$ 才能让 $t^{s/2-3/2}$ 在 $0$ 处可积；但结果 $\frac1{s(s-1)}$ 对所有 $s\ne0,1$ 都有意义。把两段放回一起就得到第二章的盒中公式：</p>
       <div class="math display" data-tex="\boxed{\;\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t\;}.\qquad\square"></div>
     </div></details>
@@ -218,25 +207,22 @@
     <p>把 $a_d b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}$ 化简，用 $\frac1d\cdot\frac{1}{n/d}=\frac1n$ 的倒数关系把 $\frac1n$ 提到求和号外；再令 $k=n/d$（因子集合到自身的双射），把 $\sum_{d\mid n}\mu(n/d)$ 换成 $\sum_{k\mid n}\mu(k)$；最后用二项式定理 $(1-1)^m=0$ 证明这个和。</p>
 
     <details class="ch1-proof" open><summary>展开完整证明：$\sum_{d\mid n}\mu(d)=[n=1]$（二项式定理 + 分配律）</summary><div class="ch1-proof-body">
-      <p><strong>情形 $n=1$.</strong> 只有一个因子 $d=1$，$\sum_{d\mid1}\mu(d)=\mu(1)=1$。✓</p>
-      <p><strong>情形 $n\ge2$.</strong> 写标准分解 $n=p_1^{\alpha_1}\cdots p_m^{\alpha_m}$（$\alpha_i\ge1$，$m\ge1$，算术基本定理）。若 $d\mid n$ 且 $\mu(d)\ne0$，则 $d$ 无平方因子，只能是「从 $\{p_1,\dots,p_m\}$ 里挑一个子集再相乘」。设挑了 $j$ 个素数，则 $\mu(d)=(-1)^j$；这样的 $d$ 有 $\binom mj$ 个（组合数，线代 / 高数里的二项式系数）。于是</p>
+      <p><strong>情形 $n=1$.</strong> $1$ 只有唯一正因子 $d=1$，由定义得 $\sum_{d\mid1}\mu(d)=\mu(1)=1=[1=1]$。✓</p>
+      <p><strong>情形 $n\ge2$.</strong> · <strong>算术基本定理</strong>指出：每个整数 $n\ge2$ 存在唯一标准分解 $n=p_1^{\alpha_1}\cdots p_m^{\alpha_m}$（$m\ge1$，$p_1&lt;\cdots&lt;p_m$ 为互异素数，$\alpha_i\ge1$）。按 $\mu$ 的定义，若因子 $d\mid n$ 含平方因子则 $\mu(d)=0$（不贡献）；其余无平方因子的因子 $d$ 与 $\{p_1,\dots,p_m\}$ 的子集一一对应（取 $j$ 个不同素数相乘时 $\mu(d)=(-1)^j$）。</p>
+      <p>· <strong>组合计数原理</strong>指出：从 $m$ 个互异元素中选出 $j$ 个子集的方案数为二项式系数 $\binom{m}{j}$。因此满足 $\mu(d)=(-1)^j$ 的无平方因子因子恰有 $\binom{m}{j}$ 个，求和得 $\sum_{d\mid n}\mu(d)=\sum_{j=0}^m\binom{m}{j}(-1)^j$。</p>
+      <p>· <strong>二项式定理</strong>指出：对任意数 $a,b$ 与正整数 $m$，有 $(a+b)^m=\sum_{j=0}^m\binom{m}{j}a^{m-j}b^j$。这里 $m\ge1$，取 $a=1,\ b=-1$，满足条件；所以根据二项式定理得</p>
       <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\sum_{j=0}^{m}\binom mj(-1)^j=(1-1)^m=0."></div>
-      <p>最后一步就是<strong>二项式定理</strong> $(a+b)^m=\sum_j\binom mj a^{m-j}b^j$ 取 $a=1,\ b=-1$；$m\ge1$ 时 $(1-1)^m=0$。被 $\mu(d)=0$ 丢掉的那些 $d$（含平方因子）本来就不贡献，所以没算错。</p>
-      <p><strong>换个角度看（分配律的原型）.</strong> $\sum_{d\mid n}\mu(d)=\prod_{i=1}^m\bigl(1+\mu(p_i)\bigr)=\prod_{i=1}^m(1-1)=0$，因为把 $\prod_i(1+\mu(p_i))$ 展开就是对每个素因子「取或不取」做一次分配律。两种写法是同一件事。</p>
-      <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\prod_{i=1}^{m}\left(1-1\right)=0\qquad(n\ge2).\qquad\square"></div>
+      <p><strong>等价视角（乘法分配律）.</strong> 反复应用分配律展开 $\prod_{i=1}^m(1+\mu(p_i))$ 恰好遍历 $\{p_1,\dots,p_m\}$ 的全部子集，故亦直接给出 $\sum_{d\mid n}\mu(d)=\prod_{i=1}^{m}(1-1)=0$（$n\ge2$）。$\square$</p>
     </div></details>
 
     <details class="ch1-proof" open><summary>展开完整证明：$(a*b)_n=\dfrac{[n=1]}{n}=\varepsilon_n$（完整解答）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：代入定义，化简每个乘积（分配律 + 倒数）.</strong></p>
-      <div class="math display" data-tex="a_d\,b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}=\frac1d\cdot\frac{\mu(n/d)\cdot d}{n}=\frac{\mu(n/d)}{n}."></div>
-      <p>这里 $\frac{1}{n/d}=\frac dn$，再与 $\frac1d$ 相乘得 $\frac1n$；$\frac1n$ 与 $d$ 无关，可以提到求和号外（分配律）：</p>
+      <p><strong>第 1 步：代入定义并提取公因子.</strong> 对每个正因子 $d\mid n$，有 $a_d b_{n/d}=\frac1d\cdot\frac{\mu(n/d)}{n/d}=\frac{\mu(n/d)}{n}$。<strong>有限和的数乘分配律</strong>指出：与求和指标无关的常数因子可提到有限和之外。这里 $\frac1n$ 不依赖 $d$，故</p>
       <div class="math display" data-tex="(a*b)_n=\sum_{d\mid n}\frac{\mu(n/d)}{n}=\frac1n\sum_{d\mid n}\mu(n/d)."></div>
-      <p><strong>第 2 步：换元 $k=n/d$（双射）.</strong> 当 $d$ 跑遍 $n$ 的正因子时，$k=n/d$ 也跑遍 $n$ 的正因子，且一一对应（$d\mapsto n/d$ 是自己的逆）。故</p>
-      <div class="math display" data-tex="d\mapsto k=\frac nd\ \text{是}\ \{d:d\mid n\}\ \text{到}\ \{k:k\mid n\}\ \text{的双射},\qquad \sum_{d\mid n}\mu(n/d)=\sum_{k\mid n}\mu(k)."></div>
-      <p><strong>第 3 步：套用上一条完整证明的结论.</strong></p>
+      <p><strong>第 2 步：双射换元 $k=n/d$.</strong> <strong>有限和的双射重标号法则</strong>指出：若 $\Phi:S\to S$ 是有限集 $S$ 到自身的双射，则 $\sum_{d\in S}f(\Phi(d))=\sum_{k\in S}f(k)$。这里记 $S=\{d\in\Z_{&gt;0}:d\mid n\}$，定义 $\Phi(d)=n/d$：若 $d\mid n$ 则 $n/d\in S$，且 $\Phi(\Phi(d))=n/(n/d)=d$（对合映射），故 $\Phi$ 既是单射又是满射，即双射，满足条件；所以根据重标号法则得</p>
+      <div class="math display" data-tex="\sum_{d\mid n}\mu(n/d)=\sum_{k\mid n}\mu(k)."></div>
+      <p><strong>第 3 步：套用 Möbius 因子和恒等式.</strong> 上条刚证的<strong>Möbius 因子和恒等式</strong>指出：对任意正整数 $n$ 有 $\sum_{k\mid n}\mu(k)=[n=1]$。代入第 1–2 步即得</p>
       <div class="math display" data-tex="(a*b)_n=\frac1n\sum_{k\mid n}\mu(k)=\frac{[n=1]}{n}=\varepsilon_n."></div>
-      <p><strong>第 4 步：核对两个具体值.</strong> $n=1$：$(a*b)_1=a_1b_1=1\cdot1=1=\varepsilon_1$；$n=12=2^2\cdot3$：因子 $1,2,3,4,6,12$ 对应 $\mu=1,-1,-1,0,1,0$，和为 $0$，故 $(a*b)_{12}=0=\varepsilon_{12}$。✓</p>
-      <div class="math display" data-tex="\varepsilon_1=1,\qquad \varepsilon_n=0\ (n\ge2),\qquad \text{即}\ a*b=\varepsilon\ \text{是卷积单位}.\qquad\square"></div>
+      <p><strong>第 4 步：核对两个具体值.</strong> $n=1$：$(a*b)_1=a_1b_1=1\cdot1=1=\varepsilon_1$；$n=12=2^2\cdot3$：因子 $1,2,3,4,6,12$ 对应 $\mu=1,-1,-1,0,1,0$，和为 $0$，故 $(a*b)_{12}=0=\varepsilon_{12}$。✓ 于是 $a*b=\varepsilon$ 是卷积单位。$\square$</p>
       <p><strong>这道题想让你看见什么.</strong> 第三章里 $\pit=\sum_{n\ge1}\frac{\mu(n)}n J(x^{1/n})$ 的合法性，本质上就是「$\mu$ 是常值函数 $\frac1n$ 这一族系数的卷积逆」；这里把 $n$ 固定、逐因子算一遍，就是那条一般恒等式的一个可以手算的标本。</p>
     </div></details>
     <div class="ch1-note"><p><strong>与 Lean 的接口</strong>（<span class="ch1-tag">可跳过</span>，跳过不影响主线）. 这条 $\mu*1=\varepsilon$ 在 mathlib 里叫 <code>moebius_mul_coe_zeta</code>，§B.8 的 <code>Chapter3.lean</code> 直接引用它；$n=12$ 的手算对应 §B.6 第 2 题的 <code>native_decide</code>。</p></div>
@@ -260,14 +246,12 @@
     <p>恒等式用<strong>倍角公式</strong>（从余弦加法公式 $\cos(A+B)=\cos A\cos B-\sin A\sin B$ 取 $A=B=\theta$ 得到）加<strong>完全平方</strong>；不可或缺性用 $-\log(1-z)$ 的级数展开把 $\log\zeta$ 写成素数上的和，再逐项比较系数。</p>
 
     <details class="ch1-proof" open><summary>展开完整证明：三角恒等式与非负性（倍角公式 + 完全平方 + 夹逼）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：倍角公式从哪来.</strong> 高数里的余弦加法公式，取 $A=B=\theta$：</p>
-      <div class="math display" data-tex="\cos2\theta=\cos(\theta+\theta)=\cos\theta\cos\theta-\sin\theta\sin\theta=\cos^2\theta-\sin^2\theta=2\cos^2\theta-1."></div>
-      <p>最后一步用 $\sin^2\theta+\cos^2\theta=1\Rightarrow\sin^2\theta=1-\cos^2\theta$。</p>
-      <p><strong>第 2 步：代入并整理（合并同类项 + 完全平方）.</strong> 记 $c=\cos\theta$，则</p>
+      <p><strong>第 1 步：推导倍角公式.</strong> · <strong>余弦加法公式</strong>指出：对任意实数 $A,B$ 有 $\cos(A+B)=\cos A\cos B-\sin A\sin B$；· <strong>勾股恒等式（毕达哥拉斯三角恒等式）</strong>指出：$\sin^2\theta+\cos^2\theta=1$。这里取 $A=B=\theta$ 代入加法公式，并用 $\sin^2\theta=1-\cos^2\theta$ 消去正弦项，得</p>
+      <div class="math display" data-tex="\cos2\theta=\cos(\theta+\theta)=\cos^2\theta-\sin^2\theta=\cos^2\theta-(1-\cos^2\theta)=2\cos^2\theta-1."></div>
+      <p><strong>第 2 步：代入并用完全平方公式整理.</strong> <strong>完全平方公式（乘法分配律）</strong>指出：对任意实数 $c$ 有 $(c+1)^2=c^2+2c+1$。记 $c=\cos\theta$，将 $\cos2\theta=2c^2-1$ 代入左端，提取公因子 $2$ 并逆用完全平方公式，得</p>
       <div class="math display" data-tex="3+4c+(2c^2-1)=2c^2+4c+2=2\left(c^2+2c+1\right)=2(c+1)^2=2(1+\cos\theta)^2."></div>
-      <p>逐步：$3-1=2$；提出公因子 $2$；$c^2+2c+1=(c+1)^2$ 就是完全平方公式（分配律展开 $(c+1)^2=c^2+2c+1$）。</p>
-      <p><strong>第 3 步：非负性.</strong> 任何实数的平方 $\ge0$，故 $2(1+\cos\theta)^2\ge0$；又 $-1\le\cos\theta\le1\Rightarrow1+\cos\theta\ge0$，所以最小值 $0$ 在 $\cos\theta=-1$（即 $\theta=\pi$）取到，最大值 $2\cdot2^2=8$ 在 $\theta=0$ 取到。</p>
-      <div class="math display" data-tex="0\ \le\ 3+4\cos\theta+\cos2\theta\ \le\ 8,\qquad \text{等号在}\ \theta=\pi\ \text{与}\ \theta=0.\qquad\square"></div>
+      <p><strong>第 3 步：非负性与取值范围.</strong> · <strong>实数平方非负性</strong>指出：任意实数的平方 $\ge0$；· <strong>余弦函数有界性</strong>指出：对所有实数 $\theta$ 有 $-1\le\cos\theta\le1$。这里 $1+\cos\theta$ 是实数且满足 $0\le1+\cos\theta\le2$，所以 $0\le(1+\cos\theta)^2\le4$，两边同乘 $2$ 即得</p>
+      <div class="math display" data-tex="0\ \le\ 3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ \le\ 8,\qquad \text{等号分别在}\ \cos\theta=-1\ \text{与}\ \cos\theta=1\ \text{取到}.\qquad\square"></div>
     </div></details>
 
     <h3>为什么它不可或缺：把不等式放回 $\log\zeta$</h3>
@@ -276,16 +260,13 @@
     <p>写 $s=\sigma+\iu t$，用 $\ee^{\iu\alpha}=\cos\alpha+\iu\sin\alpha$（欧拉公式，高数）与 $p^{-ks}=p^{-k\sigma}\ee^{-\iu k t\log p}$，取实部：</p>
     <div class="math display" data-tex="\Ree\log\zeta(\sigma+\iu t)=\sum_{p}\sum_{k\ge1}\frac{p^{-k\sigma}\cos(k t\log p)}{k}."></div>
     <details class="ch1-proof" open><summary>展开完整证明：由非负性得到 $\Ree\bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\bigr)\ge0$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：把三个点上的实部写成同一种求和.</strong> 分别对 $t=0$、$t$、$2t$ 用上式，注意 $\cos(0)=1$：</p>
-      <div class="math display" data-tex="\Ree\log\zeta(\sigma)=\sum_{p,k}\frac{p^{-k\sigma}}{k},\quad \Ree\log\zeta(\sigma+\iu t)=\sum_{p,k}\frac{p^{-k\sigma}\cos(k t\log p)}{k},\quad \Ree\log\zeta(\sigma+2\iu t)=\sum_{p,k}\frac{p^{-k\sigma}\cos(2k t\log p)}{k}."></div>
-      <p><strong>第 2 步：按系数 $3,4,1$ 相加，把同一个 $\frac{p^{-k\sigma}}k$ 提出来（分配律）.</strong> 记 $\varphi=k t\log p$，则</p>
-      <div class="math display" data-tex="\Ree\Bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\Bigr)=\sum_{p,k}\frac{p^{-k\sigma}}{k}\Bigl(3+4\cos\varphi+\cos2\varphi\Bigr)."></div>
-      <p>这里 $\cos(2kt\log p)=\cos2\varphi$，正是恒等式里那个 $\cos2\theta$ 的形状，$\varphi$ 可以取任意实数。</p>
-      <p><strong>第 3 步：逐项非负.</strong> $\frac{p^{-k\sigma}}k&gt;0$，而括号 $3+4\cos\varphi+\cos2\varphi=2(1+\cos\varphi)^2\ge0$（刚证的恒等式，对<strong>每一个</strong> $\varphi$ 都成立）。正项乘以非负项仍非负，求和仍非负：</p>
-      <div class="math display" data-tex="\sum_{p,k}\frac{p^{-k\sigma}}{k}\Bigl(3+4\cos\varphi+\cos2\varphi\Bigr)\ \ge\ 0."></div>
-      <p><strong>第 4 步：取指数，得到乘积不等式.</strong> $\Ree\log z=\log|z|$，两边取 $\exp$（单调递增）：</p>
+      <p><strong>第 1 步：三个点上的绝对收敛级数与实部线性性.</strong> <strong>绝对收敛级数的线性组合法则</strong>指出：若 $\sum c_n,\sum d_n$ 绝对收敛，则其线性组合等于逐项线性组合；<strong>复数实部的线性性</strong>指出：$\Ree(\alpha z+\beta w)=\alpha\Ree z+\beta\Ree w$（$\alpha,\beta\in\R$）。对 $\sigma&gt;1$，三个点 $\sigma,\ \sigma+\iu t,\ \sigma+2\iu t$ 的实部均为 $\sigma&gt;1$，级数 $\sum_{p,k}\frac{p^{-ks}}{k}$ 绝对收敛（模长和 $\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$），满足条件。分别代入 $0,\ t,\ 2t$ 并记 $\varphi=k t\log p$，合并同类项得</p>
+      <div class="math display" data-tex="\Ree\Bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\Bigr)=\sum_{p}\sum_{k\ge1}\frac{p^{-k\sigma}}{k}\Bigl(3+4\cos\varphi+\cos2\varphi\Bigr)."></div>
+      <p><strong>第 2 步：逐项非负性.</strong> 上条刚证的<strong>三角非负恒等式</strong>指出：对任意实数 $\varphi$ 有 $3+4\cos\varphi+\cos2\varphi=2(1+\cos\varphi)^2\ge0$。<strong>非负项收敛级数的非负性</strong>指出：若级数收敛且每一项 $\ge0$，则其和 $\ge0$。这里对每对 $(p,k)$ 均有 $\frac{p^{-k\sigma}}{k}&gt;0$ 且 $3+4\cos\varphi+\cos2\varphi\ge0$，乘积非负，满足条件；所以根据非负性得</p>
+      <div class="math display" data-tex="\Ree\Bigl(3\log\zeta(\sigma)+4\log\zeta(\sigma+\iu t)+\log\zeta(\sigma+2\iu t)\Bigr)\ \ge\ 0."></div>
+      <p><strong>第 3 步：取指数化成乘积不等式.</strong> · <strong>复对数实部恒等式</strong>指出：对非零复数 $z$ 有 $\Ree\log z=\log|z|$；· <strong>实指数函数的单调递增性与乘法法则</strong>指出：若 $A\ge0$ 则 $\ee^A\ge\ee^0=1$，且 $\ee^{\sum c_j\log|z_j|}=\prod|z_j|^{c_j}$。对第 2 步不等式两端取指数，即得</p>
       <div class="math display" data-tex="|\zeta(\sigma)|^3\,|\zeta(\sigma+\iu t)|^4\,|\zeta(\sigma+2\iu t)|\ \ge\ 1\qquad(\sigma&gt;1).\qquad\square"></div>
-      <p><strong>不可或缺在哪里.</strong> 第四章让 $\sigma\to1^+$ 并用反证：若 $\zeta(1+\iu t)=0$，中间那个因子 $|\zeta(\sigma+\iu t)|^4$ 会像 $(\sigma-1)^4$ 一样趋于 $0$；而 $|\zeta(\sigma)|^3$ 因 $\zeta$ 在 $s=1$ 的一阶极点像 $(\sigma-1)^{-3}$ 发散、$|\zeta(\sigma+2\iu t)|$ 有界，三者乘积应趋于 $0$，与「$\ge1$」矛盾。这条链子<strong>唯一的支点</strong>就是第 3 步的逐项 $\ge0$。如果 $3+4\cos\theta+\cos2\theta$ 可能为负，求和里就会出现负项，整个 $\ge0$ 立刻垮掉，反证法也就做不下去了。这就是讲义说的「若该式可能为负，$\log\zeta$ 的实部不等式就不成立」。</p>
+      <p><strong>不可或缺在哪里.</strong> 第四章让 $\sigma\to1^+$ 并用反证：若 $\zeta(1+\iu t)=0$，中间那个因子 $|\zeta(\sigma+\iu t)|^4$ 会像 $(\sigma-1)^4$ 一样趋于 $0$；而 $|\zeta(\sigma)|^3$ 因 $\zeta$ 在 $s=1$ 的一阶极点像 $(\sigma-1)^{-3}$ 发散、$|\zeta(\sigma+2\iu t)|$ 有界，三者乘积应趋于 $0$，与「$\ge1$」矛盾。这条链子<strong>唯一的支点</strong>就是第 2 步的逐项 $\ge0$。如果 $3+4\cos\theta+\cos2\theta$ 可能为负，求和里就会出现负项，整个 $\ge0$ 立刻垮掉，反证法也就做不下去了。</p>
       <p>顺带说明：讲义把这一步叫「结构证明」（<span class="ch1-tag">可跳过</span>），指的是「只承认一个逐项不等式、不展开 $\zeta$ 的解析性质」；<strong>跳过不影响主线</strong>——上面的推导已经把「结构」补成了逐项计算。</p>
     </div></details>
   </div>
@@ -293,7 +274,7 @@
   <h3 class="ch1-subhead">动手实验 · 三角恒等式的数值检验</h3>
   <div class="ch1-lab" data-lab="trig" aria-labelledby="labB4">
     <h4 id="labB4">拖动 $\theta$，看 $3+4\cos\theta+\cos2\theta$ 与 $2(1+\cos\theta)^2$ 完全重合且始终非负</h4>
-    <p class="ch1-labnote">两条曲线应当处处重叠，最小值读数恒为 $0$（在 $\theta=\pi$ 取到）。这条非负性正是上面完整证明里第 3 步逐项 $\ge0$ 的依据。</p>
+    <p class="ch1-labnote">两条曲线应当处处重叠，最小值读数恒为 $0$（在 $\theta=\pi$ 取到）。这条非负性正是上面完整证明里第 2 步逐项 $\ge0$ 的依据。</p>
   </div>
 </section>
 
@@ -309,24 +290,17 @@
     <p>把 $x^\rho$ 用欧拉公式拆开；用共轭 $\bar\rho=\beta-\iu\gamma$ 也是零点（第二章四元组），把一对共轭项相加得到一个实数余弦；读出振幅是 $x^\beta$ 而不是 $x^{1/2}$；最后比较两个幂次的比值 $x^{\beta}/\sqrt x=x^{\beta-1/2}\to\infty$。</p>
 
     <details class="ch1-proof" open><summary>展开完整证明：振幅 $x^\beta$、对数尺度上的余弦波、以及为什么比 $\sqrt x$ 大</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：把 $x^\rho$ 拆成「振幅 × 相位」（欧拉公式 + 指数法则）.</strong> $x^\rho=\ee^{\rho\log x}$，而 $\rho=\beta+\iu\gamma$，故</p>
-      <div class="math display" data-tex="x^\rho=\ee^{(\beta+\iu\gamma)\log x}=x^\beta\,\ee^{\iu\gamma\log x}=x^\beta\Bigl(\cos(\gamma\log x)+\iu\sin(\gamma\log x)\Bigr)."></div>
-      <p>所以模长 $\bigl|x^\rho\bigr|=x^\beta$（因为 $|\ee^{\iu\alpha}|=1$，即 $\cos^2\alpha+\sin^2\alpha=1$）。</p>
-      <div class="math display" data-tex="\left|\frac{x^\rho}{\rho}\right|=\frac{x^\beta}{|\rho|},\qquad |\rho|=\sqrt{\beta^2+\gamma^2}."></div>
-      <p><strong>第 2 步：共轭配对，把复数变成实数余弦（共轭 + 分配律）.</strong> 由第二章的四元组论证，$\bar\rho=\beta-\iu\gamma$ 也是零点，且 $1/\bar\rho=\overline{1/\rho}$。把这一对相加：</p>
-      <div class="math display" data-tex="x^\rho+x^{\bar\rho}=x^\beta\Bigl(\ee^{\iu\gamma\log x}+\ee^{-\iu\gamma\log x}\Bigr)=2x^\beta\cos(\gamma\log x)."></div>
-      <p>中间用到 $\ee^{\iu\alpha}+\ee^{-\iu\alpha}=2\cos\alpha$（欧拉公式相加）。于是这一对零点对 $\psi_0(x)-x$ 的贡献是</p>
+      <p><strong>第 1 步：把 $x^\rho$ 拆成「振幅 × 相位」.</strong> · <strong>复数幂定义与指数加法法则</strong>指出：对 $x&gt;0$ 与 $\rho=\beta+\iu\gamma$，有 $x^\rho=\ee^{\rho\log x}=\ee^{\beta\log x}\ee^{\iu\gamma\log x}=x^\beta\ee^{\iu\gamma\log x}$；· <strong>欧拉公式</strong>指出：对任意实数 $\alpha$ 有 $\ee^{\iu\alpha}=\cos\alpha+\iu\sin\alpha$，且模长 $|\ee^{\iu\alpha}|=\sqrt{\cos^2\alpha+\sin^2\alpha}=1$。取 $\alpha=\gamma\log x$ 代入，即得</p>
+      <div class="math display" data-tex="x^\rho=x^\beta\Bigl(\cos(\gamma\log x)+\iu\sin(\gamma\log x)\Bigr),\qquad \left|\frac{x^\rho}{\rho}\right|=\frac{x^\beta}{|\rho|},\qquad |\rho|=\sqrt{\beta^2+\gamma^2}."></div>
+      <p><strong>第 2 步：共轭配对化为实余弦波.</strong> · <strong>实系数解析函数的共轭对称性</strong>（第二章四元组）指出：若 $\rho=\beta+\iu\gamma$ 是 $\zeta$ 的非平凡零点，则其共轭 $\bar\rho=\beta-\iu\gamma$ 也是零点（且 $\gamma\ne0$，故 $\rho\ne\bar\rho$）。· <strong>复数与其共轭之和的实部恒等式</strong>指出：对任意复数 $z$ 有 $z+\bar z=2\,\Ree z$；又由 $\frac1\rho=\frac{\bar\rho}{|\rho|^2}=\frac{\beta-\iu\gamma}{\beta^2+\gamma^2}$，将 $z=\frac{x^\rho}{\rho}$ 与 $\bar z=\frac{x^{\bar\rho}}{\bar\rho}$ 配对相加，得</p>
       <div class="math display" data-tex="-\frac{x^\rho}{\rho}-\frac{x^{\bar\rho}}{\bar\rho}=-2\,\Ree\frac{x^\rho}{\rho}=-\frac{2x^\beta}{\beta^2+\gamma^2}\Bigl(\beta\cos(\gamma\log x)+\gamma\sin(\gamma\log x)\Bigr)."></div>
-      <p>最后一步：$\frac1\rho=\frac{\bar\rho}{|\rho|^2}=\frac{\beta-\iu\gamma}{\beta^2+\gamma^2}$，与 $x^\beta(\cos+\iu\sin)$ 相乘取实部（分配律逐项乘）。关键是<strong>外面那个因子 $x^\beta$</strong>：括号里只是有界的三角函数。</p>
-      <p><strong>第 3 步：RH 情形做参照.</strong> 若所有 $\beta=\frac12$，则每项振幅 $\asymp x^{1/2}=\sqrt x$；把零点按 $|\gamma|$ 截断再求和（用 $N(T)\asymp T\log T$ 计数，<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现，跳过不影响主线：它只说明零点越来越密，不改变 $x^{1/2}$ 这个幂次），配合分部积分得到教科书里的</p>
-      <div class="math display" data-tex="\pit-\Li(x)=\bigO\!\left(\sqrt x\,\log x\right)\qquad(\text{RH 成立时})."></div>
-      <p><strong>第 4 步：$\beta&gt;\frac12$ 时比较两个幂次（夹逼）.</strong> 写 $\beta=\frac12+\delta$，$\delta&gt;0$。同一个零点现在给出振幅 $\asymp x^{1/2+\delta}$，与 RH 情形的 $\sqrt x$ 之比是</p>
-      <div class="math display" data-tex="\frac{x^{\beta}}{\sqrt x}=\frac{x^{1/2+\delta}}{x^{1/2}}=x^{\delta}\ \xrightarrow{\ x\to\infty\ }\ \infty."></div>
-      <p>也就是说：不管常数 $C$ 取多大，$x^\beta$ 终究会超过 $C\sqrt x\log x$（幂函数压过对数，高数里的极限比较）。于是任何形如 $\bigO(\sqrt x\log x)$ 的误差界都不可能成立：</p>
-      <div class="math display" data-tex="\pit-\Li(x)\ \text{含有振幅}\ \asymp x^{\beta}=x^{1/2+\delta}\ \gg\ \sqrt x\log x\qquad(x\to\infty).\qquad\square"></div>
-      <p><strong>第 5 步：为什么是「波动」而不是单向上翘.</strong> 括号里是 $\cos(\gamma\log x)$、$\sin(\gamma\log x)$，随 $\log x$ 周期变化：当 $x\mapsto \ee^{2\pi/\gamma}x$ 时相位增加 $2\pi$，函数回到原值。所以误差不是单调变大，而是在包络 $\pm\,C x^\beta$ 之间来回摆；把 $x$ 画在<strong>对数轴</strong>上，它看起来就是一条固定波长的余弦波，振幅却按 $x^\delta$ 越长越大。</p>
-      <div class="math display" data-tex="\cos\!\bigl(\gamma\log(\ee^{2\pi/\gamma}x)\bigr)=\cos\!\bigl(\gamma\log x+2\pi\bigr)=\cos(\gamma\log x)."></div>
-      <p><strong>与直觉一致.</strong> 素数本身是整数、看起来「随机」地出现，$\pit$ 是阶梯函数；显式公式说：那条光滑主项 $\Li(x)$ 上叠着许多不同频率 $\gamma$ 的波，频率由零点的虚部决定、振幅由实部 $\beta$ 决定。$\beta$ 越大，某几个频率的波就越响，$\pit$ 偏离 $\Li(x)$ 的幅度就越大——「零点离临界线越远，素数分布越不规则」。这就是这道题要你看见的一句话。</p>
+      <p>括号内是有界的三角函数，而括号外正是振幅因子 $x^\beta$。</p>
+      <p><strong>第 3 步：RH 情形作参照.</strong> 若黎曼猜想成立（所有非平凡零点均满足 $\beta=\frac12$），每项振幅为 $x^{1/2}=\sqrt x$；配合零点计数 $N(T)\asymp T\log T$（<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现）与分部积分（Abel 求和），可得 $\pit-\Li(x)=\bigO(\sqrt x\,\log x)$。</p>
+      <p><strong>第 4 步：$\beta&gt;\frac12$ 时幂函数压过对数.</strong> <strong>幂函数增长快于对数函数（洛必达法则）</strong>指出：对任意实数 $\delta&gt;0$，有 $\lim_{x\to\infty}\frac{x^\delta}{\log x}=\infty$（因分子分母趋于 $+\infty$，求导得 $\frac{\delta x^{\delta-1}}{1/x}=\delta x^\delta\to\infty$）。这里假设存在零点满足 $\beta&gt;\frac12$，记 $\delta=\beta-\frac12&gt;0$，则满足条件，故振幅与 RH 误差界之比满足</p>
+      <div class="math display" data-tex="\frac{x^{\beta}}{\sqrt x\,\log x}=\frac{x^{\delta}}{\log x}\ \xrightarrow{\ x\to\infty\ }\ \infty."></div>
+      <p>因此无论常数 $C$ 取多大，$x^\beta$ 终将超过 $C\sqrt x\,\log x$，任何形如 $\bigO(\sqrt x\,\log x)$ 的误差界均不可能成立（严格地，由 Landau 定理可证 $\pit-\Li(x)=\Omega_\pm(x^{\beta-\eps})$ 对任意 $\eps&gt;0$ 成立）。$\square$</p>
+      <p><strong>第 5 步：为什么是「波动」而不是单向上翘.</strong> <strong>三角函数的 $2\pi$ 周期性</strong>指出：$\cos(\alpha+2\pi)=\cos\alpha$、$\sin(\alpha+2\pi)=\sin\alpha$。这里当 $x\mapsto \ee^{2\pi/\gamma}x$ 时，相位 $\gamma\log(\ee^{2\pi/\gamma}x)=\gamma\log x+2\pi$ 恰好增加 $2\pi$，故余弦波在对数轴上呈固定周期振荡，包络却按 $x^\beta$ 增长。</p>
+      <p><strong>与直觉一致.</strong> 显式公式把 $\pit-\Li(x)$ 分解为不同频率 $\gamma$、振幅 $x^\beta$ 的波之和。$\beta$ 越大，对应频率的波越强，$\pit$ 偏离光滑主项 $\Li(x)$ 的幅度就越大——「零点离临界线越远，素数分布越不规则」。</p>
       <p>两个更远的联想（都 <span class="ch1-tag">可跳过</span>，<strong>跳过不影响主线</strong>）：若把零点看成某个<strong>自伴算子</strong>的谱（Hilbert–Pólya 想法），$\beta&gt;\frac12$ 就意味着存在实部偏离 $\frac12$ 的「特征值」；而零点间距的统计又和<strong>随机矩阵</strong>特征值的统计吻合。这两句只是背景，不参与上面任何一步计算。</p>
     </div></details>
     <figure class="ch1-figure">
@@ -368,12 +342,11 @@
         ⟨Nat.two_le_of_mem_primesLE hp, Nat.le_of_mem_primesLE hp⟩)
     _ ≤ n := by simp</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：为什么这个子集嵌入确实给出 $\pi(n)\le n$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：把计数写成集合基数.</strong> $\pi(n)=\bigl|\{\text{素数}\ p:p\le n\}\bigr|$，用本页约定的集合基数记号 $\bigl|\{\cdots\}\bigr|$ 写。</p>
-      <div class="math display" data-tex="\bigl|\{\text{素数}\ p:p\le n\}\bigr|\ \le\ \bigl|\{2,3,\dots,n\}\bigr|=n-1\ \le\ n."></div>
-      <p><strong>第 2 步：包含关系（逐个验条件）.</strong> 若 $p$ 是不超过 $n$ 的素数，则 $p\ge2$（素数定义）且 $p\le n$（成员条件），所以 $p\in\{2,3,\dots,n\}$。含于关系成立，基数不增。</p>
-      <p><strong>第 3 步：数区间里的整数个数.</strong> 从 $2$ 到 $n$ 一共 $n-1$ 个整数（当 $n\ge1$），而 $n-1\le n$ 显然。三个不等号串起来：</p>
-      <div class="math display" data-tex="\pi(n)=\bigl|\{\text{素数}\ p:p\le n\}\bigr|\le n-1\le n.\qquad\square"></div>
-      <p>代码里 <code>mem_Icc.mpr ⟨two_le_of_mem_primesLE hp, le_of_mem_primesLE hp⟩</code> 就是第 2 步的两个条件；<code>card_le_card</code> 是「子集基数不增」；最后 <code>simp</code> 把 $(n-1)\le n$ 算掉。</p>
+      <p><strong>第 1 步：验证集合包含关系.</strong> <strong>素数定义</strong>指出：每个素数 $p$ 满足 $p\ge2$。记 $A=\{\text{素数}\ p:p\le n\}$、$B=\{k\in\Z:2\le k\le n\}$。任取 $p\in A$，同时满足 $p\ge2$ 与 $p\le n$，故 $p\in B$，从而 $A\subseteq B$。</p>
+      <p><strong>第 2 步：应用有限集子集基数单调性.</strong> <strong>有限集的子集基数单调性（对应 Lean 的 <code>Finset.card_le_card</code>）</strong>指出：若有限集 $A\subseteq B$，则 $|A|\le|B|$。这里 $A\subseteq B$ 均有限，满足条件，故 $\pi(n)=|A|\le|B|$。</p>
+      <p><strong>第 3 步：计算区间基数.</strong> <strong>整数闭区间基数公式</strong>指出：对任意自然数 $n$，区间 $\{2,3,\dots,n\}$ 的基数为 $\max(0,n-1)$（在 Lean 自然数截断减法下即 $n-1$），且恒有 $\max(0,n-1)\le n$（$n=0$ 时 $0\le0$，$n\ge1$ 时 $n-1&lt;n$）。串起来即得</p>
+      <div class="math display" data-tex="\pi(n)=\bigl|\{\text{素数}\ p:p\le n\}\bigr|\ \le\ \bigl|\{2,3,\dots,n\}\bigr|=\max(0,n-1)\ \le\ n.\qquad\square"></div>
+      <p>代码里 <code>mem_Icc.mpr ⟨two_le_of_mem_primesLE hp, le_of_mem_primesLE hp⟩</code> 就是第 1 步的两个条件；<code>card_le_card</code> 是第 2 步；最后 <code>simp</code> 完成第 3 步。</p>
     </div></details>
 
     <h3>第 2 题 · $\sum_{d\mid 12}\mu(d)=0$</h3>
@@ -381,13 +354,9 @@
     <div class="ch1-code"><pre><code>example : (∑ d ∈ Nat.divisors 12, (μ d : ℤ)) = 0 := by
   native_decide</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：手工枚举 $12$ 的因子，核对和为 $0$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：写出 $12$ 的标准分解与所有因子.</strong> $12=2^2\cdot3$，正因子共 $(2+1)(1+1)=6$ 个：</p>
-      <div class="math display" data-tex="12=2^2\cdot3,\qquad \{d:d\mid12\}=\{1,2,3,4,6,12\}."></div>
-      <p><strong>第 2 步：逐个算 $\mu$（按 §B.3 的定义）.</strong> $1$ 无素因子 $\Rightarrow\mu=1$；$2,3$ 各含 $1$ 个素数 $\Rightarrow-1$；$4=2^2$ 含平方因子 $\Rightarrow0$；$6=2\cdot3$ 含 $2$ 个 $\Rightarrow+1$；$12=2^2\cdot3$ 含平方因子 $\Rightarrow0$。特别留神 $\mu(12)=0$（不是 $+1$，因为 $2^2\mid12$）：</p>
-      <div class="math display" data-tex="\mu(1)=1,\ \mu(2)=-1,\ \mu(3)=-1,\ \mu(4)=0,\ \mu(6)=1,\ \mu(12)=0."></div>
-      <p><strong>第 3 步：求和.</strong></p>
-      <div class="math display" data-tex="1+(-1)+(-1)+0+1+0=0.\qquad\square"></div>
-      <p>也可以只算无平方因子的那些（$1,2,3,6$），用 §B.3 的二项式写法：$m=2$ 个不同素数 $2,3$，$\sum_j\binom2j(-1)^j=(1-1)^2=0$。<code>native_decide</code> 干的就是第 1–3 步，只是由机器枚举，不会算错 $\mu(12)$。</p>
+      <p><strong>第 1 步：标准分解与正因子枚举.</strong> <strong>算术基本定理与正因子个数公式</strong>指出：若 $n=p_1^{\alpha_1}\cdots p_m^{\alpha_m}$，则 $n$ 的正因子恰为 $p_1^{\beta_1}\cdots p_m^{\beta_m}$（$0\le\beta_i\le\alpha_i$），共 $\prod_i(\alpha_i+1)$ 个。这里 $12=2^2\cdot3^1$，正因子恰有 $(2+1)(1+1)=6$ 个：$\{1,2,3,4,6,12\}$。</p>
+      <p><strong>第 2 步：按 Möbius 函数定义逐项求值.</strong> <strong>Möbius 函数定义</strong>指出：$\mu(1)=1$；无平方因子且含 $j$ 个素因子时 $\mu(d)=(-1)^j$；含平方因子时 $\mu(d)=0$。逐个核对：$1$ 含 $0$ 个素因子得 $\mu(1)=1$；$2,3$ 各含 $1$ 个素因子得 $\mu(2)=\mu(3)=-1$；$6=2\cdot3$ 含 $2$ 个互异素因子得 $\mu(6)=1$；$4=2^2$ 与 $12=2^2\cdot3$ 均含平方因子 $2^2$，故 $\mu(4)=\mu(12)=0$（特别留神 $\mu(12)=0$ 而非 $+1$）。</p>
+      <p><strong>第 3 步：直接求和（并用二项式定理交叉验证）.</strong> 相加得 $1+(-1)+(-1)+0+1+0=0$。同时对照 §B.3 的<strong>二项式定理</strong>：$12$ 有 $m=2$ 个互异素因子 $\{2,3\}$，无平方因子因子之和恰为 $\sum_{j=0}^2\binom{2}{j}(-1)^j=(1-1)^2=0$。$\square$</p>
     </div></details>
 
     <h3>第 3 题 · 几何和等式搬到 $\C$</h3>
@@ -400,17 +369,11 @@
       rw [Finset.sum_range_succ, add_mul, ih]
       ring</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：归纳法 + 分配律，逐战术讲清楚</summary><div class="ch1-proof-body">
-      <p><strong>要证的命题.</strong> 记 $S_n=\sum_{k&lt;n}x^k$，证明 $S_n(1-x)=1-x^n$ 对一切 $n$ 成立（用数学归纳法，高数里数列归纳的同一套）。</p>
-      <div class="math display" data-tex="S_n=\sum_{k=0}^{n-1}x^k,\qquad S_n(1-x)=1-x^n."></div>
-      <p><strong>基础步 $n=0$（代码里的 <code>| zero =&gt; simp</code>）.</strong> 空和为 $0$，故 $S_0(1-x)=0$，而 $1-x^0=1-1=0$，相等。✓</p>
-      <p><strong>归纳步（代码里的 <code>| succ n ih</code>）.</strong> 归纳假设 $ih:\ S_n(1-x)=1-x^n$。先把 $S_{n+1}$ 拆成「前 $n$ 项 + 第 $n$ 项」（对应 <code>Finset.sum_range_succ</code>）：</p>
-      <div class="math display" data-tex="S_{n+1}=S_n+x^n."></div>
-      <p>两边乘 $(1-x)$，用<strong>分配律</strong> <code>add_mul</code> 展开：</p>
-      <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^n)(1-x)=S_n(1-x)+x^n(1-x)."></div>
-      <p>用归纳假设替换第一项（代码里 <code>rw [Finset.sum_range_succ, add_mul, ih]</code> 一次写完）：</p>
-      <div class="math display" data-tex="=\ (1-x^n)+x^n-x^{n+1}=1-x^{n+1}."></div>
-      <p>最后一步 $x^n\cdot x=x^{n+1}$、$1-x^n+x^n=1$ 是多项式恒等式，交给 <code>ring</code> 展开合并（和手算分配律一样）。归纳完成。✓</p>
-      <p><strong>为什么 $\C$ 上逐字可用.</strong> 上面每一步只用到加法交换/结合、乘法对加法的分配、$x^a x^b=x^{a+b}$——全是<strong>交换环</strong>的性质。$\Q$、$\R$、$\C$ 都是交换环，所以 <code>ring</code> 在 $\C$ 上同样成立，证明一个字都不用改。$\qquad\square$</p>
+      <p>记 $S_n=\sum_{k=0}^{n-1}x^k$。· <strong>数学归纳法</strong>指出：若命题 $P(n)$ 对 $n=0$ 成立，且由 $P(n)$ 成立可推出 $P(n+1)$ 成立，则 $P(n)$ 对所有自然数 $n\in\mathbb N$ 成立。这里取 $P(n)$ 为「$S_n(1-x)=1-x^n$」，逐项验证：</p>
+      <p><strong>奠基（$n=0$，对应 <code>| zero =&gt; simp</code>）.</strong> 空和 $S_0=0$，故左端 $0\cdot(1-x)=0$；右端 $1-x^0=1-1=0$，相等，奠基成立。</p>
+      <p><strong>归纳步（对应 <code>| succ n ih</code>）.</strong> 设 $S_n(1-x)=1-x^n$（归纳假设 <code>ih</code>）。由有限和拆分 $S_{n+1}=S_n+x^n$（<code>Finset.sum_range_succ</code>）与<strong>交换环的右分配律</strong> $(a+b)c=ac+bc$（<code>add_mul</code>），结合归纳假设与<strong>幂的递推定义</strong> $x^n\cdot x=x^{n+1}$（<code>ring</code>），得</p>
+      <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^n)(1-x)=S_n(1-x)+x^n(1-x)=(1-x^n)+(x^n-x^{n+1})=1-x^{n+1}."></div>
+      <p>归纳步成立；所以根据数学归纳法，对任意 $x\in\C$ 与 $n\in\mathbb N$ 有 $S_n(1-x)=1-x^n$。<strong>为什么 $\C$ 上逐字可用：</strong>上述每一步仅用到<strong>交换环公理</strong>（加法交换/结合、乘法分配律、$x^n\cdot x=x^{n+1}$），$\Q,\R,\C$ 均满足交换环公理，故 <code>ring</code> 证明无需改动一字。$\square$</p>
     </div></details>
 
     <h3>第 4 题 · 陈述欧拉乘积</h3>
@@ -461,13 +424,11 @@ Build completed successfully.</code></pre></div>
       <li><strong>最后一行</strong> <code>Build completed successfully.</code>：看到它，才能说这次构建过了。</li>
     </ul>
     <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>sorry</code> 只算 warning 却仍要当成「没做完」</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：内核检查的是什么.</strong> <code>lake build</code> 让内核逐个检查声明的类型是否正确。<code>sorry</code> 是一个「万能占位项」：内核给它放行，文件因此能编译——所以它不是 <code>error</code>。</p>
-      <p><strong>第 2 步：为什么仍要标 warning.</strong> 放行不等于证明。内核额外记一笔「这个声明用了 <code>sorry</code>」，提醒读代码的人：目标类型写对了，但证明项是空的。用 §B.6 的说法，第 4、5、6 题本来就只要求类型正确，<code>sorry</code> 与否不改变它们的性质；<strong>第 1、2、3 题</strong>若留着 <code>sorry</code>，就等于作业没交。</p>
-      <p><strong>第 3 步：怎么判断「全补完了」.</strong> 统计输出里 <code>declaration uses 'sorry'</code> 的条数：做 §B.6 之前是 $3$，逐题替换后应减到 $0$（本项目其它正式文件一律没有 <code>sorry</code>、没有 <code>axiom</code>）。按本页约定，集合基数用 $\bigl|\{\cdots\}\bigr|$ 写，于是：</p>
+      <p><strong>第 1 步：内核类型检查规则.</strong> <strong>依赖类型论的命题即类型原则（Curry–Howard 对应）</strong>指出：在 Lean 中，一个声明被内核接受当且仅当其证明项的类型与目标命题匹配。<code>sorry</code> 是内置的「万能公理占位项」（对任意类型 $\alpha$ 都拥有类型 $\alpha$），因此内核给它放行、编译不会报 <code>error</code>。</p>
+      <p><strong>第 2 步：为什么仍标 warning.</strong> 放行不等于给出构造性证明：内核同时追踪每个声明是否依赖 <code>sorryAx</code>，一旦依赖就发出 <code>declaration uses 'sorry'</code> 警告，标明该命题的证明项实际上是空的。对照 §B.6：第 4、5、6 题本身只陈述 <code>Prop</code>，不含 <code>sorry</code>；<strong>第 1、2、3 题</strong>若留着 <code>sorry</code>，就等于证明未完成。</p>
+      <p><strong>第 3 步：完成判据.</strong> 统计构建日志中 <code>declaration uses 'sorry'</code> 的条数：补完前三题后应从 $3$ 降到 $0$（本项目其它正式文件均无 <code>sorry</code>、无 <code>axiom</code>）：</p>
       <div class="math display" data-tex="\bigl|\{\text{sorry 警告}\}\bigr|:\ 3\ \longrightarrow\ 0\qquad(\text{前三题全补完}).\qquad\square"></div>
-      <p><strong>第 4 步：一个数量级的旁证（接 §B.5）.</strong> §B.6 第 5 题写的 $\sqrt x\log x$ 那个 $\log x$ 从哪来？把显式公式里 $|\gamma|\le T$ 的零点项用 $N(T)\asymp T\log T$ 计数（<span class="ch1-tag">可跳过</span> 的 Stirling 公式只在这里出现，跳过不影响主线），有</p>
-      <div class="math display" data-tex="\sum_{|\gamma|\le T}\frac1{|\rho|}\ \asymp\ \int_1^{T}\frac{\log u}{u}\,\dd u\ \asymp\ (\log T)^2."></div>
-      <p>取 $T\asymp\sqrt x$ 得 $\sum_\rho\frac{x^{1/2}}{|\rho|}\asymp\sqrt x(\log x)^2$；再用一次<strong>分部积分 / Abel 求和</strong>（高数里分部积分的离散版，把 $\psi_0$ 换成 $\pit$ 时每个 $\frac1{\log x}$ 的权重要除一次），$(\log x)^2/\log x=\log x$，于是得到 $\pit-\Li(x)=\bigO(\sqrt x\log x)$。这条推导只为说明「为什么第 5 题里多一个 $\log x$」，不要求掌握；跳过它，§B.5 与 §B.6 的主线照样成立。</p>
+      <p><strong>第 4 步：一个数量级的旁证（接 §B.5）.</strong> §B.6 第 5 题的 $\sqrt x\log x$ 中那个 $\log x$ 从何而来？· <strong>Riemann–von Mangoldt 零点计数公式</strong>指出：$N(T)\asymp T\log T$（单位高度内约有 $\log u$ 个零点）；· <strong>Abel 分部求和（Stieltjes 分部积分）</strong>指出：$\sum_{|\gamma|\le T}\frac{1}{|\rho|}\asymp\int_1^T\frac{\dd N(u)}{u}\asymp\int_1^T\frac{\log u}{u}\dd u\asymp(\log T)^2$（由换元 $w=\log u$ 得 $\int\frac{\log u}{u}\dd u=\frac12(\log u)^2$）。在截断显式公式中取 $T\asymp\sqrt x$ 得 $\psi_0(x)-x=\bigO(\sqrt x(\log x)^2)$；再对 $\pit(x)=\int_2^x\frac{\dd\psi_0(t)}{\log t}+\bigO(\sqrt x)$ 用一次<strong>分部积分</strong>，除以主项权重 $\log x$，即得 $\pit(x)-\Li(x)=\bigO(\sqrt x\log x)$。这条推导只为说明 $\log x$ 的来源，跳过不影响 §B.5 与 §B.6 主线。</p>
     </div></details>
   </div>
 </section>
@@ -514,13 +475,11 @@ theorem eulerProductHolds_at_two (h : EulerProductHolds) :
   exact h 2 (by norm_num)</code></pre></div>
     <p>逐句读：<code>def</code> 只是把「欧拉乘积成立」写成一个 <code>Prop</code>（第 4 题的「只陈述」）；<code>theorem ... : ... := by exact h 2 (by norm_num)</code> 才是<strong>证明</strong>：把假设 $h:\forall s,\ 1&lt;\Ree s\to(\cdots)$ 用在 $s=2$ 上，前提是 $1&lt;2$，交给 <code>norm_num</code> 算。<code>exact</code> 的意思就是「生成的项类型恰好等于目标」。注意这里用 <code>∏'</code>（无穷乘积）而不是 <code>∏</code>，因为素数有无穷多个。</p>
     <details class="ch1-proof" open><summary>展开完整证明：<code>exact h 2 (by norm_num)</code> 为什么类型对得上</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：看 $h$ 的类型.</strong> $h:\ \forall s:\C,\ 1&lt;\Ree s\to P(s)$，其中 $P(s)$ 是「$\zeta(s)=\prod'_p(1-p^{-s})^{-1}$」。这是一个<strong>函数</strong>：喂给它一个 $s$ 和一个「$1&lt;\Ree s$ 的证明」，它返回 $P(s)$ 的证明。</p>
-      <p><strong>第 2 步：喂参数（函数应用 / 全称消去）.</strong> 取 $s=2$，$h\ 2$ 的类型变成 $1&lt;\Ree(2)\to P(2)$。</p>
-      <p><strong>第 3 步：补前提.</strong> $\Ree(2)=2$，而 $1&lt;2$ 由 <code>norm_num</code> 验证（就是算术 $1&lt;2$，高数之前就会）。于是 <code>(by norm_num)</code> 是 $1&lt;\Ree(2)$ 的证明项。</p>
-      <p><strong>第 4 步：得到结论.</strong> $h\ 2\ (\text{by norm\_num})$ 的类型是 $P(2)$，把它展开：</p>
+      <p><strong>第 1 步：全称量词消去（依赖函数应用）.</strong> <strong>一阶逻辑全称消去规则（类型论中的函数应用）</strong>指出：若已有 $h:\forall s:\C,\ Q(s)$ 与具体对象 $s_0:\C$，则应用 $h\ s_0$ 得到 $Q(s_0)$。这里 $h:\forall s:\C,\ 1&lt;\Ree s\to P(s)$（其中 $P(s)$ 为「$\zeta(s)=\prod'_p(1-p^{-s})^{-1}$」），取 $s_0=(2:\C)$，满足条件；所以 $h\ 2$ 具有类型 $1&lt;\Ree(2:\C)\to P(2)$。</p>
+      <p><strong>第 2 步：蕴含消去（假言推理 / Modus Ponens）.</strong> <strong>蕴含消去规则</strong>指出：若已有 $f:A\to B$ 与前提证明 $a:A$，则 $f\ a$ 具有类型 $B$。这里由数值算术 $\Ree(2:\C)=2&gt;1$，战术 <code>(by norm_num)</code> 构造出前提 $A$（即 $1&lt;\Ree(2:\C)$）的证明项；将其喂给 $h\ 2$，满足规则条件，所以 $h\ 2\ (\text{by norm\_num})$ 的类型正是 $P(2)$：</p>
       <div class="math display" data-tex="P(2):\quad \text{riemannZeta}(2)=\prod_p\left(1-p^{-2}\right)^{-1}."></div>
-      <p>这与 <code>theorem</code> 冒号右边的目标逐字相同（把 $-s$ 定成 $-(2:\C)$），所以 <code>exact</code> 直接收工。✓</p>
-      <p><strong>诚实边界.</strong> 这个 <code>theorem</code> 证的是「若欧拉乘积成立，则在 $s=2$ 处成立」，<strong>没有</strong>证明欧拉乘积本身；$h$ 是假设，不是公理，也不是 <code>sorry</code>。把「引用库定理 / 条件推导」说成「我们证明了猜想」，是形式化里最容易犯的不诚实——本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。$\qquad\square$</p>
+      <p>这与 <code>theorem</code> 冒号右边的目标逐字相同，故 <code>exact</code> 直接完成证明。✓</p>
+      <p><strong>诚实边界.</strong> 这个 <code>theorem</code> 证的是「若欧拉乘积成立，则在 $s=2$ 处成立」，<strong>没有</strong>证明欧拉乘积本身；$h$ 是假设，不是公理，也不是 <code>sorry</code>。$\qquad\square$</p>
     </div></details>
     <div class="ch1-note"><p><strong>本附录没有重新证明的东西.</strong> 解析延拓、Hadamard 乘积、显式公式里的 Perron 反演、以及「$\Ree s=1$ 上无零点」都没有在本项目的 Lean 文件里从头证：前几项 mathlib 以别的方式构造并证明了 $\zeta$ 的性质，最后一项留在第四章。如实标出边界，比假装证完更有用。</p></div>
     <h3 class="ch1-subhead">源码（切换标签，内容由共享脚本注入）</h3>

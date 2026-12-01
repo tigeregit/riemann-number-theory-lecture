@@ -112,20 +112,23 @@
     <div class="math display" data-tex="\text{「显然 }p\mid n!\text{」}\ \Longrightarrow\ \text{必须交出一个类型为 }p\mid n!\text{ 的项}."></div>
     <details class="ch1-proof" open><summary>展开完整证明：讲义里的「显然 $p\mid n!$」</summary><div class="ch1-proof-body">
       <p><strong>命题.</strong> 设 $p\le n$ 且 $p\ge1$，则 $p\mid n!$。讲义只写「显然」，这里把每一步补上。</p>
-      <p><strong>第 1 步（定义 + 换元）.</strong> 记 $A_n=n!=\prod_{k=1}^{n}k$（有限乘积）。把因子 $k=p$ 单独提出来，用<strong>乘法交换律与结合律</strong>：</p>
+      <p><strong>第 1 步（定义 + 乘积重排）.</strong> <strong>阶乘与整除的定义</strong>指出：$n!=\prod_{k=1}^{n}k$，且 $p\mid m$ 当且仅当存在整数 $Q$ 使 $m=p\cdot Q$；<strong>自然数乘法的交换律与结合律</strong>指出：有限乘积中可以任意调整因子次序并重新加括号。这里 $1\le p\le n$，故 $k=p$ 恰在乘积指标 $\{1,\dots,n\}$ 中；根据交换律与结合律把因子 $p$ 提到最前，得到</p>
       <div class="math display" data-tex="n!=\Bigl(\prod_{k=1}^{p-1}k\Bigr)\cdot p\cdot\Bigl(\prod_{k=p+1}^{n}k\Bigr)=p\cdot Q,\qquad Q=\Bigl(\prod_{k=1}^{p-1}k\Bigr)\Bigl(\prod_{k=p+1}^{n}k\Bigr)\in\mathbb{N}."></div>
-      <p><strong>第 2 步（归纳，给不放心「重排」的读者）.</strong> 用递推 $A_{m+1}=(m+1)A_m$（由定义与结合律）。对 $m$ 从 $p$ 到 $n$ 归纳：基例 $m=p$ 时 $A_p=p\cdot A_{p-1}$，成立；归纳步设 $A_m=p\,q$，则</p>
-      <div class="math display" data-tex="A_{m+1}=(m+1)A_m=(m+1)(p\,q)=p\bigl((m+1)q\bigr)\quad(\text{结合律 + 交换律}),"></div>
-      <p>故 $p\mid A_{m+1}$。由<strong>数学归纳法</strong>得 $p\mid A_n=n!$。$\square$</p>
+      <p>因为 $Q\in\mathbb{N}$，所以根据整除的定义，立即得到 $p\mid n!$。</p>
+      <p><strong>第 2 步（归纳，给不放心「重排」的读者）.</strong> <strong>数学归纳法</strong>指出：若命题 $P(m)$ 在基例 $m=p$ 成立，且对任意 $m\ge p$ 由 $P(m)$ 成立可推出 $P(m+1)$ 成立，则对一切 $m\ge p$ 有 $P(m)$ 成立。记 $A_m=m!$，其递推满足 $A_{m+1}=(m+1)A_m$：
+      <br>· <em>基例 $m=p$</em>：由 $p\ge1$ 有 $A_p=p\cdot A_{p-1}$，其中 $A_{p-1}\in\mathbb{N}$，满足整除定义，故 $p\mid A_p$；
+      <br>· <em>归纳步</em>：设 $p\mid A_m$，即存在 $q\in\mathbb{N}$ 使 $A_m=p\,q$。<strong>乘法结合律与交换律</strong>指出 $(a\cdot(b\cdot c))=b\cdot(a\cdot c)$；这里取 $a=m+1,b=p,c=q$，得</p>
+      <div class="math display" data-tex="A_{m+1}=(m+1)A_m=(m+1)(p\,q)=p\bigl((m+1)q\bigr),"></div>
+      <p>且 $(m+1)q\in\mathbb{N}$，故 $p\mid A_{m+1}$。因为 $n\ge p$ 满足归纳法的范围条件，所以根据数学归纳法，得到 $p\mid A_n=n!$。$\square$</p>
       <p><strong>机器里这一步长什么样.</strong> Lean 不写「显然」，而是把上面归纳包进 <code>Nat.dvd_factorial</code> 之类的库定理；本项目直接引用它们，见 §6.5 的 <code>hp.dvd_mul.mp h</code>。跳过这个库定理的名字不影响主线。</p>
     </div></details>
     <p>再看讲义里另一句「$\mathrm{Nat.Prime}\ 97$ 为真、$\mathrm{Nat.Prime}\ 91$ 为假，都由计算得出」——「计算得出」四个字也跳过了一串初等推导，补在下面。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$97$ 是素数、$91$ 不是（讲义里「由计算得出」）</summary><div class="ch1-proof-body">
-      <p><strong>(i) $91$ 不是素数.</strong> 用<strong>分配律</strong>把 $13$ 拆开：$91=7\cdot13=7\cdot(10+3)=70+21=91$，于是 $7\mid91$，且 $1&lt;7&lt;91$，即 $91$ 有非平凡因子，故 $\neg\,\mathrm{Prime}(91)$。</p>
+      <p><strong>(i) $91$ 不是素数.</strong> <strong>素数的定义</strong>指出：自然数 $m\ge2$ 是素数当且仅当它没有满足 $1&lt;d&lt;m$ 的正因子 $d$；<strong>乘法分配律</strong>指出 $a(b+c)=ab+ac$。这里取 $a=7,b=10,c=3$，由分配律算得 $7\cdot13=7\cdot(10+3)=70+21=91$，因此 $7\mid91$；对照素数定义，$d=7$ 满足 $1&lt;7&lt;91$，存在非平凡因子，所以根据素数定义，得到 $\neg\,\mathrm{Prime}(91)$。</p>
       <div class="math display" data-tex="91=7\cdot13=7(10+3)=70+21,\qquad 1&lt;7&lt;91\ \Longrightarrow\ \neg\,\mathrm{Prime}(91)."></div>
-      <p><strong>(ii) $97$ 是素数.</strong> 若 $d\mid97$ 且 $1&lt;d&lt;97$，取最小这样的 $d$，则 $d\le\sqrt{97}$（否则 $97/d&lt;\sqrt{97}$ 给出更小因子，矛盾）。用<strong>夹逼</strong>定出上界：</p>
+      <p><strong>(ii) $97$ 是素数.</strong> <strong>合数的最小非平凡因子引理</strong>指出：若自然数 $m\ge2$ 存在非平凡因子，则其最小非平凡因子 $d$ 必满足 $d\le\sqrt{m}$（否则 $m/d$ 是更小的非平凡因子，与最小性矛盾）。<strong>平方函数的单调性</strong>指出：对正实数 $0&lt;a&lt;b$，有 $a^2&lt;b^2\iff a&lt;b$。这里 $9^2=81&lt;97&lt;100=10^2$，满足单调性条件，故得出夹逼上界 $\sqrt{97}&lt;10$：</p>
       <div class="math display" data-tex="9^2=81&lt;97&lt;100=10^2\ \Longrightarrow\ \sqrt{97}&lt;10."></div>
-      <p>所以只需逐一<strong>代入</strong> $d=2,3,\dots,9$（有限枚举，本质是对 $d$ 做归纳）：$97$ 是奇数排除 $2$；$9+7=16$ 不是 $3$ 的倍数排除 $3$；末位 $7$ 排除 $5$；$97=7\cdot13+6$、$97=8\cdot12+1$、$97=9\cdot10+7$ 排除 $7,8,9$。于是没有非平凡因子，$\mathrm{Prime}(97)$。$\square$</p>
+      <p>因此若 $97$ 不是素数，必存在整数 $d\in\{2,3,\dots,9\}$ 整除 $97$。<strong>带余除法唯一性</strong>指出：若 $m=qd+r$ 且 $0&lt;r&lt;d$，则 $d\nmid m$。逐一核对 $d=2,3,\dots,9$：$97=2\cdot48+1$、$97=3\cdot32+1$、$97=4\cdot24+1$、$97=5\cdot19+2$、$97=6\cdot16+1$、$97=7\cdot13+6$、$97=8\cdot12+1$、$97=9\cdot10+7$，余数均满足 $0&lt;r&lt;d$，故无一能整除 $97$。对照合数的最小非平凡因子引理的逆否命题，得到 $\mathrm{Prime}(97)$。$\square$</p>
       <p>这两段正是 <code>by decide</code> 替你跑的那点枚举；它把「夹逼 + 逐项代入」打包成一次计算，§6.5 会看到。</p>
     </div></details>
     <p>这不是吹毛求疵。历史上好几个「巨大证明是否真的被检查过」的疑虑，都是靠形式化消除的：</p>
@@ -174,34 +177,37 @@ theorem impl_refl (P : Prop) : P → P := fun h =&gt; h
 theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl</code></pre></div>
     <p><strong>逐行讲.</strong> 第一行把两个证明 $h_P,h_Q$ 装进序对；第二行给 $P$ 的证明贴「左」标签得到 $P\lor Q$；第三行是恒等函数；第四行对每个自然数 $n$ 返回自反性证明 <code>rfl</code>。四行都没有 <code>by</code>，因为证明项可以直接写出来——这正是「证明是项」最干净的样子。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\langle h_P,h_Q\rangle:P\land Q$ 的类型核对</summary><div class="ch1-proof-body">
-      <p>合取引入在库里的类型是 <code>And.intro : P → Q → P ∧ Q</code>（一个吃两个参数的函数）。逐次<strong>函数应用（换元）</strong>：</p>
-      <p><strong>①</strong> 把 $h_P:P$ 代入第一个参数：<code>And.intro hP : Q → P ∧ Q</code>。<strong>②</strong> 再把 $h_Q:Q$ 代入：<code>And.intro hP hQ : P ∧ Q</code>。记法 $\langle h_P,h_Q\rangle$ 就是这个两次应用的简写。</p>
+      <p><strong>函数应用规则（蕴含消去 / Modus Ponens）</strong>指出：若函数项 $f:A\to B$ 且参数项 $a:A$，则应用项 $f\,a$ 具有类型 $B$。<strong>合取引入构造子</strong> <code>And.intro</code> 的类型是 $P\to(Q\to P\land Q)$。</p>
+      <p><strong>① 第一次应用：</strong>这里 $f=\mathrm{And.intro}$ 满足 $A=P,B=(Q\to P\land Q)$，且上下文给出 $h_P:P$；根据函数应用规则，得到 <code>And.intro hP : Q → P ∧ Q</code>。<strong>② 第二次应用：</strong>这里 <code>And.intro hP</code> 满足 $A=Q,B=(P\land Q)$，且上下文给出 $h_Q:Q$；再根据函数应用规则，得到 <code>And.intro hP hQ : P ∧ Q</code>。记法 $\langle h_P,h_Q\rangle$ 正是该构造子两次应用的语法简写。</p>
       <div class="math display" data-tex="\frac{\mathrm{And.intro}:P\to(Q\to P\land Q)\qquad h_P:P}{\mathrm{And.intro}\ h_P:Q\to P\land Q}\ \xrightarrow{\ h_Q:Q\ }\ \langle h_P,h_Q\rangle:P\land Q."></div>
-      <p>内核核对的只有最后一行的类型 $P\land Q$，与 <code>theorem</code> 声明一致，于是接受。整个过程用的是<strong>函数应用与代入</strong>，没有新数学。$\square$</p>
+      <p>内核核对的只有最终项的类型 $P\land Q$，与 <code>theorem</code> 声明一致，于是接受。整个过程只用到函数应用规则，没有新数学。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$P\to Q$ 是函数类型，$\lambda h.\,h$ 有类型 $P\to P$</summary><div class="ch1-proof-body">
-      <p>函数类型 $P\to Q$ 由「定义域 $P$、值域 $Q$」决定，和线代里 $\mathrm{Hom}(V,W)$ 是同一个想法：$\lambda$ 抽象 <code>fun h => h</code> 就是把输入原样送出的恒等映射 $h\mapsto h$。</p>
-      <p><strong>类型核对逐步：</strong>① 内核把声明 $h:P$ 放进<strong>上下文</strong>；② 检查函数体 $h$ 的类型，查上下文得 $P$；③ 与声明的值域 $P$ 一致，故整个 $\lambda$ 项的类型是 $P\to P$。</p>
+      <p>函数类型 $P\to Q$ 由「定义域 $P$、值域 $Q$」决定，和线代里 $\mathrm{Hom}(V,W)$ 是同一个想法：$\lambda$ 抽象 <code>fun h =&gt; h</code> 就是把输入原样送出的恒等映射 $h\mapsto h$。</p>
+      <p><strong>函数引入规则（$\lambda$-抽象 / 蕴含引入）</strong>指出：若在上下文中临时加入假设 $x:A$ 后，能够推导出表达式 $e$ 具有类型 $B$（记作 $[x:A]\vdash e:B$），则函数项 $(\lambda x.\,e)$ 具有类型 $A\to B$。<strong>上下文变量规则</strong>指出：若上下文中已有 $h:P$，则变量 $h$ 本身具有类型 $P$。</p>
+      <p><strong>对照核对：</strong>① 把 $h:P$ 放入上下文；② 检查函数体 $h$，由上下文变量规则得 $[h:P]\vdash h:P$，满足函数引入规则的条件（取 $A=P,B=P,e=h$）；③ 所以根据函数引入规则，得到 $\vdash(\lambda h.\,h):P\to P$。</p>
       <div class="math display" data-tex="\frac{[h:P]\ \vdash\ h:P}{\vdash\ (\lambda h.\,h):P\to P}\ (\text{函数引入 / 换元})."></div>
       <p>若把 $P\to Q$ 与「$P$ 蕴含 $Q$」画等号，那么 $\lambda h.\,h$ 就是「若 $P$ 则 $P$」的证明，函数应用 $h\,a$ 就是假言推理：<strong>逻辑规则被翻译成了函数的使用方式</strong>。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\forall n:\mathbb{N},\ n=n$ 的证明项是依赖函数</summary><div class="ch1-proof-body">
-      <p>普通的 $f:\mathbb{N}\to\mathbb{N}$ 给每个 $n$ 一个数；<strong>依赖函数</strong>给每个 $n$ 一个「属于类型 $P(n)$」的东西。这里 $P(n)$ 是命题 $n=n$，其证明是 <code>rfl</code>（等式自反，高数里 $a=a$ 不用证）。</p>
-      <p><strong>逐步：</strong>① 固定任意 $n:\mathbb{N}$（全称消去 = 代入一个具体值）；② 此时目标变成 $n=n$，而 <code>rfl : n = n</code> 对任何 $n$ 都成立，因为等号两边是同一个表达式；③ 把 $n\mapsto\mathrm{rfl}$ 这个对应写成 <code>fun n =&gt; rfl</code>，它的类型正是 $\forall n:\mathbb{N},\ n=n$。</p>
+      <p>普通的 $f:\mathbb{N}\to\mathbb{N}$ 给每个 $n$ 一个数；<strong>依赖函数</strong>给每个 $n$ 一个「属于类型 $P(n)$」的东西。这里 $P(n)$ 是命题 $n=n$。</p>
+      <p>本步用到两条规则：① <strong>等式自反构造子</strong> <code>Eq.refl</code> 指出：对任意类型 $\alpha$ 与任意元素 $a:\alpha$，项 <code>Eq.refl a</code>（简写 <code>rfl</code>）具有类型 $a=a$；② <strong>依赖函数引入规则（全称引入）</strong>指出：若对上下文中任意新变量 $x:A$ 都能构造出 $e(x):P(x)$，则 <code>fun x =&gt; e x</code> 具有类型 $\forall x:A,\ P(x)$。</p>
+      <p><strong>对照核对：</strong>固定任意 $n:\mathbb{N}$，它满足 <code>Eq.refl</code> 的条件（$\alpha=\mathbb{N},a=n$），故由 ① 得 <code>rfl : n = n</code>（即 $P(n)$ 的证明项）；这又满足依赖函数引入规则的条件（$A=\mathbb{N},P(n)=(n=n)$），所以根据 ②，得到 <code>fun n =&gt; rfl : ∀ n : ℕ, n = n</code>。</p>
       <div class="math display" data-tex="\frac{\text{对每个 }n:\mathbb{N}\quad \mathrm{rfl}:n=n}{\mathrm{fun}\ n\Rightarrow\mathrm{rfl}:\forall n:\mathbb{N},\ n=n}\ (\text{依赖函数引入})."></div>
-      <p>为什么对<strong>所有</strong> $n$ 都成立：等式自反构造子 <code>Eq.refl : ∀ {α} (a : α), a = a</code> 对<strong>任意类型</strong>的任意元素都成立，这里根本不需要对 $\mathbb{N}$ 做归纳，只需把 <code>rfl</code> 直接应用到任意 $n$ 即可。$\square$</p>
+      <p>为什么对<strong>所有</strong> $n$ 都成立：等式自反构造子 <code>Eq.refl</code> 对<strong>任意类型</strong>的任意元素都成立，这里根本不需要对 $\mathbb{N}$ 做归纳，只需把 <code>rfl</code> 直接应用到任意 $n$ 即可。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\neg P=P\to\mathrm{False}$ 与反证为什么合法</summary><div class="ch1-proof-body">
-      <p>定义 $\neg P:=P\to\mathrm{False}$，而 $\mathrm{False}$ 是<strong>没有项</strong>的类型（空集合）。于是「有 $h:\neg P$ 又有 $a:P$」会立刻制造矛盾：$h\,a:\mathrm{False}$，但 $\mathrm{False}$ 型没有项，这种组合不可能同时存在。</p>
-      <p><strong>反证 <code>by_contra h</code> 的逐步展开：</strong>① 想证 $Q$，先假设 $h:\neg Q=Q\to\mathrm{False}$；② 结合已知条件与 $h$ 推出矛盾 $\mathrm{False}$（例如推出某个与已知冲突的 $P$ 与 $\neg P$）；③ 这构造了一个类型为 $\neg Q\to\mathrm{False}$（即 $\neg\neg Q$）的函数；④ 最后由<strong>经典逻辑</strong>引理 <code>Classical.byContradiction : (¬Q → False) → Q</code>（依赖排中律）消去双重否定，得到 $Q$。注意：仅靠 $\neg P:=P\to\mathrm{False}$ 与 <code>False.elim</code> 在直觉主义逻辑中只能证明否定命题 $\neg P$，一般反证法需要经典公理。</p>
+      <p><strong>否定的定义</strong>指出：$\neg P:=P\to\mathrm{False}$，而 $\mathrm{False}$ 是<strong>没有构造子</strong>的空类型（空集合）。<strong>函数应用规则</strong>指出：若有 $h:P\to\mathrm{False}$ 与 $a:P$，则得 $h\,a:\mathrm{False}$；因为空类型不可能有项，故 $P$ 与 $\neg P$ 不能同时成立。</p>
+      <p><strong>反证 <code>by_contra h</code> 的逐步展开：</strong>用到两条规则：① <strong>函数引入规则</strong>（见上）：若在假设 $h:\neg Q$ 下能构造出 $\mathrm{False}$ 的项，则得到类型 $\neg Q\to\mathrm{False}$ 的项；② <strong>经典逻辑反证引理</strong> <code>Classical.byContradiction</code>（依赖排中律）指出：对任意命题 $Q:\mathrm{Prop}$，存在函数 <code>Classical.byContradiction : (¬Q → False) → Q</code>。</p>
+      <p><strong>对照核对：</strong>要证 $Q$，先假设 $h:\neg Q$ 并结合已知条件推出矛盾 $\mathrm{False}$；根据 ① 得到项 $f:\neg Q\to\mathrm{False}$，它恰好满足 ② 的输入类型条件；所以根据函数应用规则，<code>Classical.byContradiction f</code> 具有类型 $Q$。注意：仅靠 $\neg P:=P\to\mathrm{False}$ 与 <code>False.elim</code> 在直觉主义逻辑中只能证明否定命题 $\neg P$，一般反证法需要经典公理。</p>
       <div class="math display" data-tex="\frac{[\,h:\neg Q\,]\ \vdash\ \mathrm{False}}{\vdash\ \neg Q\to\mathrm{False}}\ \xrightarrow{\ \mathrm{Classical.byContradiction}\ }\ Q."></div>
-      <p>这就是高数里「假设结论不成立，推出矛盾，故结论成立」的逐字翻译，用<strong>反证 + 函数应用（换元）</strong>，没有新工具。$\square$</p>
+      <p>这就是高数里「假设结论不成立，推出矛盾，故结论成立」的逐字翻译，用反证引理与函数引入/应用完成，没有新工具。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\exists x,\ P(x)$ 的项与 <code>rcases</code> 拆解</summary><div class="ch1-proof-body">
-      <p><strong>构造：</strong>要证 $\exists x,\ P(x)$，给出见证 $x_0$ 与证明 $h:P(x_0)$，合成序对 $\langle x_0,h\rangle$。这就是「举一个例子并把理由附上」。</p>
+      <p><strong>存在引入规则（<code>Exists.intro</code>）</strong>指出：若给定见证 $x_0:A$ 与证明项 $h:P(x_0)$，则序对 $\langle x_0,h\rangle$ 具有类型 $\exists x:A,\ P(x)$。要证 $\exists x,\ P(x)$，只需找到满足条件 $P(x_0)$ 的具体 $x_0$ 并附上证明 $h$，根据存在引入规则即得 $\langle x_0,h\rangle:\exists x,\ P(x)$。</p>
       <div class="math display" data-tex="\frac{x_0:\mathbb{N}\qquad h:P(x_0)}{\langle x_0,h\rangle:\exists x,\ P(x)}."></div>
-      <p><strong>拆解：</strong><code>rcases h with ⟨x, hx⟩</code> 把存在的证明拆成两个分量放进上下文：新增 $x$ 与 $hx:P(x)$。类比从笛卡尔积 $P\times Q$ 的元素取出第一、第二坐标，用的是<strong>投影 / 换元</strong>。</p>
-      <p><strong>refine 的框架.</strong> <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code> 先填好见证、留下第三个空 <code>?_</code> 成为新的子目标；这正是 §6.8 里 <code>bezout</code> 的写法。$\square$</p>
+      <p><strong>存在消去规则（<code>Exists.elim</code>）</strong>指出：若已知 $h:\exists x:A,\ P(x)$，且对任意满足 $hx:P(x)$ 的 $x:A$ 都能推出结论 $Q$，则可得出 $Q$。在战术模式中，<code>rcases h with ⟨x, hx⟩</code> 正是调用存在消去规则：因上下文已有 $h:\exists x,\ P(x)$，拆解后在上下文新增 $x$ 与 $hx:P(x)$ 供推导目标 $Q$，类比从笛卡尔积 $P\times Q$ 的元素取出坐标。</p>
+      <p><strong><code>refine</code> 的框架.</strong> <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code> 是存在引入规则的反向应用：先填好两个见证，把尚未构造的证明分量留成占位符 <code>?_</code> 作为新的子目标；这正是 §6.8 里 <code>bezout</code> 的写法。$\square$</p>
     </div></details>
   </div>
 </section>
@@ -228,9 +234,11 @@ theorem forall_example : ∀ n : ℕ, n = n := fun n =&gt; rfl</code></pre></div
     <p>表里「经典选择、命题外延、商类型」这组<strong>公理</strong> <span class="ch1-tag">可跳过</span>：它们是写进系统底层的默认规则（类比概率论默认可测集可取并、交、补），跳过它们的具体内容不影响主线，只要知道它们被显式列出、没有被偷偷加进来。<code>opaque</code>、<code>unsafe</code>、<code>native_decide</code> 与<strong>编译器</strong> <span class="ch1-tag">可跳过</span>同理：它们关乎执行效率与额外信任层，本章主线不依赖。</p>
     <div class="ch1-note warn"><p><strong>本套代码的纪律.</strong> <code>lean/Riemann/</code> 下的所有<strong>定理</strong>都没有 <code>axiom</code> 或 <code>sorry</code>。唯一的例外是 <code>Exercises.lean</code>：那里刻意留着 <code>sorry</code> 作为练习题，<code>lake build</code> 会打印 <code>declaration uses 'sorry'</code> 警告。<strong>看到这个警告，就知道这里欠一个证明</strong>——这正是它存在的意义：把「欠着」变成机器能看见的一行字，而不是纸面上一句「同理可证」。</p></div>
     <details class="ch1-proof" open><summary>展开完整证明：为什么战术本身不需信任，以及 <code>decide</code> 与 <code>native_decide</code> 的信任边界</summary><div class="ch1-proof-body">
-      <p><strong>(i) 战术不需信任.</strong> 战术的工作只是产出<strong>某项</strong> $t$；内核对 $t$ 做一次类型核对（检查 $t:P$ 是否成立），通过即接受。用<strong>换元</strong>想：把战术看成「猜答案的人」，内核看成「只验算 $Ax=b$ 的机器」——验算通过，猜的过程对不对无所谓。</p>
+      <p><strong>(i) 战术不需信任.</strong> <strong>LCF 架构（可信内核原则）</strong>指出：定理被系统接受的唯一充要条件，是最终提交的证明项 $t$ 通过内核的类型核对 $\vdash t:P$，而不取决于 $t$ 是如何生成的。这里战术（如 <code>omega</code>、<code>ring</code>）只是在内核外部搜索并产出候选证明项 $t$；一旦 $t$ 通过内核核对，无论战术脚本内部怎么实现，类型正确性都已由内核独立保证（类比只验算 $Ax=b$ 而不必信任求解器）。</p>
       <div class="math display" data-tex="\frac{\text{战术产出 }t\qquad \text{内核核对 }t:P}{\text{接受 }t\ \text{为 }P\ \text{的证明}}\quad(\text{只检查项，不检查过程})."></div>
-      <p><strong>(ii) <code>decide</code> 与 <code>native_decide</code> 的区别.</strong> <code>decide</code> 在<strong>内核内部</strong>把可判定命题 $P$ 归约为 $\mathrm{true}$，再用 <code>of_decide_eq_true : decide P = true → P</code> 得到 $P$ 的证明项，全程由内核核对、不信任编译器。而 <code>native_decide</code> 把计算编译成本地机器码在<strong>内核外部</strong>运行，然后以信任公理形式向内核宣称 $\mathrm{decide}\ P=\mathrm{true}$——内核并<strong>不会</strong>复核这次计算，若编译器或 <code>@[implemented_by]</code> 有错，仍可能混过内核。因此 <code>native_decide</code> 会把编译器纳入信任基，只适合快速实验验证。$\square$</p>
+      <p><strong>(ii) <code>decide</code> 与 <code>native_decide</code> 的区别.</strong> <strong>可判定命题反射定理</strong> <code>of_decide_eq_true</code> 指出：对任意带 <code>Decidable P</code> 实例的命题 $P$，若 $\mathrm{decide}\ P=\mathrm{true}$，则 $P$ 成立（即 <code>of_decide_eq_true : decide P = true → P</code>）。
+      <br>· 使用 <code>decide</code> 时：内核在内部对 $\mathrm{decide}\ P$ 做定义归约得到 $\mathrm{true}$，因此 <code>rfl : decide P = true</code> 满足 <code>of_decide_eq_true</code> 的前提，从而得到内核完全核对过的 $P$ 的证明项，不信任编译器。
+      <br>· 使用 <code>native_decide</code> 时：计算被编译成本地机器码在<strong>内核外部</strong>运行，再以一条信任公理（<code>Lean.ofReduceBool</code>）直接向内核宣称 $\mathrm{decide}\ P=\mathrm{true}$，内核并<strong>不会</strong>复核这次计算。因此若编译器或 <code>@[implemented_by]</code> 有错，仍可能混过内核——<code>native_decide</code> 把编译器与运行时纳入了信任基，只适合快速实验验证。$\square$</p>
       <div class="math display" data-tex="\texttt{decide}:\ \text{内核归约}\ \mathrm{decide}\ P=\mathrm{true}\ \xrightarrow{\ \mathrm{of\_decide\_eq\_true}\ }\ P;\qquad \texttt{native\_decide}:\ \text{编译器求值}+\text{信任公理}."></div>
     </div></details>
   </div>
@@ -251,8 +259,8 @@ lake exe demo</code></pre></div>
     <p>四条命令各管一件事：<code>lake update</code> 解析并拉取 mathlib v4.36.0；<code>lake exe cache get</code> 下载预编译的 <code>.olean</code> 文件；<code>lake build</code> 逐个检查每个 <code>example</code>；<code>lake exe demo</code> 跑那个小程序。<code>lake exe cache get</code> 容易出问题：缓存默认写到 <code>$HOME/.cache</code>，受限环境里可以设 <code>XDG_CACHE_HOME</code> 指到可写目录，仓库 README 有排错说明。</p>
     <p><strong>第 2 步</strong>编辑器：VS Code 装 <code>lean4</code> 扩展，把 <code>lean/</code> 作为工作区根目录打开。<strong>InfoView / goal state（目标状态）</strong> <span class="ch1-tag">可跳过</span>会在光标处显示「已知 + 求证」，这是学战术最有效的工具；不装编辑器也能读本章 §6.7 印出来的目标状态，跳过不影响主线。</p>
     <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>lake build</code> 能发现每一个 <code>sorry</code></summary><div class="ch1-proof-body">
-      <p>把仓库看成有限个声明的列表 $D_1,D_2,\dots,D_m$（对文件与声明做<strong>归纳</strong>即可）。<code>lake build</code> 对每个 $D_i$ 做一次<strong>换元</strong>：把它的证明项交给内核核对，并检查该项里是否含 <code>sorryAx</code> 这个「占位公理」。</p>
-      <p><strong>基例 $m=1$：</strong>单个声明若含 <code>sorry</code>，内核接受但记录一条警告。<strong>归纳步：</strong>假设前 $m$ 个声明都被检查过，处理 $D_{m+1}$ 时同样核对并累计警告。由<strong>数学归纳法</strong>，所有 $m$ 个声明都被扫到，于是任何一处 <code>sorry</code> 都会打印 <code>declaration uses 'sorry'</code>。</p>
+      <p><strong>Lean 内核的 <code>sorryAx</code> 追踪规则</strong>指出：对任意单个声明 $D$，内核在核对其证明项时会递归检查所依赖的公理集合；只要其中出现占位公理 <code>sorryAx</code>，就会打印 <code>declaration uses 'sorry'</code> 警告。<strong>有限列表上的数学归纳法</strong>指出：若性质对长度为 $1$ 的列表成立，且对长度为 $m$ 的列表成立能推出对长度为 $m+1$ 的列表成立，则对任意有限长度 $m\ge1$ 的列表成立。</p>
+      <p>把仓库中所有模块的声明按构建顺序排成有限列表 $D_1,D_2,\dots,D_m$。<strong>基例 $m=1$：</strong><code>lake build</code> 检查 $D_1$，由 <code>sorryAx</code> 追踪规则，若 $D_1$ 含 <code>sorry</code> 则必然记录警告。<strong>归纳步：</strong>设前 $m$ 个声明的 <code>sorry</code> 均已被扫出；处理 $D_{m+1}$ 时，<code>lake build</code> 同样调用内核核对 $D_{m+1}$ 并把其警告并入总警告集合。因此满足归纳法的两个条件，根据有限列表归纳法，全部 $m$ 个声明都会被检查到，任何一处 <code>sorry</code> 必然触发警告。</p>
       <div class="math display" data-tex="\forall i\le m,\ \text{检查}(D_i)\ \Longrightarrow\ \text{警告集合}=\bigcup_{i\le m}\{\text{sorry in }D_i\}."></div>
       <p>这也解释了 §6.3 的纪律为什么可操作：欠着的步骤不是靠人记，而是靠这次<strong>穷举</strong>必然显形。$\square$</p>
     </div></details>
@@ -326,11 +334,11 @@ end Riemann</code></pre></div>
     <p>· <code>hp.dvd_mul.mp h</code>：点记法，把库定理 <code>Nat.Prime.dvd_mul : p ∣ m*n ↔ p ∣ m ∨ p ∣ n</code> 当双向蕴含用，<code>.mp</code> 取正向。</p>
     <details class="ch1-proof" open><summary>展开完整证明：有限几何级数（归纳 + 望远镜消去，供实验 G 使用）</summary><div class="ch1-proof-body">
       <p><strong>命题.</strong> 对 $x\ne1$ 与 $n\ge1$，$\sum_{k=0}^{n-1}x^{k}=\dfrac{1-x^{n}}{1-x}$。讲义里这句常写「计算可得」，这里拆开。</p>
-      <p><strong>第 1 步（分配律）.</strong> 两边乘 $(1-x)$：</p>
+      <p><strong>第 1 步（乘法分配律与指标平移）.</strong> <strong>有限和的乘法分配律</strong>指出：$(a-b)\sum_{k=0}^{n-1}c_k=\sum_{k=0}^{n-1}a\,c_k-\sum_{k=0}^{n-1}b\,c_k$；<strong>有限和的指标平移法则</strong>指出：$\sum_{k=0}^{n-1}f(k+1)=\sum_{k=1}^{n}f(k)$。这里取 $a=1,b=x,c_k=x^k$，由分配律与 $x\cdot x^k=x^{k+1}$ 得前两个等号，再对第二项用指标平移（令 $j=k+1$），得到</p>
       <div class="math display" data-tex="(1-x)\sum_{k=0}^{n-1}x^{k}=\sum_{k=0}^{n-1}x^{k}-\sum_{k=0}^{n-1}x^{k+1}=\sum_{k=0}^{n-1}x^{k}-\sum_{k=1}^{n}x^{k}."></div>
-      <p><strong>第 2 步（望远镜消去 = 归纳）.</strong> 两个和式逐项对齐，中间项全抵消，只剩 $k=0$ 的 $1$ 与 $k=n$ 的 $-x^{n}$：</p>
+      <p><strong>第 2 步（望远镜消去与非零除法）.</strong> <strong>有限和拆分与加法逆元律</strong>指出：$\sum_{k=0}^{n-1}x^k=1+\sum_{k=1}^{n-1}x^k$、$\sum_{k=1}^{n}x^k=\bigl(\sum_{k=1}^{n-1}x^k\bigr)+x^n$，且 $A-A=0$。两式相减，中间的 $\sum_{k=1}^{n-1}x^k$ 恰好抵消，只剩 $1-x^n$。再由<strong>域上的非零除法法则</strong>：若 $C\ne0$ 且 $C\cdot S=B$，则 $S=B/C$。因为题设 $x\ne1$ 保证 $1-x\ne0$，满足非零条件，所以两边同除 $1-x$ 即得</p>
       <div class="math display" data-tex="=1-x^{n}\quad\Longrightarrow\quad \sum_{k=0}^{n-1}x^{k}=\frac{1-x^{n}}{1-x}."></div>
-      <p>对 $n$ 做<strong>归纳</strong>也能证：基例 $n=1$ 是 $1=(1-x)/(1-x)$；归纳步把 $\sum_{k=0}^{n}x^{k}=\frac{1-x^{n}}{1-x}+x^{n}$ 通分合并得 $\frac{1-x^{n+1}}{1-x}$。用的是<strong>分配律、通分、归纳</strong>。$\square$</p>
+      <p>也可以用<strong>数学归纳法</strong>直接证：若命题对 $n=1$ 成立，且由 $n$ 成立可推出 $n+1$ 成立，则对一切 $n\ge1$ 成立。基例 $n=1$ 时左边 $=x^0=1$、右边 $=(1-x)/(1-x)=1$（因 $1-x\ne0$）；归纳步假设对 $n$ 成立，由分式通分与分配律得 $\sum_{k=0}^{n}x^{k}=\frac{1-x^{n}}{1-x}+x^{n}=\frac{1-x^{n}+x^{n}(1-x)}{1-x}=\frac{1-x^{n+1}}{1-x}$。满足归纳条件，故结论对所有 $n\ge1$ 成立。$\square$</p>
     </div></details>
     <h3 class="ch1-subhead">动手实验 G · 有限几何级数</h3>
     <div class="ch1-lab" data-lab="geom-sum" aria-labelledby="labG6">
@@ -338,25 +346,28 @@ end Riemann</code></pre></div>
       <p class="ch1-labnote">蓝线是部分和 $\sum_{k=0}^{n-1}x^{k}$，红线是闭式 $(1-x^{n})/(1-x)$；差值读数应恒为 $0$。这条恒等式就是上面证明里的「分配律 + 望远镜消去」，$|x|&lt;1$ 时让 $n\to\infty$ 便回到第一章用过的 $\sum_{k\ge0}x^k=1/(1-x)$。</p>
     </div>
     <details class="ch1-proof" open><summary>展开完整证明：$(x+y)^2$ 展开（<code>ring</code> 背后的分配律）</summary><div class="ch1-proof-body">
-      <p>$(x+y)^2=(x+y)(x+y)$。用<strong>分配律</strong>逐层展开：先 $(x+y)(x+y)=x(x+y)+y(x+y)$，再各自展开 $=x^2+xy+yx+y^2$，最后用<strong>乘法交换律</strong> $yx=xy$ 合并：</p>
+      <p>本步用到交换环的三条公理：① <strong>平方定义</strong>：$a^2=a\cdot a$；② <strong>乘法对加法的左右分配律</strong>：$(a+b)c=ac+bc$ 与 $c(a+b)=ca+cb$；③ <strong>乘法交换律</strong>：$ab=ba$。对照当前有理数 $x,y\in\mathbb{Q}$（$\mathbb{Q}$ 是交换环，满足以上全部公理）：先由 ① 得 $(x+y)^2=(x+y)(x+y)$；再由 ② 的右分配律得 $x(x+y)+y(x+y)$，对两项分别用左分配律得 $x^2+xy+yx+y^2$；最后由 ③ 得 $yx=xy$，合并同类项 $xy+xy=2xy$，从而得到</p>
       <div class="math display" data-tex="(x+y)^2=x^2+xy+yx+y^2=x^2+2xy+y^2."></div>
       <p><code>ring</code> 就是把这几步（分配律、交换律、结合律、合并同类项）自动跑一遍；和手算一模一样，没有新数学。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$n+0=n$ 与 $n&lt;n+1$（归纳，<code>omega</code> / <code>simp</code> 背后）</summary><div class="ch1-proof-body">
-      <p><strong>(i) $n+0=n$.</strong> 用 $\mathbb{N}$ 的递归定义 $0+m=m$、$(m+1)+k=(m+k)+1$（加法定义 + 结合律）。对 $n$ <strong>归纳</strong>：基例 $0+0=0$；归纳步设 $n+0=n$，则</p>
+      <p><strong>(i) $n+0=n$.</strong> <strong>自然数加法的递归定义</strong>指出：对任意 $m,k\in\mathbb{N}$，有 $0+m=m$ 且 $(m+1)+k=(m+k)+1$（注：Lean 中加法对第二参数递归时 $n+0=n$ 甚至直接由定义成立；这里演示对第一参数递归时的标准归纳）。<strong>自然数数学归纳法</strong>指出：若 $P(0)$ 成立，且对任意 $n$ 由 $P(n)$ 可推 $P(n+1)$，则对一切 $n\in\mathbb{N}$ 有 $P(n)$ 成立。
+      <br>· <em>基例 $n=0$</em>：取 $m=0$ 代入 $0+m=m$，得 $0+0=0$，成立；
+      <br>· <em>归纳步</em>：设 $n+0=n$；对照递归定义取 $m=n,k=0$ 得 $(n+1)+0=(n+0)+1$，代入归纳假设即得 $n+1$：</p>
       <div class="math display" data-tex="(n+1)+0=(n+0)+1=n+1."></div>
-      <p><strong>(ii) $n&lt;n+1$.</strong> 由 $&lt;$ 的定义 $a&lt;b\iff \exists k\ge1,\ b=a+k$，取 $k=1$ 即得。也可归纳：基例 $0&lt;1$；若 $n&lt;n+1$，两边加 $1$ 得 $n+1&lt;n+2$（不等式两边同加正数保序，高数里的夹逼思想）。</p>
+      <p>满足归纳法的两个条件，所以根据数学归纳法，对一切 $n\in\mathbb{N}$ 有 $n+0=n$。</p>
+      <p><strong>(ii) $n&lt;n+1$.</strong> <strong>自然数严格小于的定义</strong>指出：$a&lt;b\iff \exists k\ge1,\ b=a+k$。这里取 $a=n,b=n+1$，见证 $k=1$ 满足 $k\ge1$ 且 $n+1=n+1$，所以根据定义即得 $n&lt;n+1$。也可对 $n$ 用<strong>数学归纳法</strong>结合<strong>不等式加法的保序性</strong>（若 $a&lt;b$ 则 $a+1&lt;b+1$）：基例 $0&lt;1$ 成立；归纳步设 $n&lt;n+1$，由保序性两边加 $1$ 得 $n+1&lt;n+2$，满足归纳条件，故对一切 $n\in\mathbb{N}$ 成立。</p>
       <div class="math display" data-tex="0&lt;1,\qquad n&lt;n+1\ \Longrightarrow\ n+1&lt;n+2."></div>
-      <p>两条都是<strong>归纳 + 代入</strong>，<code>omega</code> 把这套线性推理自动化了。$\square$</p>
+      <p>两条都是归纳与定义展开，<code>omega</code> 把这套线性推理自动化了。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：Euclid 引理 $p\mid mn\Rightarrow p\mid m\vee p\mid n$（Bézout + 分配律）</summary><div class="ch1-proof-body">
-      <p>这是 <code>hp.dvd_mul.mp h</code> 引用到的库定理；把它证完，能看清「引用库定理」到底引用了什么。设 $p$ 素数、$p\mid mn$，且 $p\nmid m$（否则已完）。</p>
-      <p><strong>第 1 步（Bézout）.</strong> 由 $p\nmid m$ 且 $p$ 素数得 $\gcd(m,p)=1$，故存在整数 $u,v$ 使 $1=um+vp$（第一章 §1.1 的 Bézout 引理）。</p>
-      <p><strong>第 2 步（换元 + 分配律）.</strong> 两边乘 $n$：</p>
+      <p>这是 <code>hp.dvd_mul.mp h</code> 引用到的库定理；把它证完，能看清「引用库定理」到底引用了什么。设 $p$ 素数、$p\mid mn$。若 $p\mid m$ 则析取左边已成立；下面设 $p\nmid m$，证 $p\mid n$。</p>
+      <p><strong>第 1 步（互素与 Bézout 引理）.</strong> <strong>素数与整数的互素判定</strong>指出：若 $p$ 是素数且 $p\nmid m$，则 $\gcd(m,p)=1$（因 $\gcd(m,p)$ 是 $p$ 的正因子，只能是 $1$ 或 $p$，而 $p\nmid m$ 排除后者）。<strong>第一章 §1.1 的 Bézout 引理</strong>指出：对任意整数 $a,b$，存在整数 $u,v$ 使 $ua+vb=\gcd(a,b)$。这里 $p$ 为素数且 $p\nmid m$，故 $\gcd(m,p)=1$，代入 Bézout 引理即得存在整数 $u,v$ 使 $um+vp=1$。</p>
+      <p><strong>第 2 步（等式两边同乘与分配律）.</strong> <strong>乘法分配律与结合律</strong>指出 $(a+b)n=an+bn$ 与 $(xy)z=x(yz)$。把 $1=um+vp$ 两边同乘 $n$，展开并重新结合，得到</p>
       <div class="math display" data-tex="n=n\cdot1=u(mn)+v(pn)."></div>
-      <p><strong>第 3 步.</strong> $p\mid mn$ 故 $p\mid u(mn)$；又 $p\mid pn$ 故 $p\mid v(pn)$；两项都能被 $p$ 整除，其和也能（<strong>分配律</strong>提取公因子 $p$）。于是 $p\mid n$。</p>
+      <p><strong>第 3 步（整除的线性组合性质）.</strong> <strong>整除的倍数与加法封闭性</strong>指出：若 $p\mid A$ 且 $p\mid B$，则对任意整数 $u,v$ 有 $p\mid (uA+vB)$（写出 $A=pk_1,B=pk_2$，由分配律 $uA+vB=p(uk_1+vk_2)$）。这里已知 $p\mid mn$，且显然 $p\mid pn$，满足封闭性条件（取 $A=mn,B=pn$）；所以根据该性质，得到 $p\mid\bigl(u(mn)+v(pn)\bigr)=n$。</p>
       <div class="math display" data-tex="p\mid mn\ \Longrightarrow\ p\mid u(mn),\quad p\mid pn\ \Longrightarrow\ p\mid\bigl(u(mn)+v(pn)\bigr)=n."></div>
-      <p>故 $p\mid m\vee p\mid n$。用的是<strong>Bézout、换元、分配律</strong>；本项目不重新证它，而是 <code>exact hp.dvd_mul.mp h</code> 引用库定理，这正是 §6.3 说的「引用有确定名字与类型的定理」。$\square$</p>
+      <p>综上 $p\mid m\vee p\mid n$。本项目不重新证它，而是 <code>exact hp.dvd_mul.mp h</code> 引用库定理，这正是 §6.3 说的「引用有确定名字与类型的定理」。$\square$</p>
     </div></details>
   </div>
 </section>
@@ -379,12 +390,12 @@ end Riemann</code></pre></div>
     <div class="math display" data-tex="\mathrm{Nat.exists\_infinite\_primes}:\ \forall n:\mathbb{N},\ \exists p,\ n\le p\ \wedge\ p.\mathrm{Prime}."></div>
     <div class="math display" data-tex="\frac{\forall n,\ \exists p,\ n\le p\wedge p.\mathrm{Prime}}{\exists p,\ 100\le p\wedge p.\mathrm{Prime}}\ (\text{代入 }n=100)."></div>
     <details class="ch1-proof" open><summary>展开完整证明：从 <code>#check</code> 的输出把定理一步步用起来</summary><div class="ch1-proof-body">
-      <p>输出说 <code>Nat.exists_infinite_primes</code> 的类型是 $\forall n:\mathbb{N},\ \exists p,\ n\le p\wedge p.\mathrm{Prime}$。要拿它证明「存在素数 $\ge100$」，按 §6.2 的规则逐步消解：</p>
-      <p><strong>① 全称消去（换元）.</strong> 把 $n=100$ 代入函数，得项 <code>Nat.exists_infinite_primes 100 : ∃ p, 100 ≤ p ∧ p.Prime</code>。</p>
-      <p><strong>② 存在消去（取分量）.</strong> <code>rcases ... with ⟨p, hp⟩</code> 取出见证 $p$ 与 $hp:100\le p\wedge p.\mathrm{Prime}$。</p>
-      <p><strong>③ 合取消去（投影）.</strong> <code>hp.1 : 100 ≤ p</code>、<code>hp.2 : p.Prime</code>，于是 $p$ 就是所求素数。</p>
+      <p><code>#check</code> 告诉我们库定理 <code>Nat.exists_infinite_primes</code> 的类型是 $\forall n:\mathbb{N},\ \exists p,\ n\le p\wedge p.\mathrm{Prime}$。要证明「存在素数 $\ge100$」，按 §6.2 的三条消去规则依次应用：</p>
+      <p><strong>① 全称消去规则（依赖函数应用）</strong>指出：若 $f:\forall x:A,\ P(x)$ 且 $a:A$，则 $f\,a:P(a)$。这里 $f=\mathrm{Nat.exists\_infinite\_primes}$、$a=100:\mathbb{N}$ 满足条件，所以根据全称消去，得到项 <code>Nat.exists_infinite_primes 100 : ∃ p, 100 ≤ p ∧ p.Prime</code>。</p>
+      <p><strong>② 存在消去规则（<code>rcases</code>）</strong>指出：若 $h:\exists x:A,\ Q(x)$，则可在上下文中取出见证 $x:A$ 与证明 $hx:Q(x)$。这里把 ① 得到的存在项代入，取出具体自然数 $p:\mathbb{N}$ 与合取证明 $hp:100\le p\wedge p.\mathrm{Prime}$。</p>
+      <p><strong>③ 合取消去规则（<code>And.left</code> / <code>And.right</code>）</strong>指出：若 $h:A\land B$，则 $h.1:A$ 且 $h.2:B$。这里 $hp$ 满足 $A=(100\le p),B=(p.\mathrm{Prime})$，所以得到 <code>hp.1 : 100 ≤ p</code> 与 <code>hp.2 : p.Prime</code>，即 $p$ 就是所求素数。</p>
       <div class="math display" data-tex="\frac{\forall n,\exists p,\ n\le p\wedge p.\mathrm{Prime}\ \xrightarrow{\ n=100\ }\ \exists p,\ 100\le p\wedge p.\mathrm{Prime}\ \xrightarrow{\ \mathrm{rcases}\ }\ 100\le p,\ p.\mathrm{Prime}}{\text{取 }p\ \text{即结论}}."></div>
-      <p>整条链只用了<strong>换元、序对投影</strong>；<code>#check</code> 给的就是这条链的入口类型。$\square$</p>
+      <p>整条链只用了全称消去、存在消去、合取消去；<code>#check</code> 给的就是这条链的入口类型。$\square$</p>
     </div></details>
   </div>
 </section>
@@ -417,20 +428,21 @@ end Riemann</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：把目标状态用 <code>constructor</code> / <code>exact</code> 消掉</summary><div class="ch1-proof-body">
       <p>拿 §6.2 的 $P\land Q$ 示范。起始目标状态：</p>
       <div class="math display" data-tex="P\ Q:\mathrm{Prop},\ h_P:P,\ h_Q:Q\ \vdash\ P\land Q."></div>
-      <p><strong>① <code>constructor</code>（合取引入规则反用）.</strong> 一个目标裂成两个子目标 $\vdash P$ 与 $\vdash Q$，上下文不变。<strong>② <code>exact hP</code>：</strong>把 $h_P:P$ <strong>代入</strong>第一个子目标，它消失。<strong>③ <code>exact hQ</code>：</strong>同理第二个消失。此时<strong>没有目标</strong>，证明项已被内核接受。</p>
+      <p><strong>① <code>constructor</code>（反向应用合取引入规则）.</strong> <strong>合取引入规则</strong> <code>And.intro</code> 指出：要构造 $P\land Q$ 的项，只需分别提供 $P$ 的项与 $Q$ 的项。当前目标恰为 $P\land Q$，满足规则结论的形式，所以执行 <code>constructor</code> 后，原目标裂成两个子目标 $\vdash P$ 与 $\vdash Q$，上下文不变。</p>
+      <p><strong>② <code>exact hP</code> 与 <code>exact hQ</code>（上下文假设匹配）.</strong> <strong><code>exact</code> 战术规则</strong>指出：若项 $t$ 的类型与当前目标类型 $G$ 定义相等，则 <code>exact t</code> 直接用 $t$ 关闭目标 $G$。这里上下文已有 $h_P:P$ 匹配第一个子目标 $\vdash P$，故 <code>exact hP</code> 将其关闭；同理 $h_Q:Q$ 匹配第二个子目标 $\vdash Q$，故 <code>exact hQ</code> 将其关闭。此时<strong>没有剩余目标</strong>，最终拼出的证明项 <code>And.intro hP hQ</code> 被内核接受。</p>
       <div class="math display" data-tex="\vdash P\land Q\ \xrightarrow{\ \mathrm{constructor}\ }\ (\vdash P),(\vdash Q)\ \xrightarrow{\ \mathrm{exact}\ h_P,\ \mathrm{exact}\ h_Q\ }\ \varnothing."></div>
-      <p>换成 <code>∃ p, n ≤ p ∧ p.Prime</code> 也一样：<code>refine ⟨p, ?_, ?_⟩</code> 先填见证，再对 $\land$ 用 <code>constructor</code> 拆成两个 $\le$ 与 <code>Prime</code> 子目标。用的是<strong>规则反用 + 代入</strong>。$\square$</p>
+      <p>换成 <code>∃ p, n ≤ p ∧ p.Prime</code> 也一样：<code>refine ⟨p, ?_, ?_⟩</code> 反向应用存在引入与合取引入，先填见证再留下 $\le$ 与 <code>Prime</code> 两个子目标。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：$\sum_{d\mid n}\mu(d)=[n=1]$（Dirichlet 卷积 + 分配律 + 归纳）</summary><div class="ch1-proof-body">
-      <p><strong>Dirichlet 卷积 / Möbius 函数 $\mu$</strong> <span class="ch1-tag">可跳过</span>：卷积就是「把两个数列按因子配对相乘再求和」，类比两个独立随机变量之和的分布卷积；$\mu(d)$ 在 $d$ 含平方因子时为 $0$，否则等于 $(-1)^{r}$（$r$ 是 $d$ 的素因子个数）。跳过这个名词不影响主线，下面只用<strong>分配律</strong>把它算完。</p>
-      <p><strong>第 1 步（唯一分解）.</strong> 设 $n=\prod_{i=1}^{k}p_i^{a_i}$（$k\ge0$ 是不同素因子个数；$k=0$ 即 $n=1$）。使 $\mu(d)\ne0$ 的因子 $d$ 恰是 $\{p_1,\dots,p_k\}$ 的某个子集 $S$ 的乘积，$d=\prod_{i\in S}p_i$，且 $\mu(d)=(-1)^{\bigl|S\bigr|}$。</p>
-      <p><strong>第 2 步（按子集大小分组，用归纳 / 计数）.</strong> 大小为 $j$ 的子集有 $\binom{k}{j}$ 个，故</p>
+      <p><strong>Dirichlet 卷积 / Möbius 函数 $\mu$</strong> <span class="ch1-tag">可跳过</span>：卷积就是「把两个数列按因子配对相乘再求和」，类比两个独立随机变量之和的分布卷积；<strong>Möbius 函数的定义</strong>指出：若 $d$ 含平方因子（存在素数 $p$ 使 $p^2\mid d$）则 $\mu(d)=0$，否则若 $d$ 是 $r$ 个互异素数的乘积则 $\mu(d)=(-1)^{r}$（特别地 $r=0$ 时 $\mu(1)=1$）。</p>
+      <p><strong>第 1 步（唯一分解与无平方因子刻画）.</strong> <strong>算术基本定理</strong>指出：任意正整数 $n$ 可唯一写成 $n=\prod_{i=1}^{k}p_i^{a_i}$（$k\ge0$ 是不同素因子个数，$a_i\ge1$；$k=0$ 即 $n=1$），且 $n$ 的正因子恰为 $\prod_{i=1}^k p_i^{b_i}$（$0\le b_i\le a_i$）。对照 $\mu$ 的定义，所有含 $b_i\ge2$ 的因子均贡献 $\mu(d)=0$，因此只剩 $b_i\in\{0,1\}$ 的因子，它们与素因子集合 $\{p_1,\dots,p_k\}$ 的子集 $S$ 一一对应：$d=\prod_{i\in S}p_i$，且 $\mu(d)=(-1)^{\bigl|S\bigr|}$。</p>
+      <p><strong>第 2 步（按子集大小分组）.</strong> <strong>组合计数公式</strong>指出：$k$ 元集合大小为 $j$ 的子集恰有 $\binom{k}{j}$ 个（$0\le j\le k$）。这里按 $j=\bigl|S\bigr|$ 把 $2^k$ 个子集分组，每组中每个子集贡献 $(-1)^j$，因此根据有限和分组法则，得到</p>
       <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}."></div>
-      <p><strong>第 3 步（二项式定理 = 分配律展开）.</strong> $\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}=(1-1)^{k}$，这是把 $(1+(-1))^k$ 按<strong>分配律</strong>逐层展开的结果。于是 $k\ge1$ 时为 $0$，$k=0$（即 $n=1$）时为 $1$：</p>
+      <p><strong>第 3 步（二项式定理）.</strong> <strong>二项式定理</strong>指出：对任意数 $a,b$ 与非负整数 $k$，有 $(a+b)^k=\sum_{j=0}^{k}\binom{k}{j}a^{k-j}b^{j}$（按分配律逐层展开即可验证，或对 $k$ 归纳）。这里取 $a=1,b=-1$，满足条件，故右端等于 $(1+(-1))^k=0^k$（约定 $0^0=1$）：当 $k=0$（即 $n=1$）时为 $1$，当 $k\ge1$（即 $n&gt;1$）时为 $0$：</p>
       <div class="math display" data-tex="\sum_{j=0}^{k}\binom{k}{j}(-1)^{j}=(1-1)^{k}=[n=1],\qquad k=0\ \text{时为}\ 1,\ k\ge1\ \text{时为}\ 0."></div>
-      <p><strong>卷积写法.</strong> 记 $\mathbf{1}(n)\equiv1$、$\varepsilon(n)=[n=1]$，则 $(\mu * \mathbf{1})(n)=\sum_{d\mid n}\mu(d)\mathbf{1}(n/d)=\varepsilon(n)$；这正是「$\mu$ 是 $\mathbf{1}$ 的卷积逆」。</p>
+      <p><strong>卷积写法.</strong> <strong>Dirichlet 卷积的定义</strong>指出：$(f*g)(n)=\sum_{d\mid n}f(d)\,g(n/d)$。记常值函数 $\mathbf{1}(n)\equiv1$、单位函数 $\varepsilon(n)=[n=1]$，代入 $f=\mu,g=\mathbf{1}$，由上式即得 $(\mu * \mathbf{1})(n)=\sum_{d\mid n}\mu(d)\cdot1=\varepsilon(n)$，即「$\mu$ 是 $\mathbf{1}$ 的卷积逆」。</p>
       <div class="math display" data-tex="(\mu*\mathbf{1})(n)=\sum_{d\mid n}\mu(d)\cdot\mathbf{1}(n/d)=\varepsilon(n),\qquad \sum_{d\mid n}\mu(d)=\prod_{p\mid n}(1-1)."></div>
-      <p>用<strong>分配律、归纳、卷积</strong>三步完成；<code>[n=1]</code> 是指示函数（$n=1$ 取 $1$，否则取 $0$）。$\square$</p>
+      <p>其中 <code>[n=1]</code> 是指示函数（$n=1$ 取 $1$，否则取 $0$）。$\square$</p>
     </div></details>
     <h3 class="ch1-subhead">动手实验 M · Möbius 求和</h3>
     <div class="ch1-lab" data-lab="mobius" aria-labelledby="labM6">
@@ -498,17 +510,19 @@ end Riemann.Chapter6</code></pre></div>
     <p><strong>逐句讲解.</strong> <code>import Mathlib</code> 与 <code>namespace Riemann.Chapter6</code> 与 §6.5 同理。<code>and_intro_example</code> 的右边 $\langle h_P,h_Q\rangle$ 是序对（§6.2 证明 1）；<code>or_inl_example</code> 给 $P$ 的证明贴左标签；<code>impl_refl</code> 是恒等函数；<code>forall_example</code> 对每个 $n$ 返回 <code>rfl</code>（§6.2 证明 3）。<code>prime_97</code> / <code>not_prime_91</code> 把 §6.1 的枚举打包给 <code>decide</code>（§6.2 的 <strong>Decidable</strong> <span class="ch1-tag">可跳过</span>）；<code>nat_succ_gt</code> 用 <code>omega</code>，<code>ring_example</code> 用 <code>ring</code>，<code>norm_num_example</code> 用 <code>norm_num</code>，三者背后的推导分别在 §6.5 的三个证明块里。<code>bezout</code> 引的是库定理，见下面证明。</p>
     <div class="math display" data-tex="\exists x\ y:\mathbb{Z},\ (a:\mathbb{Z})x+(b:\mathbb{Z})y=(\gcd(a,b):\mathbb{Z})."></div>
     <details class="ch1-proof" open><summary>展开完整证明：<code>by norm_num</code> 怎样把 $\vdash 2+2=4$ 消掉</summary><div class="ch1-proof-body">
-      <p>目标状态 $\vdash (2:\mathbb{N})+2=4$。<strong>① 计算：</strong><code>norm_num</code> 把自然数加法按定义算到底，$2+2$ 归约为 $4$，目标变成 $\vdash 4=4$。<strong>② 生成证明项：</strong>$4=4$ 由 <code>rfl</code>（等式自反）给出项 <code>Eq.refl 4</code>。<strong>③ 内核核对：</strong><code>Eq.refl 4</code> 的类型是 $4=4$，与原目标（化简后）一致，接受；目标被消成<strong>没有目标</strong>。</p>
+      <p>起始目标状态为 $\vdash (2:\mathbb{N})+2=4$。本步用到两条规则：① <strong>定义归约规则（conversion）</strong>指出：若两个表达式在内核中定义等价（如 $(2:\mathbb{N})+2$ 按自然数加法定义归约到 $4$），则它们在类型核对中可互换；② <strong>等式自反构造子</strong> <code>Eq.refl</code> 指出：对任意类型 $\alpha$ 与元素 $a:\alpha$，有 <code>Eq.refl a : a = a</code>。</p>
+      <p><strong>对照核对：</strong><code>norm_num</code> 将 $2+2$ 归约为 $4$，由 ① 把目标转为 $\vdash 4=4$；取 $a=4:\mathbb{N}$ 代入 ② 得证明项 <code>Eq.refl 4 : 4 = 4</code>；内核核对通过，目标消成<strong>没有目标</strong>。</p>
       <div class="math display" data-tex="\vdash 2+2=4\ \xrightarrow{\ \mathrm{norm\_num}\ }\ \vdash 4=4\ \xrightarrow{\ \mathrm{Eq.refl}\ 4\ }\ \varnothing."></div>
-      <p>换成 <code>by decide</code> 证 <code>Nat.Prime 97</code>：$\mathrm{decide}$ 枚举 $d=2,\dots,9$（§6.1 的<strong>夹逼 + 逐项代入</strong>）算出 $\mathrm{true}$，再经 <code>of_decide_eq_true</code> 变成 $P$ 的证明项（§6.3 证明 ii），内核核对后目标消失。两条路都只用到<strong>换元 + 计算</strong>。$\square$</p>
+      <p>再看 <code>by decide</code> 证 <code>Nat.Prime 97</code>：<strong>可判定反射定理</strong> <code>of_decide_eq_true</code> 指出：若 $\mathrm{decide}\ P=\mathrm{true}$，则 $P$ 成立。这里 <code>Nat.Prime 97</code> 带有 <code>Decidable</code> 实例，内核按 §6.1 的试除算法将其归约为 $\mathrm{true}$（满足前提），因此根据 <code>of_decide_eq_true</code> 得到 <code>Nat.Prime 97</code> 的证明项，内核核对后目标消失。$\square$</p>
       <div class="math display" data-tex="\mathrm{decide}(\mathrm{Nat.Prime}\ 97)=\mathrm{true}\ \xrightarrow{\ \mathrm{of\_decide\_eq\_true}\ }\ \mathrm{Nat.Prime}\ 97\ \xrightarrow{\ \text{内核}\ }\ \varnothing."></div>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：<code>bezout</code> 的 <code>refine</code> 与 <code>.symm</code> 逐项检查</summary><div class="ch1-proof-body">
-      <p>目标 $\exists x\ y:\mathbb{Z},\ (a:\mathbb{Z})x+(b:\mathbb{Z})y=(\gcd(a,b):\mathbb{Z})$。<strong>① <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code>：</strong>按 §6.2 的「存在引入」，先填两个见证 $x=\mathrm{gcdA}$、$y=\mathrm{gcdB}$，留下等式子目标</p>
+      <p>目标 $\exists x\ y:\mathbb{Z},\ (a:\mathbb{Z})x+(b:\mathbb{Z})y=(\gcd(a,b):\mathbb{Z})$。</p>
+      <p><strong>① <code>refine ⟨Nat.gcdA a b, Nat.gcdB a b, ?_⟩</code>：</strong><strong>存在引入规则</strong>指出：要证 $\exists x\,y:\mathbb{Z},\ P(x,y)$，只需给出见证 $x_0,y_0:\mathbb{Z}$ 与证明 $P(x_0,y_0)$。这里 <code>Nat.gcdA a b</code> 与 <code>Nat.gcdB a b</code> 均为 $\mathbb{Z}$ 型，填入见证后留下唯一等式子目标</p>
       <div class="math display" data-tex="\vdash\ (a:\mathbb{Z})\,\mathrm{gcdA}+(b:\mathbb{Z})\,\mathrm{gcdB}=(\gcd(a,b):\mathbb{Z})."></div>
-      <p><strong>② 库定理 <code>Nat.gcd_eq_gcd_ab a b</code>：</strong>它的类型是 $(\gcd(a,b):\mathbb{Z})=(a:\mathbb{Z})\,\mathrm{gcdA}+(b:\mathbb{Z})\,\mathrm{gcdB}$，方向正好<strong>反了</strong>。<strong>③ <code>.symm</code>（等式对称）：</strong>把等式两边交换，得到上面子目标的方向；<code>exact</code> 交出这个项，内核核对通过。</p>
+      <p><strong>② 引用库定理与等式对称：</strong><strong>库定理 <code>Nat.gcd_eq_gcd_ab</code></strong> 指出：对任意 $a,b:\mathbb{N}$，有 $(\gcd(a,b):\mathbb{Z})=(a:\mathbb{Z})\,\mathrm{gcdA}\ a\ b+(b:\mathbb{Z})\,\mathrm{gcdB}\ a\ b$；<strong>等式对称规则 <code>Eq.symm</code></strong> 指出：若 $A=B$，则 $B=A$。这里库定理给出的等式方向与子目标恰好相反，取 $A=(\gcd(a,b):\mathbb{Z})$、$B=(a:\mathbb{Z})\,\mathrm{gcdA}+(b:\mathbb{Z})\,\mathrm{gcdB}$ 应用 <code>.symm</code>，即得与子目标完全一致的类型；最后 <code>exact</code> 交出该项，内核核对通过。</p>
       <div class="math display" data-tex="\frac{(\gcd:\mathbb{Z})=L\ \xrightarrow{\ \mathrm{symm}\ }\ L=(\gcd:\mathbb{Z})}{\mathrm{exact}\ (\mathrm{Nat.gcd\_eq\_gcd\_ab}\ a\ b).\mathrm{symm}}."></div>
-      <p>用的是<strong>存在引入、换元、等式对称、引用库定理</strong>。注意 <code>ℕ</code> 与 <code>ℤ</code> 是不同类型，系数可能为负，所以代码里写 <code>(a : ℤ)</code> 显式转换——这是纸面上常省略、类型里躲不掉的小地方。$\square$</p>
+      <p>注意 <code>ℕ</code> 与 <code>ℤ</code> 是不同类型，系数可能为负，所以代码里写 <code>(a : ℤ)</code> 显式转换——这是纸面上常省略、类型里躲不掉的小地方。$\square$</p>
     </div></details>
     <h3 class="ch1-subhead">交互 · 逐战术拆解 <code>by norm_num</code> 与 <code>by decide</code></h3>
     <script type="application/json" id="step-data">

@@ -108,8 +108,8 @@
       <p><strong>第 0 步（构造集合，并说明它非空）.</strong> 令</p>
       <div class="math display" data-tex="S=\{au+bv:\ u,v\in\Z,\ au+bv&gt;0\}\ \subseteq\ \Z_{&gt;0},"></div>
       <p>即「所有能写成 $a,b$ 整系数线性组合的<em>正</em>整数」之集——这和你在线性代数里见过的「由 $a,b$ 生成的线性组合」是同一回事，只不过系数只能是整数、且只保留结果为正的。因为 $a,b$ 不全为零，$a^2+b^2&gt;0$；取 $u=a, v=b$ 便得 $au+bv=a^2+b^2\in S$，故 $S\ne\varnothing$。更直接地：若 $a\ne0$，取 $(u,v)=(1,0)$ 或 $(-1,0)$ 使 $au=|a|&gt;0$；若 $a=0,b\ne0$，取 $(u,v)=(0,1)$ 或 $(0,-1)$ 使 $bv=|b|&gt;0$。</p>
-      <p>由良序原理，$S$ 有最小元，记作 $d=ax_0+by_0$（$x_0,y_0$ 是取到最小值的那组系数），且 $d&gt;0$。下面两步说明这个 $d$ 恰好就是 $\gcd(a,b)$。</p>
-      <p><em>第一步：$d\mid a$ 与 $d\mid b$。</em> 对 $a$ 作带余除法：$a=qd+r$，$0\le r&lt;d$。则
+      <p><strong>良序原理</strong>指出：正整数集 $\Z_{&gt;0}$ 的任意非空子集都有最小元。这里 $S\subseteq\Z_{&gt;0}$ 且已证 $S\ne\varnothing$，所以根据良序原理，$S$ 有最小元，记作 $d=ax_0+by_0$（$x_0,y_0$ 是取到最小值的那组系数），且 $d&gt;0$。下面两步说明这个 $d$ 恰好就是 $\gcd(a,b)$。</p>
+      <p><em>第一步：$d\mid a$ 与 $d\mid b$。</em> <strong>整数带余除法定理</strong>指出：对任意整数 $a$ 与正整数 $d$，存在唯一整数 $q,r$ 使 $a=qd+r$ 且 $0\le r&lt;d$。这里 $a\in\Z$、$d&gt;0$，满足带余除法的条件，故可写 $a=qd+r$（$0\le r&lt;d$）。则
       $r=a-qd=a-q(ax_0+by_0)=a(1-qx_0)+b(-qy_0)$ 是 $a,b$ 的整系数线性组合。若 $r&gt;0$，则 $r\in S$ 且 $r&lt;d$，与 $d$ 的最小性矛盾；故 $r=0$，即 $d\mid a$。同理 $d\mid b$。</p>
       <p><em>第二步：$d$ 是<strong>最大</strong>公因子。</em> 任取一个<strong>正的</strong>公因子 $c&gt;0$，即 $c\mid a$ 且 $c\mid b$。按「整除」的定义，可以写成 $a=cm$、$b=cn$（$m,n$ 是整数）。把这两个式子代入 $d=ax_0+by_0$：</p>
       <div class="math display" data-tex="d=ax_0+by_0=(cm)x_0+(cn)y_0=c\,(mx_0+ny_0)."></div>
@@ -123,17 +123,17 @@
     <h3>引理 1.2（欧几里得引理）</h3>
     <p>若 $p$ 为素数且 $p\mid ab$，则 $p\mid a$ 或 $p\mid b$。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>设 $p\nmid a$。因为 $p$ 是素数，$\gcd(p,a)$ 只能是 $1$ 或 $p$；后者会给出 $p\mid a$，故 $\gcd(p,a)=1$。由引理 1.1 存在 $x,y\in\Z$ 使 $xp+ya=1$。两边乘 $b$：</p>
+      <p>设 $p\nmid a$。因为 $p$ 是素数，$\gcd(p,a)$ 只能是 $1$ 或 $p$；后者会给出 $p\mid a$，故 $\gcd(p,a)=1$。<strong>引理 1.1（Bézout 恒等式）</strong>指出：对不全为零的整数 $u,v$，存在 $x,y\in\Z$ 使 $ux+vy=\gcd(u,v)$。这里 $p\ge2$ 故 $p,a$ 不全为零，满足引理 1.1 的条件，且 $\gcd(p,a)=1$；所以根据引理 1.1，存在 $x,y\in\Z$ 使 $xp+ya=1$。两边乘 $b$：</p>
       <div class="math display" data-tex="b=xpb+yab."></div>
-      <p>$p\mid xpb$ 显然；$p\mid ab$ 由假设，故 $p\mid yab$。于是 $p$ 整除两项之和，即 $p\mid b$。$\square$</p>
-      <p>对多个因子的推广：若 $p\mid n_1n_2\cdots n_r$，反复应用上式即得 $p$ 整除某个 $n_i$。</p>
+      <p>$p\mid xpb$（因为 $xpb=p(xb)$）；$p\mid ab$ 由假设，故 $p\mid yab$。于是 $p$ 整除两项之和，即 $p\mid b$。$\square$</p>
+      <p>对多个因子的推广：若 $p\mid n_1n_2\cdots n_r$，对因子个数 $r$ 用数学归纳法反复应用上式即得 $p$ 整除某个 $n_i$。</p>
     </div></details>
 
     <h3>定理 1.3（算术基本定理）</h3>
     <p>每个 $n\ge2$ 可写成 $n=p_1^{a_1}\cdots p_k^{a_k}$（$p_1&lt;\cdots&lt;p_k$ 素数，$a_i\ge1$）；不计次序时写法唯一。</p>
     <details class="ch1-proof" open><summary>展开完整证明（存在性 + 唯一性）</summary><div class="ch1-proof-body">
-      <p><strong>存在性（强归纳）.</strong> $n=2$ 时成立。设对所有 $2\le m&lt;n$ 成立。若 $n$ 是素数，取 $k=1,a_1=1$ 即可。否则 $n=uv$ 且 $1&lt;u,v&lt;n$；由归纳假设 $u,v$ 各有素因子分解，把两式相乘并按素因子合并指数，即得到 $n$ 的分解。</p>
-      <p><strong>唯一性.</strong> 设 $n=p_1\cdots p_r=q_1\cdots q_s$（允许重复，按从小到大排列）。由 $p_1\mid q_1\cdots q_s$ 与引理 1.2 的推广，$p_1\mid q_j$ 对某个 $j$；$q_j$ 是素数，故只能 $p_1=q_j$。两边约去这个因子，对 $n/p_1$ 重复（或作归纳），得 $r=s$ 且重排后 $p_i=q_i$ 逐个相等。于是每个素数的指数也相同。$\blacksquare$</p>
+      <p><strong>存在性（强归纳）.</strong> <strong>强数学归纳法</strong>指出：若命题对基例 $n=2$ 成立，且对任意 $n&gt;2$，由「对一切 $2\le m&lt;n$ 成立」可推出对 $n$ 成立，则命题对所有 $n\ge2$ 成立。$n=2$ 时自身是素数，成立。设对一切 $2\le m&lt;n$ 成立：若 $n$ 是素数，取 $k=1,a_1=1$ 即可；否则 $n$ 为合数，存在 $u,v$ 使 $n=uv$ 且 $2\le u,v&lt;n$。因为 $u,v$ 满足归纳假设的范围，根据归纳假设 $u,v$ 各有素因子分解，把两式相乘并按素因子合并指数，即得到 $n$ 的分解。</p>
+      <p><strong>唯一性.</strong> <strong>引理 1.2 的推广</strong>指出：若素数 $p$ 整除乘积 $q_1\cdots q_s$，则 $p$ 必整除某个 $q_j$。现设 $n=p_1\cdots p_r=q_1\cdots q_s$（允许重复，按从小到大排列）。因为 $p_1$ 是素数且 $p_1\mid q_1\cdots q_s$，满足引理 1.2 推广的条件，故 $p_1\mid q_j$ 对某个 $j$ 成立；又 $q_j$ 是素数，正因子只有 $1$ 和 $q_j$，而 $p_1\ge2$，故只能 $p_1=q_j$。两边约去这个因子，对更小的数 $n/p_1$ 重复（即对乘积长度作归纳），得 $r=s$ 且重排后 $p_i=q_i$ 逐个相等。于是每个素数的指数也相同。$\blacksquare$</p>
       <p><strong>为什么这一步不能省.</strong> 欧拉乘积把"整数 $n$"与"指数组 $(k_p)$"一一对应，靠的正是唯一性；没有它，展开有限乘积时同一个 $n$ 会被数多次。</p>
     </div></details>
 
@@ -151,14 +151,14 @@
     <h3>引理 1.4（收敛与一致收敛）</h3>
     <p>$\sum n^{-s}$ 在 $\sigma&gt;1$ 绝对收敛，且在任何半平面 $\sigma\ge1+\delta$（$\delta&gt;0$）上一致绝对收敛。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p><em>实数情形的积分判别.</em> 对 $\sigma&gt;1$ 与 $n\ge2$，函数 $x\mapsto x^{-\sigma}$ 在 $[n-1,n]$ 上递减，因此在区间 $[n-1,n]$ 上处处有 $n^{-\sigma}\le x^{-\sigma}$；两边在该区间（长度为 $1$）上积分，得</p>
+      <p><em>实数情形的积分判别.</em> <strong>定积分的保序性</strong>指出：若连续函数 $f(x)\le g(x)$ 在 $[a,b]$ 上恒成立，则 $\int_a^b f(x)\dd x\le\int_a^b g(x)\dd x$。对 $\sigma&gt;1$ 与 $n\ge2$，函数 $x\mapsto x^{-\sigma}$ 在 $[n-1,n]$ 上递减，因此在 $[n-1,n]$ 上处处有常函数 $n^{-\sigma}\le x^{-\sigma}$；根据定积分保序性（区间长度为 $1$），得</p>
       <div class="math display" data-tex="n^{-\sigma}\le\int_{n-1}^{n}x^{-\sigma}\dd x."></div>
-      <p>对 $n\ge2$ 求和，并计算反常积分（因 $\sigma&gt;1\Rightarrow 1-\sigma&lt;0$，故 $x^{1-\sigma}\to0$ 当 $x\to\infty$）：</p>
+      <p>对 $n\ge2$ 求和，并由 <strong>Newton–Leibniz 公式</strong>计算反常积分（因 $\sigma&gt;1\Rightarrow 1-\sigma&lt;0$，故 $x^{1-\sigma}\to0$ 当 $x\to\infty$）：</p>
       <div class="math display" data-tex="\sum_{n=2}^{\infty}n^{-\sigma}\le\int_1^{\infty}x^{-\sigma}\dd x=\left[\frac{x^{1-\sigma}}{1-\sigma}\right]_1^{\infty}=\frac1{\sigma-1},\qquad \zeta(\sigma)=1+\sum_{n=2}^{\infty}n^{-\sigma}\le 1+\frac1{\sigma-1}&lt;\infty."></div>
       <p>同理，只对 $n\ge N+1$ 求和得 $\sum_{n&gt;N}n^{-\sigma}\le\sum_{n=N+1}^{\infty}\int_{n-1}^n x^{-\sigma}\dd x=\int_N^\infty x^{-\sigma}\dd x=\frac{N^{1-\sigma}}{\sigma-1}$；因为 $1-\sigma&lt;0$，当 $N\to\infty$ 时 $N^{1-\sigma}\to0$，这是后面尾项估计要用的形式。</p>
-      <p><em>复数情形（为什么「模长级数收敛」就能推出「复数级数本身收敛」）.</em> 把每一项按实部与虚部拆开：$n^{-s}=u_n(s)+\iu v_n(s)$，其中 $u_n(s)=n^{-\sigma}\cos(t\log n)$、$v_n(s)=-n^{-\sigma}\sin(t\log n)$ 都是实值函数。对任意复数 $z=u+\iu v$，因 $|z|=\sqrt{u^2+v^2}$，恒有 $|u|\le|z|$ 且 $|v|\le|z|$。于是当 $\sigma\ge1+\delta$ 时，实部与虚部分别满足</p>
-      <div class="math display" data-tex="\abs{u_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)},\qquad \abs{v_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}."></div>
-      <p>上一步已经证明正项数项级数 $\sum n^{-(1+\delta)}&lt;\infty$，所以对<strong>实值</strong>函数项级数 $\sum u_n(s)$ 与 $\sum v_n(s)$ 分别应用高数里的实数 Weierstrass M-判别法，可知两者在 $\sigma\ge1+\delta$ 上都一致绝对收敛。而复数级数（一致）收敛等价于其实部与虚部同时（一致）收敛，因此复数级数 $\sum n^{-s}=\sum u_n(s)+\iu\sum v_n(s)$ 在 $\sigma\ge1+\delta$ 上一致绝对收敛（等价地，由复数三角不等式，尾项满足 $\bigl|\sum_{n&gt;N}n^{-s}\bigr|\le\sum_{n&gt;N}|n^{-s}|\le\sum_{n&gt;N}n^{-(1+\delta)}\to0$，且该上界与 $s$ 无关）。再由 Weierstrass 定理（一致收敛的全纯函数项级数可逐项求导），$\zeta$ 在该半平面全纯。$\square$</p>
+      <p><em>复数情形（为什么「模长级数收敛」就能推出「复数级数本身收敛」）.</em> <strong>实数 Weierstrass M-判别法</strong>指出：若函数项级数 $\sum f_n(x)$ 在集合 $D$ 上满足 $|f_n(x)|\le M_n$，且正项数项级数 $\sum M_n&lt;\infty$，则 $\sum f_n(x)$ 在 $D$ 上一致绝对收敛。把每一项按实部与虚部拆开：$n^{-s}=u_n(s)+\iu v_n(s)$，其中 $u_n(s)=n^{-\sigma}\cos(t\log n)$、$v_n(s)=-n^{-\sigma}\sin(t\log n)$ 都是实值函数。对任意复数 $z=u+\iu v$，因 $|z|=\sqrt{u^2+v^2}$，恒有 $|u|\le|z|$ 且 $|v|\le|z|$。于是当 $\sigma\ge1+\delta$ 时，取控制数列 $M_n=n^{-(1+\delta)}$，实部与虚部分别满足</p>
+      <div class="math display" data-tex="\abs{u_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}=M_n,\qquad \abs{v_n(s)}\le\abs{n^{-s}}=n^{-\sigma}\le n^{-(1+\delta)}=M_n."></div>
+      <p>上一步已经证明 $\sum M_n=\sum n^{-(1+\delta)}&lt;\infty$，满足 Weierstrass M-判别法的条件，所以根据该判别法，两个实值级数 $\sum u_n(s)$ 与 $\sum v_n(s)$ 在 $\sigma\ge1+\delta$ 上都一致绝对收敛。而复数级数（一致）收敛等价于其实部与虚部同时（一致）收敛，因此复数级数 $\sum n^{-s}=\sum u_n(s)+\iu\sum v_n(s)$ 在 $\sigma\ge1+\delta$ 上一致绝对收敛（等价地，由复数三角不等式，尾项满足 $\bigl|\sum_{n&gt;N}n^{-s}\bigr|\le\sum_{n&gt;N}|n^{-s}|\le\sum_{n&gt;N}n^{-(1+\delta)}\to0$，且该上界与 $s$ 无关）。再由 <strong>Weierstrass 全纯收敛定理</strong>（若全纯函数项级数在区域内任一紧集上一致收敛，则其和函数全纯且可逐项求导）：这里每项 $n^{-s}=\exp(-s\log n)$ 都是全纯函数，且级数在 $\sigma\ge1+\delta$ 上一致收敛，故 $\zeta$ 在该半平面全纯。$\square$</p>
       <p><em>为什么发散边界恰好是 $\sigma=1$（含复数情形）.</em> 首先，在实点 $s=1$ 处，$\sum n^{-1}$ 是调和级数：由 $x\mapsto 1/x$ 在 $[n,n+1]$ 上递减，有 $\frac1n\ge\int_n^{n+1}\frac{\dd x}{x}$，累加得 $\sum_{n=1}^N\frac1n\ge\int_1^{N+1}\frac{\dd x}{x}=\log(N+1)\to\infty$，故发散。那么对一般的复数 $s=\sigma+\iu t$（$\sigma\le1$），会不会因为虚部 $\ee^{-\iu t\log n}$ 的正负抵消而变成条件收敛？答案是<strong>不会</strong>——级数 $\sum_{n\ge1}n^{-s}$ 在整个 $\sigma\le1$ 区域都发散：</p>
       <p>· <strong>$\sigma\le0$ 时</strong>：通项模长 $\abs{n^{-s}}=n^{-\sigma}\ge1\not\to0$，不满足级数收敛的必要条件，立刻发散；
       <br>· <strong>$0&lt;\sigma\le1$ 时（含 $\sigma=1,\ t\ne0$）</strong>：把每一项与积分比较。对 $x\in[n,n+1]$，由微积分基本定理 $\abs{n^{-s}-x^{-s}}=\bigl|s\int_n^x u^{-s-1}\dd u\bigr|\le\abs{s}\int_n^{n+1}u^{-\sigma-1}\dd u\le\frac{\abs{s}}{n^{\sigma+1}}$，对 $x\in[n,n+1]$ 积分得 $\bigl|n^{-s}-\int_n^{n+1}x^{-s}\dd x\bigr|\le\frac{\abs{s}}{n^{\sigma+1}}$。因为 $\sigma+1&gt;1$，级数 $\sum_{n\ge1}\frac{\abs{s}}{n^{\sigma+1}}$ 收敛，故差值 $\sum_{n=1}^N n^{-s}-\int_1^{N+1}x^{-s}\dd x$ 在 $N\to\infty$ 时趋于有限极限。于是部分和 $\sum_{n=1}^N n^{-s}$ 与积分 $\int_1^{N+1}x^{-s}\dd x$ <strong>同敛散</strong>。但直接算出该积分：</p>
@@ -177,24 +177,42 @@
     <p>设 $P$ 是<strong>有限</strong>素数集，记 $\langle P\rangle=\{n\ge1:\ n\ \text{的素因子全在}\ P\}$。则对 $\sigma&gt;1$，</p>
     <div class="math display" data-tex="\prod_{p\in P}\sum_{k=0}^{\infty}p^{-ks}=\sum_{n\in\langle P\rangle}n^{-s}."></div>
     <details class="ch1-proof" open><summary>展开完整证明（含重排合法性）</summary><div class="ch1-proof-body">
-      <p><em>第 0 步：每个因子为什么等于几何级数（复数也成立）.</em> 令 $q=p^{-s}$，则 $\abs{q}=p^{-\sigma}&lt;1$。对任意复数 $q\ne1$，有限几何和 $\sum_{k=0}^{K-1}q^k=\frac{1-q^K}{1-q}$ 恒成立（两边同乘 $1-q$ 即得）；因为 $\abs{q^K}=\abs{q}^K=p^{-K\sigma}\to0$，复数 $q^K\to0$，故 $\sum_{k=0}^\infty p^{-ks}=(1-p^{-s})^{-1}$ 且绝对收敛。</p>
-      <p><em>第一步：两个绝对收敛级数可以相乘（复数归结到实数）.</em> 若复数级数 $\sum_i a_i$、$\sum_j b_j$ 绝对收敛，把 $a_i,b_j$ 拆成实部与虚部后各部分仍绝对收敛，故与实数情形一样有
-      $\big(\sum_i a_i\big)\big(\sum_j b_j\big)=\sum_{i,j}a_ib_j$，因为二重级数 $\sum_{i,j}\abs{a_ib_j}=\big(\sum\abs{a_i}\big)\big(\sum\abs{b_j}\big)&lt;\infty$，由 Tonelli/Fubini 可任意重排。对有限多个因子反复使用即可。</p>
-      <p><em>第二步：把选择翻译成整数（复数幂的乘法法则）.</em> 展开左边时，每一项来自为每个 $p\in P$ 选一个指数 $k_p\ge0$。由于复指数满足 $\exp(z_1)\exp(z_2)=\exp(z_1+z_2)$ 且 $\log(\prod p^{k_p})=\sum k_p\log p$，这一项正是 $\prod_{p\in P}p^{-k_ps}=\exp\bigl(-s\sum_{p\in P}k_p\log p\bigr)=\big(\prod_{p\in P}p^{k_p}\big)^{-s}$。由算术基本定理（定理 1.3），映射 $(k_p)_{p\in P}\mapsto n=\prod p^{k_p}$ 是到 $\langle P\rangle$ 的<strong>双射</strong>。故所有项恰好是 $\{n^{-s}:n\in\langle P\rangle\}$，各出现一次。$\square$</p>
+      <p><em>第 0 步：每个因子为什么等于几何级数（复数也成立）.</em></p>
+      <p>· <strong>有限几何和公式</strong>指出：对任意复数 $q\ne1$ 与正整数 $K$，有 $\sum_{k=0}^{K-1}q^k=\frac{1-q^K}{1-q}$（两边同乘 $1-q$ 逐项相消即可验证）。这里取 $q=p^{-s}$，因为 $p\ge2$ 且 $\sigma&gt;1$，其模长 $\abs{q}=p^{-\sigma}&lt;1$，故 $q\ne1$；根据有限几何和公式，得 $\sum_{k=0}^{K-1}p^{-ks}=\frac{1-p^{-Ks}}{1-p^{-s}}$。</p>
+      <p>· <strong>复数模长乘法性与实数等比极限</strong>指出：对任意复数 $q$ 有 $\abs{q^K}=\abs{q}^K$；且当实数 $r\in[0,1)$ 时 $\lim_{K\to\infty}r^K=0$。这里 $r=\abs{q}=p^{-\sigma}\in(0,1)$，因此 $\bigl|\sum_{k=0}^{K-1}q^k-\frac{1}{1-q}\bigr|=\frac{\abs{q^K}}{\abs{1-q}}=\frac{r^K}{\abs{1-q}}\to0$，根据复数极限定义即得 $\sum_{k=0}^{\infty}p^{-ks}=(1-p^{-s})^{-1}$。同理，对模长求和得 $\sum_{k=0}^{\infty}\abs{p^{-ks}}=\sum_{k=0}^{\infty}r^k=\frac{1}{1-p^{-\sigma}}&lt;\infty$，故每个因子的级数都<strong>绝对收敛</strong>。</p>
+
+      <p><em>第一步：两个绝对收敛级数可以相乘（并可任意重排）.</em> 设复数级数 $\sum_{i\ge0} a_i=A$、$\sum_{j\ge0} b_j=B$ 绝对收敛，记部分和 $A_N=\sum_{i=0}^N a_i$、$B_N=\sum_{j=0}^N b_j$。</p>
+      <p>· <strong>有限和乘法分配律</strong>指出：$\bigl(\sum_{i=0}^N a_i\bigr)\bigl(\sum_{j=0}^N b_j\bigr)=\sum_{0\le i,j\le N}a_ib_j$。记正方形指标集 $Q_N=\{0\le i,j\le N\}$，则 $A_NB_N=\sum_{(i,j)\in Q_N}a_ib_j$。</p>
+      <p>· <strong>数列极限的乘法法则</strong>指出：若复数数列 $A_N\to A$ 且 $B_N\to B$，则 $A_NB_N\to AB$。因为 $\sum a_i=A$、$\sum b_j=B$ 收敛，满足 $A_N\to A$、$B_N\to B$，所以根据乘法法则，正方形部分和 $\sum_{(i,j)\in Q_N}a_ib_j=A_NB_N\to AB$。</p>
+      <p>· <strong>复数三角不等式</strong>指出：对任意有限个复数 $z_k$ 有 $\bigl|\sum z_k\bigr|\le\sum\abs{z_k}$。现把所有指标对 $(i,j)$ 按<strong>任意</strong>顺序排成一列，记前 $M$ 项的指标集为 $F_M$；当 $M$ 足够大时 $F_M$ 包含有限集 $Q_N$，两和之差只剩 $F_M\setminus Q_N$ 中的项（这些项都满足 $i&gt;N$ 或 $j&gt;N$）。根据三角不等式，得</p>
+      <div class="math display" data-tex="\left|\sum_{(i,j)\in F_M}a_ib_j-A_NB_N\right|\le\sum_{(i,j)\notin Q_N}\abs{a_ib_j}\le\left(\sum_{i&gt;N}\abs{a_i}\right)\left(\sum_{j\ge0}\abs{b_j}\right)+\left(\sum_{i\ge0}\abs{a_i}\right)\left(\sum_{j&gt;N}\abs{b_j}\right)."></div>
+      <p>· <strong>收敛级数的尾项性质</strong>指出：若正项级数 $\sum c_k$ 收敛，则其尾项 $\sum_{k&gt;N}c_k\to0$（$N\to\infty$）。因为 $\sum\abs{a_i}$ 与 $\sum\abs{b_j}$ 都收敛（绝对收敛假设），所以两个尾项均趋于 $0$，右端 $\to0$。结合 $A_NB_N\to AB$，无论如何重排都有 $\big(\sum_i a_i\big)\big(\sum_j b_j\big)=\sum_{i,j}a_ib_j$，且二重级数本身绝对收敛（$\sum_{i,j}\abs{a_ib_j}=(\sum\abs{a_i})(\sum\abs{b_j})&lt;\infty$）。</p>
+
+      <p><em>第二步：把有限个因子的乘积翻译成 $\langle P\rangle$ 上的求和（拆成四小步）.</em> 记有限素数集 $P=\{p_1,p_2,\dots,p_r\}$。</p>
+      <p><strong>(2.1) 展开成 $r$ 重和.</strong> <strong>数学归纳法</strong>指出：若命题对 $r=1$ 成立，且由 $r-1$ 成立可推出 $r$ 成立，则对所有正整数 $r$ 成立。这里 $r=1$ 时左边本身就是单个绝对收敛级数；设前 $r-1$ 个因子的乘积已写成绝对收敛的 $(r-1)$ 重级数，而第 $r$ 个因子由第 0 步也是绝对收敛级数，于是对这两个绝对收敛级数应用第一步的结论，即得绝对收敛的 $r$ 重级数（例如 $P=\{2,3\}$ 时就是 $\sum_{k_1,k_2\ge0}2^{-k_1s}3^{-k_2s}$）：</p>
+      <div class="math display" data-tex="\prod_{j=1}^{r}\left(\sum_{k_j=0}^{\infty}p_j^{-k_j s}\right)=\sum_{(k_1,\dots,k_r)\in\Z_{\ge0}^r}\left(p_1^{-k_1 s}\,p_2^{-k_2 s}\cdots p_r^{-k_r s}\right)."></div>
+      <p><strong>(2.2) 把乘积并成单个整数的 $-s$ 次幂.</strong> 先列出本步用到的三条法则：① <strong>§1.2 复数幂定义</strong>：对正整数 $n$ 与复数 $s$，$n^{-s}:=\exp(-s\log n)$；② <strong>复指数加法法则</strong>：对任意复数 $z_1,z_2$，有 $\exp(z_1)\exp(z_2)=\exp(z_1+z_2)$（反复应用得 $\prod_{j=1}^m\exp(z_j)=\exp(\sum_{j=1}^m z_j)$）；③ <strong>实对数运算法则</strong>：对正实数有 $k\log a=\log(a^k)$ 与 $\sum_{j=1}^r\log a_j=\log(\prod_{j=1}^r a_j)$。
+      对照当前通项：每个素数 $p_j$ 都是正整数，由 ① 得 $p_j^{-s}=\exp(-s\log p_j)$；把 ② 反复用于 $k_j$ 个相同因子得 $p_j^{-k_j s}=\exp(-s\,k_j\log p_j)$，再对 $j=1,\dots,r$ 用一次 ② 得 $\exp(-s\sum_{j=1}^r k_j\log p_j)$；因 $p_j&gt;0$，由 ③ 把 $\sum_{j=1}^r k_j\log p_j$ 合成 $\log(\prod_{j=1}^r p_j^{k_j})$；最后再对照 ①，即得</p>
+      <div class="math display" data-tex="\prod_{j=1}^{r}p_j^{-k_j s}=\prod_{j=1}^{r}\exp(-s\,k_j\log p_j)=\exp\!\left(-s\sum_{j=1}^{r}k_j\log p_j\right)=\exp\!\left(-s\log\!\left(\prod_{j=1}^{r}p_j^{k_j}\right)\right)=\left(\prod_{j=1}^{r}p_j^{k_j}\right)^{-s}."></div>
+      <p><strong>(2.3) 证明指数组与 $\langle P\rangle$ 一一对应（双射）.</strong> <strong>定理 1.3（算术基本定理）</strong>指出：每个整数 $n\ge2$ 都可分解为素数幂的乘积（存在性），且不计次序时每个素数的指数唯一确定（唯一性）。定义映射 $\Phi:\Z_{\ge0}^r\to\langle P\rangle$ 为 $\Phi(k_1,\dots,k_r)=p_1^{k_1}\cdots p_r^{k_r}$：
+      <br>· <em>良定义</em>：$p_1^{k_1}\cdots p_r^{k_r}\ge1$ 的素因子全在 $P$ 中（全取 $0$ 时空乘积为 $1\in\langle P\rangle$），故像落在 $\langle P\rangle$ 内；
+      <br>· <em>满射（不漏）</em>：任取 $n\in\langle P\rangle$，若 $n=1$ 取全 $0$；若 $n\ge2$，因为 $n$ 满足定理 1.3 的条件且其素因子全在 $P=\{p_1,\dots,p_r\}$ 中，根据定理 1.3 的<strong>存在性</strong>，$n$ 可写成 $p_1^{k_1}\cdots p_r^{k_r}$（未出现的素数补 $k_j=0$），故存在原像；
+      <br>· <em>单射（不重）</em>：若 $\Phi(k_1,\dots,k_r)=\Phi(k'_1,\dots,k'_r)=n$，则这是同一个整数 $n$ 的两种素数幂分解；根据定理 1.3 的<strong>唯一性</strong>，每个素数 $p_j$ 的指数必须相等，即 $k_j=k'_j$。</p>
+      <p><strong>(2.4) 求和重标号.</strong> <strong>绝对收敛级数的重排不变性</strong>指出：若级数 $\sum_{x\in I}c_x$ 绝对收敛，且 $\Phi:I\to J$ 是双射，则换元 $y=\Phi(x)$ 后按任意顺序求和 $\sum_{y\in J}c_{\Phi^{-1}(y)}$ 仍收敛到同一个和（与第一步相同，任意包住前 $N$ 项的有限和与原和之差受尾项模长之和控制而趋于 $0$）。这里 (2.1) 的 $r$ 重级数绝对收敛，(2.3) 已证 $\Phi:\Z_{\ge0}^r\to\langle P\rangle$ 是双射，且 (2.2) 给出通项等于 $\Phi(k_1,\dots,k_r)^{-s}$；所以根据重排不变性，令 $n=\Phi(k_1,\dots,k_r)$ 即得 $\sum_{n\in\langle P\rangle}n^{-s}$。$\square$</p>
       <p>注意这里 $P$ <strong>必须有限</strong>：无限多个无穷级数相乘的重排需要额外论证，正是主定理要解决的。</p>
     </div></details>
 
     <h3>定理 1.6（欧拉乘积公式）</h3>
     <p>对 $\Ree s=\sigma&gt;1$，$\zeta(s)=\prod_p(1-p^{-s})^{-1}$，且右侧无限乘积绝对收敛。</p>
     <details class="ch1-proof" open><summary>展开完整证明（三步 + 复数尾项）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（有限乘积）.</strong> 取 $P_N=\{p\le N\}$。由引理 1.5，</p>
+      <p><strong>第 1 步（有限乘积）.</strong> <strong>引理 1.5</strong>指出：对任意有限素数集 $P$ 与 $\sigma&gt;1$，有 $\prod_{p\in P}(1-p^{-s})^{-1}=\sum_{n\in\langle P\rangle}n^{-s}$。这里取 $P_N=\{p\le N\}$，它是有限素数集，满足引理 1.5 的条件，故根据引理 1.5 得</p>
       <div class="math display" data-tex="\Pi_N(s):=\prod_{p\le N}\left(1-p^{-s}\right)^{-1}=\sum_{n\in\langle P_N\rangle}n^{-s}."></div>
-      <p><strong>第 2 步（夹逼）.</strong> 若 $n\le N$，则 $n$ 的每个素因子 $\le n\le N$，故 $n\in\langle P_N\rangle$。于是 $\sum_{n\le N}n^{-s}$ 是 $\Pi_N(s)$ 右端的一部分，且</p>
+      <p><strong>第 2 步（夹逼）.</strong> 若 $n\le N$，则 $n$ 的每个素因子 $\le n\le N$，故 $n\in\langle P_N\rangle$。于是 $\sum_{n\le N}n^{-s}$ 是 $\Pi_N(s)$ 右端的一部分，且由复数三角不等式（$\bigl|\sum z_n\bigr|\le\sum\abs{z_n}$）与 $\abs{n^{-s}}=n^{-\sigma}$，得</p>
       <div class="math display" data-tex="\abs{\Pi_N(s)}\le\sum_{n\in\langle P_N\rangle}n^{-\sigma}\le\zeta(\sigma)."></div>
-      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些「所有素因子都 $\le N$，但本身 $&gt;N$」的整数 $n\in\langle P_N\rangle$（顺便一提，$\zeta(s)-\Pi_N(s)$ 才来自「含某个 $&gt;N$ 的素因子」的 $n$）；无论如何这些项都满足 $n&gt;N$。由复数三角不等式 $\bigl|\sum z_n\bigr|\le\sum\abs{z_n}$ 与 $\abs{n^{-s}}=n^{-\sigma}$，得</p>
+      <p><strong>第 3 步（尾项估计，复数 $s$ 也成立）.</strong> $\Pi_N(s)$ 与部分和 $\sum_{n\le N}n^{-s}$ 的差，来自那些「所有素因子都 $\le N$，但本身 $&gt;N$」的整数 $n\in\langle P_N\rangle$（顺便一提，$\zeta(s)-\Pi_N(s)$ 才来自「含某个 $&gt;N$ 的素因子」的 $n$）；无论如何这些项都满足 $n&gt;N$。<strong>引理 1.4 的尾项估计</strong>指出：对 $\sigma&gt;1$，有 $\sum_{n&gt;N}n^{-\sigma}\le\frac{N^{1-\sigma}}{\sigma-1}\to0$（$N\to\infty$）。结合复数三角不等式与 $\abs{n^{-s}}=n^{-\sigma}$，得</p>
       <div class="math display" data-tex="\left|\Pi_N(s)-\sum_{n\le N}n^{-s}\right|\le\sum_{n&gt;N}n^{-\sigma}\le\frac{N^{1-\sigma}}{\sigma-1}\xrightarrow[N\to\infty]{}0."></div>
-      <p>而 $\sum_{n\le N}n^{-s}\to\zeta(s)$（引理 1.4），由复数极限的三角不等式 $\bigl|\Pi_N(s)-\zeta(s)\bigr|\le\bigl|\Pi_N(s)-\sum_{n\le N}n^{-s}\bigr|+\bigl|\sum_{n\le N}n^{-s}-\zeta(s)\bigr|\to0$，故 $\Pi_N(s)\to\zeta(s)$。</p>
-      <p><strong>乘积绝对收敛.</strong> 因为 $(1-p^{-s})^{-1}-1=\frac{p^{-s}}{1-p^{-s}}$，且由反三角不等式 $\abs{1-p^{-s}}\ge1-\abs{p^{-s}}=1-p^{-\sigma}\ge1-2^{-\sigma}&gt;0$，故 $\bigl|(1-p^{-s})^{-1}-1\bigr|\le\frac{p^{-\sigma}}{1-2^{-\sigma}}$；又 $\sum_p p^{-\sigma}\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$，所以 $\sum_p\bigl|(1-p^{-s})^{-1}-1\bigr|&lt;\infty$，即 $\prod(1-p^{-s})^{-1}$ 绝对收敛。$\blacksquare$</p>
+      <p>又由引理 1.4，$\sum_{n\le N}n^{-s}\to\zeta(s)$；根据复数三角不等式 $\bigl|\Pi_N(s)-\zeta(s)\bigr|\le\bigl|\Pi_N(s)-\sum_{n\le N}n^{-s}\bigr|+\bigl|\sum_{n\le N}n^{-s}-\zeta(s)\bigr|\to0$，故 $\Pi_N(s)\to\zeta(s)$。</p>
+      <p><strong>乘积绝对收敛.</strong> <strong>无穷乘积绝对收敛的定义</strong>指出：$\prod_p(1+u_p)$ 绝对收敛等价于 $\sum_p\abs{u_p}&lt;\infty$。这里 $1+u_p=(1-p^{-s})^{-1}$，即 $u_p=(1-p^{-s})^{-1}-1=\frac{p^{-s}}{1-p^{-s}}$。由<strong>反三角不等式</strong>（$\abs{a-b}\ge\abs{a}-\abs{b}$），分母满足 $\abs{1-p^{-s}}\ge1-\abs{p^{-s}}=1-p^{-\sigma}\ge1-2^{-\sigma}&gt;0$，故 $\abs{u_p}\le\frac{p^{-\sigma}}{1-2^{-\sigma}}$；又由引理 1.4 知 $\sum_p p^{-\sigma}\le\sum_{n\ge2}n^{-\sigma}&lt;\infty$，根据正项级数比较判别法得 $\sum_p\abs{u_p}&lt;\infty$，即 $\prod(1-p^{-s})^{-1}$ 绝对收敛。$\blacksquare$</p>
     </div></details>
 
     <h3>推论与对数展开</h3>
@@ -246,23 +264,23 @@
   <div class="ch1-head"><p class="ch1-kicker">§1.4</p><h2 id="s4">素数有无穷多个：两个完整证明</h2><p class="ch1-deck">一个用整除，一个用级数；后者还给出 $\sum 1/p\sim\log\log N$。</p></div>
   <div class="ch1-prose">
     <h3>引理 A（最小素因子）</h3>
-    <p>每个整数 $m\ge2$ 至少有一个素因子。证明：集合 $\{d&gt;1:\ d\mid m\}$ 非空，取最小元 $d$；若 $d=uv$ 且 $1&lt;u&lt;d$，则 $u\mid m$ 与最小性矛盾，故 $d$ 为素数。</p>
+    <p>每个整数 $m\ge2$ 至少有一个素因子。证明：<strong>良序原理</strong>指出，正整数集的任意非空子集都有最小元。令 $D=\{d\in\Z_{&gt;0}:\ d&gt;1,\ d\mid m\}$；因为 $m\ge2$ 且 $m\mid m$，故 $m\in D$（$D$ 非空），根据良序原理，$D$ 有最小元 $d$。若 $d$ 不是素数，则存在 $u,v$ 使 $d=uv$ 且 $1&lt;u&lt;d$，由整除传递性得 $u\mid m$ 即 $u\in D$，与 $d$ 是最小元矛盾，故 $d$ 必为素数。</p>
 
     <h3>证明 I · Euclid（约前 300）</h3>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>反设全部素数为 $p_1&lt;\cdots&lt;p_k$。令 $N=p_1\cdots p_k+1\ge3$。由引理 A，$N$ 有素因子 $q$；由反设 $q=p_j$。于是 $q\mid p_1\cdots p_k$ 且 $q\mid N$，故 $q\mid N-p_1\cdots p_k=1$，与 $q\ge2$ 矛盾。$\blacksquare$</p>
+      <p>反设全部素数为有限多个 $p_1&lt;\cdots&lt;p_k$。令 $N=p_1\cdots p_k+1\ge3$。<strong>引理 A</strong>指出：每个 $\ge2$ 的整数至少有一个素因子；因为 $N\ge3\ge2$，满足引理 A 的条件，故 $N$ 有素因子 $q$。由反设 $q$ 必等于某个 $p_j$，于是 $q\mid p_1\cdots p_k$ 且 $q\mid N$，故 $q\mid(N-p_1\cdots p_k)=1$，与素数 $q\ge2$ 矛盾。$\blacksquare$</p>
       <p><strong>构造性读法.</strong> 对任意有限素数集 $S$，$M=\prod_{p\in S}p+1&gt;1$ 的任一素因子都不在 $S$（否则该素数整除 $1$）。从 $S=\{2\}$ 出发可无限生成新素数。注意 $M$ 本身<strong>不必</strong>是素数：$30031=59\times509$。</p>
       <p><strong>定量推论.</strong> $p_n\le2^{2^{n-1}}$。归纳证明：基例 $n=1$ 时 $p_1=2\le2^{2^0}=2$；设对 $1,\dots,n$ 成立，则由等比求和 $1+2+\cdots+2^{n-1}=2^n-1$ 得 $p_1\cdots p_n\le2^{1+2+\cdots+2^{n-1}}=2^{2^n-1}$。由上一段，$M=p_1\cdots p_n+1$ 必有不在 $\{p_1,\dots,p_n\}$ 中的素因子 $q$，故第 $n+1$ 个素数满足 $p_{n+1}\le q\le M\le2^{2^n-1}+1\le2^{2^n-1}+2^{2^n-1}=2^{2^n}$。</p>
     </div></details>
 
     <h3>证明 II · Euler（1737）：$\sum_p 1/p$ 发散</h3>
     <details class="ch1-proof" open><summary>展开完整证明（含四步估计与初等版本）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步.</strong> 由定理 1.6 的推论 (b)，对 $\sigma&gt;1$：</p>
+      <p><strong>第 1 步.</strong> <strong>定理 1.6 推论 (b)</strong>指出：对 $\sigma&gt;1$，有 $\log\zeta(\sigma)=\sum_p p^{-\sigma}+R(\sigma)$，且 $|R(\sigma)|\le2&lt;4$（实数情形下各项非负，故 $R(\sigma)\ge0$）。于是</p>
       <div class="math display" data-tex="\log\zeta(\sigma)=S(\sigma)+R(\sigma),\quad S(\sigma)=\sum_p p^{-\sigma},\quad 0\le R(\sigma)&lt;4."></div>
-      <p><strong>第 2 步.</strong> 类似引理 1.4 的积分比较（反方向）：$x\mapsto x^{-\sigma}$ 递减，故在 $[n,n+1]$ 上 $n^{-\sigma}\ge x^{-\sigma}$，积分得 $n^{-\sigma}\ge\int_n^{n+1}x^{-\sigma}\dd x$，对 $n\ge1$ 累加得 $\zeta(\sigma)\ge\int_1^\infty x^{-\sigma}\dd x=\frac1{\sigma-1}\to\infty$，故 $\log\zeta(\sigma)\to\infty$ 当 $\sigma\to1^+$。</p>
+      <p><strong>第 2 步.</strong> <strong>定积分保序性</strong>指出：若在 $[a,b]$ 上 $f(x)\ge g(x)$，则 $\int_a^b f\ge\int_a^b g$。因为 $x\mapsto x^{-\sigma}$ 递减，在 $[n,n+1]$ 上 $n^{-\sigma}\ge x^{-\sigma}$，根据保序性积分得 $n^{-\sigma}\ge\int_n^{n+1}x^{-\sigma}\dd x$，对 $n\ge1$ 累加得 $\zeta(\sigma)\ge\int_1^\infty x^{-\sigma}\dd x=\frac1{\sigma-1}\to\infty$，故 $\log\zeta(\sigma)\to\infty$ 当 $\sigma\to1^+$。</p>
       <p><strong>第 3 步.</strong> 于是 $S(\sigma)=\log\zeta(\sigma)-R(\sigma)\to\infty$。</p>
-      <p><strong>第 4 步（反证）.</strong> 若 $\sum_p1/p=S&lt;\infty$，则对每个 $\sigma&gt;1$ 有 $p^{-\sigma}\le p^{-1}$（因 $p\ge2$ 且 $\sigma&gt;1$），逐项比较得 $S(\sigma)\le S$，与第 3 步 $S(\sigma)\to\infty$ 矛盾。故 $\sum_p1/p=\infty$，特别地素数无穷多。$\blacksquare$</p>
-      <p><strong>完全初等的版本（不用 $\zeta$）.</strong> 把有限乘积中每个因子展开成正项几何级数 $(1-1/p)^{-1}=\sum_{k\ge0}p^{-k}$ 并相乘（引理 1.5）；每个 $n\le N$ 的素因子都 $\le N$，故 $\frac1n$ 必作为某一项出现在展开式中，其余项皆为正，从而</p>
+      <p><strong>第 4 步（反证）.</strong> <strong>正项级数比较判别法</strong>指出：若 $0\le a_n\le b_n$ 对一切 $n$ 成立，则 $\sum a_n\le\sum b_n$。反设 $\sum_p1/p=S&lt;\infty$；对每个 $\sigma&gt;1$ 与素数 $p\ge2$，有 $0&lt;p^{-\sigma}\le p^{-1}$，根据比较判别法得 $S(\sigma)\le S$，与第 3 步 $S(\sigma)\to\infty$ 矛盾。故 $\sum_p1/p=\infty$，特别地素数无穷多。$\blacksquare$</p>
+      <p><strong>完全初等的版本（不用 $\zeta$）.</strong> <strong>引理 1.5（在实数 $s=1$ 的有限乘积情形）</strong>指出：对有限素数集 $P_N=\{p\le N\}$，展开 $\prod_{p\le N}\sum_{k\ge0}p^{-k}$ 得到 $\sum_{n\in\langle P_N\rangle}\frac1n$。因为每个 $n\le N$ 的素因子都 $\le N$（即 $n\in\langle P_N\rangle$），且展开式各项均为正数，所以其部分和 $H_N$ 不超过整个乘积：</p>
       <div class="math display" data-tex="H_N=\sum_{n\le N}\frac1n\le\prod_{p\le N}\left(1-\frac1p\right)^{-1}."></div>
       <p>两边取对数，用 $-\log(1-x)\le x+2x^2$（$0\le x\le\frac12$，因 $-\log(1-x)=x+\sum_{k\ge2}\frac{x^k}{k}\le x+\sum_{k\ge2}x^k=x+\frac{x^2}{1-x}\le x+2x^2$）与积分下界 $H_N\ge\int_1^{N+1}\frac{\dd x}{x}=\log(N+1)&gt;\log N$，移项即得：</p>
       <div class="math display" data-tex="\sum_{p\le N}\frac1p\ \ge\ \log H_N-2\sum_{n\ge2}\frac1{n^2}\ \ge\ \log\log N-C\ \longrightarrow\ \infty."></div>
@@ -294,26 +312,26 @@
     <h3>引理 1.7（$\log n$ 的素因子分解）</h3>
     <p>$\log n=\sum_{p^k\mid n}\log p$。</p>
     <details class="ch1-proof"><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>写 $n=\prod_p p^{e_p}$（定理 1.3）。则 $\log n=\sum_p e_p\log p$。而 $p^k\mid n\iff 1\le k\le e_p$，故 $\sum_{p^k\mid n}\log p=\sum_p\sum_{k=1}^{e_p}\log p=\sum_p e_p\log p$。两者相等。$\square$</p>
+      <p><strong>定理 1.3（算术基本定理）</strong>指出：每个正整数 $n$ 唯一写成 $n=\prod_p p^{e_p}$（$e_p\ge0$，仅有限个非零）。由<strong>对数乘法法则</strong>（$\log(\prod a_i)=\sum\log a_i$）得 $\log n=\sum_p e_p\log p$。又因为 $p^k\mid n$（$k\ge1$）等价于 $1\le k\le e_p$，对每个素数 $p$ 恰好有 $e_p$ 个满足条件的 $k$，故 $\sum_{p^k\mid n}\log p=\sum_p\sum_{k=1}^{e_p}\log p=\sum_p e_p\log p$。两者相等。$\square$</p>
     </div></details>
 
     <h3>引理 1.8（$T(x)$ 与 $\psi$ 的卷积恒等式）</h3>
     <p>令 $T(x)=\sum_{n\le x}\log n=\log(\lfloor x\rfloor!)$。则 $T(x)=\sum_{m\le x}\psi(x/m)$。</p>
     <details class="ch1-proof"><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>由引理 1.7，</p>
+      <p><strong>引理 1.7</strong>指出：对每个正整数 $n$ 有 $\log n=\sum_{p^k\mid n}\log p$。把它代入 $T(x)=\sum_{n\le x}\log n$，再利用<strong>有限二重和交换次序</strong>（$n\le x$ 且 $p^k\mid n$ 等价于令 $n=p^k m$ 且 $p^k m\le x$）：</p>
       <div class="math display" data-tex="T(x)=\sum_{n\le x}\sum_{p^k\mid n}\log p=\sum_{p^k\le x}\log p\cdot\#\{m:\ p^k m\le x\}=\sum_{p^k\le x}\log p\left\lfloor\frac{x}{p^k}\right\rfloor."></div>
-      <p>交换视角：按 $m$ 分组，$\lfloor x/p^k\rfloor$ 计数的是满足 $p^k\le x/m$ 的素数幂，故上式 $=\sum_{m\le x}\sum_{p^k\le x/m}\log p=\sum_{m\le x}\psi(x/m)$。所有求和都是有限的，交换合法。$\square$</p>
+      <p>再次交换有限二重和的次序：按 $m$ 分组，满足 $p^k m\le x$ 的素数幂即满足 $p^k\le x/m$，故上式 $=\sum_{m\le x}\sum_{p^k\le x/m}\log p=\sum_{m\le x}\psi(x/m)$。所有求和都是有限的，交换合法。$\square$</p>
     </div></details>
 
     <h3>定理 1.9（Chebyshev，1848/1850）</h3>
     <p>存在常数 $0&lt;c_1&lt;1&lt;c_2$ 使充分大的 $x$ 满足 $c_1\dfrac{x}{\log x}\le\pi(x)\le c_2\dfrac{x}{\log x}$；等价地 $\psi(x)\asymp x$。</p>
     <details class="ch1-proof" open><summary>展开完整证明（交替和 + Stirling）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（构造交替和）.</strong> 由引理 1.8，</p>
+      <p><strong>第 1 步（构造交替和）.</strong> <strong>引理 1.8</strong>指出：$T(y)=\sum_{m\le y}\psi(y/m)$ 对一切 $y\ge1$ 成立。分别取 $y=x$ 与 $y=x/2$ 并作差（偶数项 $2m$ 的系数为 $1-2=-1$，奇数项系数为 $+1$）：</p>
       <div class="math display" data-tex="A(x):=T(x)-2T(x/2)=\sum_{m\le x}\psi(x/m)-2\sum_{m\le x/2}\psi(x/(2m))=\sum_{m\le x}(-1)^{m+1}\psi(x/m)."></div>
       <p>由于 $\psi$ 单调不减，序列 $a_m:=\psi(x/m)$ 非负且随 $m$ 递减。把交错和两种方式两两配对：
       $A(x)=a_1-(a_2-a_3)-(a_4-a_5)-\cdots\le a_1$ 且 $A(x)=(a_1-a_2)+(a_3-a_4)+\cdots\ge a_1-a_2$（每个括号都 $\ge0$），故</p>
       <div class="math display" data-tex="\psi(x)-\psi(x/2)\ \le\ A(x)\ \le\ \psi(x)."></div>
-      <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> $\log(N!)=N\log N-N+\bigO(\log N)$；代入 $N=\lfloor x\rfloor$ 与 $\lfloor x/2\rfloor$，注意 $-x$ 与 $-2(-\frac x2)$ 抵消，且 $\log\frac x2=\log x-\log 2$，故</p>
+      <p><strong>第 2 步（Stirling 给出 $A(x)$ 的主项）.</strong> <strong>Stirling 近似公式（对数形式）</strong>指出：$\log(N!)=N\log N-N+\bigO(\log N)$（$N\to\infty$）。这里 $T(x)=\log(\lfloor x\rfloor!)$，分别对 $N=\lfloor x\rfloor$ 与 $N=\lfloor x/2\rfloor$ 套用该公式（下取整误差 $\bigO(1)$ 被吸收进 $\bigO(\log x)$），注意 $-x$ 与 $-2(-\frac x2)$ 抵消且 $\log\frac x2=\log x-\log 2$，故</p>
       <div class="math display" data-tex="T(x)=x\log x-x+\bigO(\log x),\quad A(x)=(x\log x-x)-2\left(\frac x2(\log x-\log 2)-\frac x2\right)+\bigO(\log x)=x\log 2+\bigO(\log x)."></div>
       <p><strong>第 3 步（$\psi$ 的上界）.</strong> 由第 1 步左半 $\psi(x)-\psi(x/2)\le A(x)\le x\log2+\bigO(\log x)$。依次把 $x$ 换成 $x/2^k$（$k=0,1,\dots,K$，直到 $x/2^{K+1}&lt;2$ 使 $\psi(x/2^{K+1})=0$）再相加：左边望远镜相消只剩 $\psi(x)$；右边主项用几何级数 $(1+\frac12+\frac14+\cdots)x\log 2=2x\log 2$，而项数 $K+1\le\log_2 x+1=\bigO(\log x)$，每项误差 $\bigO(\log x)$，相加得 $\bigO(\log^2 x)$，故</p>
       <div class="math display" data-tex="\psi(x)\le 2x\log 2+\bigO(\log^2 x)\le C_2 x\quad(\text{例如 }C_2=2,\ \text{对大 }x)."></div>
@@ -330,9 +348,9 @@
     <p>对每个 $n\ge1$，区间 $(n,2n]$ 中至少有一个素数。</p>
     <details class="ch1-proof" open><summary>展开完整证明（Erdős 的中心二项式系数法）</summary><div class="ch1-proof-body">
       <p>记 $C=\binom{2n}{n}=\dfrac{(2n)!}{(n!)^2}$。</p>
-      <p><strong>第 1 步（$C$ 的上下界）.</strong> 由二项式定理 $\sum_{k=0}^{2n}\binom{2n}{k}=(1+1)^{2n}=4^n$，共 $2n+1$ 项；相邻比值 $\binom{2n}{k+1}/\binom{2n}{k}=\frac{2n-k}{k+1}$ 在 $k&lt;n$ 时 $&gt;1$、在 $k\ge n$ 时 $&lt;1$，故最大项正是中间项 $C=\binom{2n}{n}$。最大项不小于平均值、且不超过总和，故</p>
+      <p><strong>第 1 步（$C$ 的上下界）.</strong> <strong>二项式定理</strong>指出：$(a+b)^m=\sum_{k=0}^{m}\binom{m}{k}a^{m-k}b^k$。这里取 $a=b=1,\ m=2n$，得 $\sum_{k=0}^{2n}\binom{2n}{k}=(1+1)^{2n}=4^n$，共 $2n+1$ 项；相邻比值 $\binom{2n}{k+1}/\binom{2n}{k}=\frac{2n-k}{k+1}$ 在 $k&lt;n$ 时 $&gt;1$、在 $k\ge n$ 时 $&lt;1$，故最大项正是中间项 $C=\binom{2n}{n}$。最大项不小于平均值、且不超过总和，故</p>
       <div class="math display" data-tex="\frac{4^n}{2n+1}\le C\le 4^n."></div>
-      <p><strong>第 2 步（$p$-进赋值）.</strong> 由 Legendre 公式 $\nu_p(N!)=\sum_{j\ge1}\lfloor N/p^j\rfloor$（统计 $1,\dots,N$ 中 $p^j$ 的倍数个数），每项满足 $2\lfloor x\rfloor\le\lfloor 2x\rfloor\le 2\lfloor x\rfloor+1$，故 $\lfloor 2n/p^j\rfloor-2\lfloor n/p^j\rfloor\in\{0,1\}$；又当 $p^j&gt;2n$（即 $j&gt;\frac{\log 2n}{\log p}$）时该项为 $0$，所以非零项数至多 $\frac{\log 2n}{\log p}$。两边以 $p$ 为底取幂即得 $p^{\nu_p(C)}\le 2n$：</p>
+      <p><strong>第 2 步（$p$-进赋值）.</strong> <strong>Legendre 公式</strong>指出：素数 $p$ 整除 $N!$ 的最高次幂为 $\nu_p(N!)=\sum_{j\ge1}\lfloor N/p^j\rfloor$（因 $1,\dots,N$ 中 $p^j$ 的倍数恰有 $\lfloor N/p^j\rfloor$ 个）。对 $C=\frac{(2n)!}{(n!)^2}$ 分别套用 Legendre 公式并相减（$\nu_p(C)=\nu_p((2n)!)-2\nu_p(n!)$）；又对任意实数 $x$ 恒有 $2\lfloor x\rfloor\le\lfloor 2x\rfloor\le 2\lfloor x\rfloor+1$，故每项 $\lfloor 2n/p^j\rfloor-2\lfloor n/p^j\rfloor\in\{0,1\}$；且当 $p^j&gt;2n$（即 $j&gt;\frac{\log 2n}{\log p}$）时该项为 $0$，所以非零项数至多 $\frac{\log 2n}{\log p}$。两边以 $p$ 为底取幂即得 $p^{\nu_p(C)}\le 2n$：</p>
       <div class="math display" data-tex="\nu_p(C)=\sum_{j\ge1}\left(\left\lfloor\frac{2n}{p^j}\right\rfloor-2\left\lfloor\frac{n}{p^j}\right\rfloor\right)\le\frac{\log 2n}{\log p},\qquad p^{\nu_p(C)}\le 2n."></div>
       <p>且当 $p&gt;\sqrt{2n}$ 时 $p^2&gt;2n$，故只有 $j=1$ 项可能非零，从而 $\nu_p(C)=\lfloor2n/p\rfloor-2\lfloor n/p\rfloor\in\{0,1\}$。</p>
       <p><strong>第 3 步（大素数不出现）.</strong> 若 $p&gt;\sqrt{2n}$ 且 $\frac{2n}{3}&lt;p\le n$（对 $n\ge3$，后一条件已自动蕴含 $p&gt;\sqrt{2n}$），则只有 $j=1$ 项，且 $\lfloor2n/p\rfloor=2$、$\lfloor n/p\rfloor=1$，故 $\nu_p(C)=0$。因此 $C$ 的素因子若 $&gt;\sqrt{2n}$，必 $\le 2n/3$ 或落在 $(n,2n]$。</p>
@@ -368,13 +386,13 @@
     <h3>命题 1.11（$L$ 函数的欧拉乘积）</h3>
     <p>$\Ree s&gt;1$ 时 $L(s,\chi)=\prod_p(1-\chi(p)p^{-s})^{-1}$。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>由 (ii) 完全积性，$\chi(p^k)=\chi(p)^k$；由 (iii)，$(p,q)&gt;1$ 时 $\chi(p)=0$，对应因子为 $1$。有限乘积展开与定理 1.6 完全一样（引理 1.5 只需要唯一分解与完全积性）。尾项估计需要 $\abs{\chi(n)}\le1$：当 $(n,q)&gt;1$ 时 $\chi(n)=0$；当 $(n,q)=1$ 时由欧拉定理 $n^{\varphi(q)}\equiv1\pmod q$，结合周期性与完全积性得 $\chi(n)^{\varphi(q)}=\chi(n^{\varphi(q)})=\chi(1)=1$，故 $\chi(n)$ 是单位根，$\abs{\chi(n)}=1$。于是 $\sum_{n&gt;N}\abs{\chi(n)}n^{-\sigma}\le\sum_{n&gt;N}n^{-\sigma}\to0$。$\square$</p>
+      <p>由定义 (ii) 完全积性，$\chi(p^k)=\chi(p)^k$；由 (iii)，$(p,q)&gt;1$ 时 $\chi(p)=0$，对应因子为 $1$。有限乘积展开与定理 1.6 完全一样（引理 1.5 只需要唯一分解与完全积性）。尾项估计需要 $\abs{\chi(n)}\le1$：当 $(n,q)&gt;1$ 时由 (iii) 有 $\chi(n)=0$；当 $(n,q)=1$ 时，<strong>欧拉定理</strong>指出：若 $\gcd(n,q)=1$，则 $n^{\varphi(q)}\equiv1\pmod q$。这里 $n,q$ 互素满足欧拉定理的条件，结合周期性 (i) 与完全积性 (ii) 得 $\chi(n)^{\varphi(q)}=\chi(n^{\varphi(q)})=\chi(1)=1$，故 $\chi(n)$ 是单位根，$\abs{\chi(n)}=1$。最后由引理 1.4 的尾项估计得 $\sum_{n&gt;N}\abs{\chi(n)}n^{-\sigma}\le\sum_{n&gt;N}n^{-\sigma}\to0$。$\square$</p>
     </div></details>
 
     <h3>命题 1.12（特征正交关系）</h3>
     <p>$\frac1{\varphi(q)}\sum_{\chi}\chi(n)=\begin{cases}1&amp;n\equiv1\ (\mathrm{mod}\ q)\\0&amp;\text{否则}\end{cases}$（对 $(n,q)=1$；$\chi$ 跑遍模 $q$ 的全部特征）。</p>
     <details class="ch1-proof"><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p>特征群 $\widehat{(\Z/q\Z)^\times}$ 是有限阿贝尔群 $G$ 的对偶群，$\abs{\widehat G}=\abs{G}=\varphi(q)$。对有限阿贝尔群，若 $g\ne1$ 则存在特征 $\chi_0$ 使 $\chi_0(g)\ne1$：由结构定理把 $G$ 写成循环分量的直积，$g$ 在某个分量上的坐标非平凡，在该分量取非平凡特征、其余分量取平凡特征即可。乘以 $\chi_0$ 是对偶群的置换，故 $\chi_0(g)\sum_{\chi}\chi(g)=\sum_{\chi}(\chi_0\chi)(g)=\sum_{\chi}\chi(g)$；由 $\chi_0(g)\ne1$ 得和为 $0$；$g=1$ 时每项为 $1$，和为 $\varphi(q)$。除以 $\varphi(q)$ 即得。$\square$</p>
+      <p>特征群 $\widehat{(\Z/q\Z)^\times}$ 是有限阿贝尔群 $G=(\Z/q\Z)^\times$ 的对偶群，$\abs{\widehat G}=\abs{G}=\varphi(q)$。<strong>有限阿贝尔群基本定理</strong>指出：任意有限阿贝尔群都同构于若干循环群的直积。对任意 $g\in G$ 且 $g\ne1$，按该定理把 $G$ 写成循环分量的直积，$g$ 必在某个循环分量 $C_m$ 上的坐标非平凡（不为单位元），在该分量取非平凡特征（把生成元映到 $\ee^{2\pi\iu/m}$）、其余分量取平凡特征，就得到一个满足 $\chi_0(g)\ne1$ 的特征 $\chi_0\in\widehat G$。乘以 $\chi_0$ 是有限群 $\widehat G$ 到自身的双射（置换），故 $\chi_0(g)\sum_{\chi}\chi(g)=\sum_{\chi}(\chi_0\chi)(g)=\sum_{\chi}\chi(g)$；移项得 $(\chi_0(g)-1)\sum_\chi\chi(g)=0$，因 $\chi_0(g)\ne1$ 故和为 $0$；而 $g=1$ 时每项 $\chi(1)=1$，和为 $\varphi(q)$。两边除以 $\varphi(q)$ 即得。$\square$</p>
     </div></details>
 
     <h3>定理 1.13（Dirichlet, 1837）</h3>

@@ -92,27 +92,26 @@
     <div class="math display" data-tex="J(x)=\sum_{n=1}^{\infty}\frac1n\,\pi\!\left(x^{1/n}\right)=\sum_{p^m\le x}\frac1m,\qquad J_0(x)=\tfrac12(J(x+0)+J(x-0))."></div>
     <p>第二个等号不是「显然」的，下面把它逐步写开。$J$ 在 $x=p^m$ 处跳 $\frac1m$：比如 $x=4=2^2$ 时多出一项 $\frac12$，$x=8=2^3$ 时多出 $\frac13$，$x=9=3^2$ 时多出 $\frac12$。$J_0$ 在跳点取左右极限平均，是傅里叶型反演的标准约定（<span class="ch1-tag">可跳过</span> 主值 / 跳点约定，跳过不影响主线：把 $x$ 取成非素数幂就完全用不到它）。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$J(x)=\sum_{p^m\le x}\frac1m$（有限和换序与重标号）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：把 $\pi$ 写成对素数的求和.</strong> 按定义 $\pi\!\left(x^{1/n}\right)=\sum_{p\le x^{1/n}}1$，这里 $p$ 跑遍不超过 $x^{1/n}$ 的素数。于是</p>
+      <p><strong>第 1 步：把 $\pi$ 写成对素数的求和.</strong> 按素数计数函数的定义 $\pi\!\left(x^{1/n}\right)=\sum_{p\le x^{1/n}}1$，这里 $p$ 跑遍不超过 $x^{1/n}$ 的素数。于是</p>
       <div class="math display" data-tex="J(x)=\sum_{n\ge1}\frac1n\sum_{p\le x^{1/n}}1."></div>
-      <p><strong>第 2 步：说明这是有限和.</strong> 对固定的 $x&gt;1$，当 $n&gt;\frac{\log x}{\log 2}$ 时 $x^{1/n}&lt;2$，而最小素数幂是 $2=2^1$，故 $\pi\!\left(x^{1/n}\right)=0$。所以真正有贡献的 $n$ 只有有限多个，下面的换序只是<strong>有限和的加法交换律</strong>，不需要任何收敛性讨论。</p>
-      <p><strong>第 3 步：交换两个求和（分配律）.</strong> 把「先对 $n$、再对满足 $p\le x^{1/n}$ 的 $p$」改成「先对素数 $p$、再对满足条件的 $n$」：</p>
+      <p><strong>第 2 步：说明这是有限和.</strong> <strong>对数函数的严格单调性</strong>指出：对 $a,b&gt;0$ 有 $a&lt;b\iff\log a&lt;\log b$。对固定 $x&gt;1$，当正整数 $n&gt;\frac{\log x}{\log 2}$ 时，有 $\frac{\log x}{n}&lt;\log 2$，即 $x^{1/n}&lt;2$；而最小素数是 $2$，故此时 $\pi\!\left(x^{1/n}\right)=0$。因此真正非零的项只有有限多个（$1\le n\le\lfloor\frac{\log x}{\log 2}\rfloor$ 且 $p\le x$）。</p>
+      <p><strong>第 3 步：交换两个求和.</strong> <strong>有限二重和的交换律与分配律</strong>指出：对任意有限指标集 $E$，双重有限和 $\sum_{n}\sum_{p:(n,p)\in E}c_{n,p}=\sum_{p}\sum_{n:(n,p)\in E}c_{n,p}$。由第 2 步，指标集 $E=\{(n,p): n\ge1,\ p\le x^{1/n}\}$ 是有限集，满足换序条件，因此交换求和次序得</p>
       <div class="math display" data-tex="J(x)=\sum_{p}\sum_{n\ge1:\ p\le x^{1/n}}\frac1n."></div>
-      <p><strong>第 4 步：把条件翻译成素数幂.</strong> $p\le x^{1/n}\iff p^n\le x$（两边取 $n$ 次幂，用幂函数单调性）。把哑变量 $n$ 改名为 $m$，满足条件的 $m$ 正是使 $p^m\le x$ 的那些正整数，权重是 $\frac1m$。于是</p>
+      <p><strong>第 4 步：把条件翻译成素数幂.</strong> <strong>正幂函数的严格单调性</strong>指出：对正实数 $u,v&gt;0$ 与正整数 $n$，有 $u\le v\iff u^n\le v^n$。这里取 $u=p&gt;0$、$v=x^{1/n}&gt;0$，满足条件，故 $p\le x^{1/n}\iff p^n\le x$。把哑变量 $n$ 改名为 $m$，满足条件的 $m$ 正是使 $p^m\le x$ 的正整数，权重是 $\frac1m$，于是</p>
       <div class="math display" data-tex="J(x)=\sum_{p}\sum_{m\ge1:\ p^m\le x}\frac1m=\sum_{p^m\le x}\frac1m.\qquad\square"></div>
-      <p>每一步用的都是：素数个数的定义、幂的单调性、有限和重标号（加法交换律 / 结合律）。没有新工具。</p>
+      <p>每一步用的都是：素数个数的定义、幂与对数的单调性、有限和重标号（加法交换律 / 结合律）。没有新工具。</p>
     </div></details>
     <p>现在看它和 $\zeta$ 的关系。由第一章的欧拉乘积取对数（下一节会完整展开）：</p>
     <div class="math display" data-tex="\log\zeta(s)=\sum_p\sum_{m\ge1}\frac{1}{m}p^{-ms}=\sum_{n\ge2}\frac{\Lmb(n)}{\log n}\,n^{-s}\qquad(\Ree s&gt;1)."></div>
     <p>讲义说「$\log\zeta(s)$ 恰好是 $J$ 的 Dirichlet 级数」，准确说法是下面这条 <strong>Mellin–Stieltjes 恒等式</strong>；它正是 §3.3 要反演的对象。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\log\zeta(s)=s\int_1^{\infty}J(x)\,x^{-s-1}\dd x$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：幂函数积分.</strong> 对 $\Ree s&gt;0$，由 $\int_a^\infty x^{-s-1}\dd x=\frac{a^{-s}}{s}$（幂函数积分 + $\lim_{x\to\infty}x^{-s}=0$）：</p>
+      <p><strong>第 1 步：幂函数反常积分.</strong> <strong>幂函数反常积分公式</strong>指出：对任意 $a&gt;0$ 与 $\Ree s&gt;0$，因原函数 $-\frac{x^{-s}}{s}$ 在 $x\to\infty$ 时模长 $\frac{x^{-\Ree s}}{\abs{s}}\to0$，故 $\int_a^\infty x^{-s-1}\dd x=\bigl[-\frac{x^{-s}}{s}\bigr]_a^\infty=\frac{a^{-s}}{s}$。这里对素数幂 $a=p^m\ge2&gt;0$ 与 $\Ree s&gt;1&gt;0$ 满足条件，套用公式并利用<strong>复指数幂的运算法则</strong> $(p^m)^{-s}=p^{-ms}$，得</p>
       <div class="math display" data-tex="\int_{p^m}^{\infty}x^{-s-1}\dd x=\frac{(p^m)^{-s}}{s}=\frac{p^{-ms}}{s}."></div>
-      <p>用到 $(p^m)^{-s}=p^{-ms}$（幂的运算法则）。</p>
-      <p><strong>第 2 步：把 $J(x)=\sum_{p^m\le x}\frac1m$ 代入并换序.</strong> 因为 $J(x)$ 是阶梯函数、每段为常数，分段积分再求和即可（有限区间上绝对收敛）：</p>
+      <p><strong>第 2 步：把 $J(x)$ 写成指示函数之和并换序.</strong> 用指示函数 $\mathbf{1}_{x\ge p^m}$ 将上一块的结果写作 $J(x)=\sum_{p}\sum_{m\ge1}\frac1m\mathbf{1}_{x\ge p^m}$。<strong>Fubini–Tonelli 定理（级数与积分换序）</strong>指出：若 $\sum_{k}\int_1^\infty\abs{f_k(x)}\,\dd x&lt;\infty$，则可交换求和与积分。这里对 $\sigma=\Ree s&gt;1$，有 $\sum_p\sum_{m\ge1}\int_1^\infty\frac1m\mathbf{1}_{x\ge p^m}\abs{x^{-s-1}}\dd x=\sum_p\sum_{m\ge1}\frac1m\cdot\frac{p^{-m\sigma}}{\sigma}\le\frac{1}{\sigma}\sum_{n\ge2}n^{-\sigma}&lt;\infty$，满足绝对可积换序条件；因此交换求和与积分并代入第 1 步，得</p>
       <div class="math display" data-tex="\int_1^{\infty}J(x)x^{-s-1}\dd x=\sum_{p}\sum_{m\ge1}\frac1m\int_{p^m}^{\infty}x^{-s-1}\dd x=\sum_p\sum_{m\ge1}\frac1m\cdot\frac{p^{-ms}}{s}."></div>
-      <p><strong>第 3 步：两边乘 $s$ 并对照.</strong></p>
+      <p><strong>第 3 步：两边乘 $s$ 并对照.</strong> <strong>欧拉乘积的对数展开</strong>（见 §3.2 证明）指出：对 $\Ree s&gt;1$ 有 $\log\zeta(s)=\sum_p\sum_{m\ge1}\frac{p^{-ms}}{m}$。将上式两边同乘 $s$ 即得</p>
       <div class="math display" data-tex="s\int_1^{\infty}J(x)x^{-s-1}\dd x=\sum_p\sum_{m\ge1}\frac{p^{-ms}}{m}=\log\zeta(s).\qquad\square"></div>
-      <p>第二个等号是欧拉乘积的对数展开。于是「$\log\zeta$ 是 $J$ 的 Dirichlet 级数」的精确含义是：把 $J$ 的阶梯高度按 $x^{-s}$ 加权积分，得到 $\log\zeta(s)/s$。反演要做的事就是把这个积分倒过来，从 $\log\zeta$ 把 $J$ 取回来。</p>
+      <p>于是「$\log\zeta$ 是 $J$ 的 Dirichlet 级数」的精确含义是：把 $J$ 的阶梯高度按 $x^{-s}$ 加权积分，得到 $\log\zeta(s)/s$。反演要做的事就是把这个积分倒过来，从 $\log\zeta$ 把 $J$ 取回来。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>为什么不直接对 $\pit$ 反演.</strong> $\pit$ 的「Mellin–Stieltjes 变换」是 $\sum_p p^{-s}$（素数级数），它没有欧拉乘积那样干净的闭式；而 $J$ 的变换恰好是 $\log\zeta(s)$，后者在第二章已经有完整的零点清单。换句话说，<strong>把 $\pi$ 换成 $J$ 是为了让右边变成我们已经研究透的那个函数</strong>。$J_0$ 的平均值约定随后由 §3.3 里 $y=x$ 的情形自动给出 $\tfrac12$。</p></div>
   </div>
@@ -125,25 +124,25 @@
     <div class="math display" data-tex="-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n=1}^{\infty}\frac{\Lmb(n)}{n^{s}},\qquad \Lmb(n)=\log p\ \text{if}\ n=p^m\ (p\ \text{prime},\ m\ge1),\quad \Lmb(n)=0\ \text{otherwise}."></div>
     <p>这条式子是「素数 ↔ 解析对象」的枢纽：左边是 $\zeta$ 的<strong>对数导数</strong>（第二章的零点表在这里以极点形式出现），右边是只取 $\log p$ 的算术函数。整章后面所有「零点贡献哪一项」都从它读出来。</p>
     <details class="ch1-proof" open><summary>展开完整证明：欧拉乘积取对数、几何级数展开与逐项求导的合法性</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：对数把乘积变成和.</strong> 由第一章欧拉乘积 $\zeta(s)=\prod_p\left(1-p^{-s}\right)^{-1}$（$\Ree s&gt;1$ 绝对收敛），取对数（对数把乘法变加法）：</p>
+      <p><strong>第 1 步：对数把乘积变成和.</strong> <strong>第一章定理 1.6（欧拉乘积公式）</strong>指出：当 $\Ree s&gt;1$ 时，$\zeta(s)=\prod_p(1-p^{-s})^{-1}$ 且乘积绝对收敛、每个因子非零。取对数主支（对数把乘法变为加法，对绝对收敛乘积可逐因子取对数相加），得</p>
       <div class="math display" data-tex="\log\zeta(s)=-\sum_p\log\left(1-p^{-s}\right)."></div>
-      <p><strong>第 2 步：几何级数展开 $\log(1-u)$.</strong> 令 $u=p^{-s}$。当 $\Ree s&gt;1$ 时 $\bigl|u\bigr|=p^{-\Ree s}&lt;1$，故可套用高数里的泰勒展开 $-\log(1-u)=\sum_{m\ge1}\frac{u^m}{m}$（由 $\frac{1}{1-u}=\sum_{m\ge0}u^m$ 逐项积分得到，用的是幂级数在收敛圆内可逐项积分）：</p>
+      <p><strong>第 2 步：对数泰勒级数展开.</strong> <strong>复对数的泰勒展开定理</strong>指出：对任意满足 $\abs{u}&lt;1$ 的复数 $u$，有 $-\log(1-u)=\sum_{m=1}^{\infty}\frac{u^m}{m}$（由几何级数 $\frac{1}{1-u}=\sum_{m\ge0}u^m$ 在收敛圆内逐项积分得到）。这里对每个素数 $p\ge2$ 与 $\Ree s&gt;1$，取 $u=p^{-s}$，其模长 $\abs{u}=p^{-\Ree s}\le 2^{-\Ree s}&lt;1$，满足条件；故逐项代入得</p>
       <div class="math display" data-tex="-\log\left(1-p^{-s}\right)=\sum_{m\ge1}\frac{p^{-ms}}{m},\qquad\text{故}\qquad \log\zeta(s)=\sum_p\sum_{m\ge1}\frac{p^{-ms}}{m}."></div>
-      <p><strong>第 3 步：逐项求导.</strong> 把 $p^{-ms}=\ee^{-ms\log p}$ 看成 $s$ 的指数函数（高数求导）：</p>
+      <p><strong>第 3 步：逐项求导的形式计算.</strong> <strong>复合函数求导的链式法则与指数求导法则</strong>指出：$(\ee^{cs})'=c\,\ee^{cs}$ 且 $(\log f(s))'=\frac{f'(s)}{f(s)}$。将通项写作 $\frac{p^{-ms}}{m}=\frac1m\ee^{-ms\log p}$，应用求导法则得</p>
       <div class="math display" data-tex="\frac{\dd}{\dd s}\left(\frac{p^{-ms}}{m}\right)=\frac1m\cdot\frac{\dd}{\dd s}\ee^{-ms\log p}=\frac1m(-m\log p)\,\ee^{-ms\log p}=-\log p\cdot p^{-ms}."></div>
-      <p>所以 $-\frac{\dd}{\dd s}\log\zeta(s)=\sum_p\sum_{m\ge1}(\log p)\,p^{-ms}$，而 $-\frac{\dd}{\dd s}\log\zeta=-\zeta'/\zeta$（链式法则）。</p>
-      <p><strong>第 4 步：合法性（一致收敛，<span class="ch1-tag">可跳过</span> 跳过不影响主线）.</strong> 记 $\sigma=\Ree s&gt;1$。先看原级数绝对收敛：</p>
-      <div class="math display" data-tex="\sum_p\sum_{m\ge1}\left|\frac{p^{-ms}}{m}\right|\le\sum_p\sum_{m\ge1}p^{-m\sigma}=\sum_p\frac{p^{-\sigma}}{1-p^{-\sigma}}\le 2\sum_{n\ge2}n^{-\sigma}&lt;\infty."></div>
-      <p>推导里用了：几何级数 $\sum_{m\ge1}r^m=\frac{r}{1-r}$（$r=p^{-\sigma}&lt;1$）、$p^{-\sigma}/(1-p^{-\sigma})\le2p^{-\sigma}$（因 $p\ge2,\ \sigma&gt;1\Rightarrow p^{-\sigma}\le\frac12$）、以及把对素数的求和放大到对所有 $n\ge2$ 求和。再看导数级数：</p>
-      <div class="math display" data-tex="\sum_p\sum_{m\ge1}(\log p)\,p^{-m\sigma}\le\sum_{n\ge2}\log n\cdot n^{-\sigma}&lt;\infty\quad(\sigma&gt;1),"></div>
-      <p>最后一步由积分判别法（高数）：$\int_2^\infty \log t\cdot t^{-\sigma}\dd t$ 收敛。于是原级数与导数级数都在半平面 $\Ree s\ge1+\delta$ 上被可和的正项级数控制（Weierstrass 判别法），导数级数<strong>一致收敛</strong>，函数项级数可逐项求导——和高数里「幂级数在收敛圆内逐项求导」是同一条定理。<span class="ch1-tag">可跳过</span> 跳过这段严格化不影响主线：结论只用到「交换 $\frac{\dd}{\dd s}$ 与 $\sum$」这一句。</p>
+      <p>因此，只要逐项求导合法，就有 $-\frac{\zeta'(s)}{\zeta(s)}=-\frac{\dd}{\dd s}\log\zeta(s)=\sum_p\sum_{m\ge1}(\log p)\,p^{-ms}$。</p>
+      <p><strong>第 4 步：逐项求导的合法性（一致收敛，<span class="ch1-tag">可跳过</span> 跳过不影响主线）.</strong> 记 $\sigma=\Ree s\ge 1+\delta$（任意固定 $\delta&gt;0$）。先用<strong>等比级数求和公式</strong>（$r=p^{-\sigma}\le 2^{-\sigma}&lt;\frac12$，故 $\sum_{m\ge1}r^m=\frac{r}{1-r}\le 2r$）检查原级数绝对收敛：</p>
+      <div class="math display" data-tex="\sum_p\sum_{m\ge1}\left|\frac{p^{-ms}}{m}\right|\le\sum_p\sum_{m\ge1}p^{-m\sigma}=\sum_p\frac{p^{-\sigma}}{1-p^{-\sigma}}\le 2\sum_{n\ge2}n^{-(1+\delta)}&lt;\infty."></div>
+      <p>再看导数级数：每项模长 $\abs{(\log p)p^{-ms}}=(\log p)p^{-m\sigma}\le(\log p^m)p^{-m(1+\delta)}$，于是</p>
+      <div class="math display" data-tex="\sum_p\sum_{m\ge1}\abs{(\log p)\,p^{-ms}}\le\sum_{n\ge2}\log n\cdot n^{-(1+\delta)}&lt;\infty,"></div>
+      <p>其中收敛性由<strong>积分判别法</strong>保证（$f(t)=\log t\cdot t^{-(1+\delta)}$ 对充分大的 $t$ 正值递减，且 $\int_2^\infty\log t\cdot t^{-(1+\delta)}\dd t&lt;\infty$）。<strong>Weierstrass M 判别法与全纯函数项级数逐项求导定理</strong>指出：若一列全纯函数 $f_k(s)$ 在区域 $D$ 的任意紧子集上满足 $\abs{f_k(s)}\le M_k$ 且 $\sum M_k&lt;\infty$，则级数 $\sum f_k(s)$ 在 $D$ 上内闭一致收敛于全纯函数，且可逐项求导。这里对任意 $\delta&gt;0$，原级数与导数级数在半平面 $\Ree s\ge1+\delta$ 上均被收敛常数项级数控制，满足定理条件；故 $\log\zeta(s)$ 在 $\Ree s&gt;1$ 上可逐项求导。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：把 $\sum_p\sum_m(\log p)p^{-ms}$ 合并成 $\sum_n\Lmb(n)n^{-s}$（唯一分解 + 归纳）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：每个 $n$ 至多是一种素数幂.</strong> 设 $n=p^m=q^k$，$p,q$ 为素数。若 $p\ne q$，则 $p\mid n=q^k$，由欧几里得引理 $p\mid q$，矛盾（素数只有自身为正因子）。故 $p=q$，再由 $p^m=p^k$ 与指数函数单调性得 $m=k$。这一步只用算术基本定理（唯一分解）与归纳，不超纲。</p>
-      <p><strong>第 2 步：按 $n=p^m$ 给项分类.</strong> 双重求和 $\sum_p\sum_{m\ge1}(\log p)p^{-ms}$ 里的每一项都可写成 $(\log p)\,n^{-s}$，其中 $n=p^m$ 且系数是 $\log p$。由第 1 步，同一个 $n$ 只会出现一次。</p>
-      <p><strong>第 3 步：补齐「其余 $n$」的系数为 $0$.</strong> 定义 $\Lmb(p^m)=\log p$、其余 $\Lmb(n)=0$（包括 $n=1$ 与含两个不同素因子的 $n$）。把「对 $(p,m)$ 求和」改写成「对 $n\ge2$ 求和」只是换一种标号：</p>
+      <p><strong>第 1 步：每个 $n$ 至多是一种素数幂（单射性）.</strong> <strong>欧几里得引理（算术基本定理唯一性）</strong>指出：若素数 $p\mid ab$，则 $p\mid a$ 或 $p\mid b$（归纳得若 $p\mid q^k$ 则 $p\mid q$）。设 $n=p^m=q^k$（$p,q$ 为素数，$m,k\ge1$），则 $p\mid q^k$ 满足条件，故 $p\mid q$；因 $p,q$ 均为素数，必有 $p=q$。再由<strong>指数函数的严格单调性</strong>（$p&gt;1$ 时 $m\mapsto p^m$ 单射），由 $p^m=p^k$ 得 $m=k$。因此映射 $(p,m)\mapsto p^m$ 是单射，同一个 $n$ 至多对应一对 $(p,m)$。</p>
+      <p><strong>第 2 步：按 $n=p^m$ 改写通项.</strong> 由<strong>复指数幂的运算法则</strong> $p^{-ms}=(p^m)^{-s}=n^{-s}$，双重求和 $\sum_p\sum_{m\ge1}(\log p)p^{-ms}$ 里的每一项都等于 $(\log p)\,n^{-s}$，且由第 1 步，不同 $(p,m)$ 给出不同的 $n\ge2$。</p>
+      <p><strong>第 3 步：重标号与补零.</strong> <strong>绝对收敛级数的重排不变性</strong>指出：绝对收敛级数按双射重新标号（并插入若干值为 $0$ 的项）后，仍绝对收敛于同一个和。这里由上一块第 4 步，导数级数在 $\Ree s&gt;1$ 上绝对收敛；定义 $\Lmb(p^m)=\log p$、其余 $\Lmb(n)=0$（含 $n=1$ 及有至少两个不同素因子的 $n$），满足重排不变性条件，因此按 $n=p^m$ 重标号即得</p>
       <div class="math display" data-tex="\sum_p\sum_{m\ge1}(\log p)\,p^{-ms}=\sum_{n\ge2}\Lmb(n)\,n^{-s}=\sum_{n\ge1}\frac{\Lmb(n)}{n^{s}}.\qquad\square"></div>
-      <p>注意 $n^{-s}=p^{-ms}$ 这一步又是幂的运算法则。至此定理 3.1 证完。</p>
+      <p>至此定理 3.1 证完。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>留数清单（<span class="ch1-tag">可跳过</span> 留数 / 全纯 / 亚纯，跳过不影响主线）.</strong> 由第二章，$\zeta$ 在 $s=1$ 有一阶极点、在 $\rho$ 与 $-2,-4,\dots$ 有零点。对 $-\zeta'/\zeta=\sum\Lmb(n)n^{-s}$ 取「反演」时，这些点变成被积函数的极点：$s=1$ 处留数 $+1$（来自极点），每个零点 $\rho$ 处留数 $-1$（重数计，来自零点），平凡零点处留数 $-1$。§3.4 的四项正是这张清单被围道移项「捡起来」的结果。这里只需记住「奇点位置 = 显式公式各项的来源」，不必会算留数。</p></div>
   </div>
@@ -156,15 +155,16 @@
     <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/y)^{s}}{s}\,\dd s=1\ (y&lt;x),\qquad =\tfrac12\ (y=x),\qquad =0\ (y&gt;x)."></div>
     <p>这条式子是「频域 $\to$ 时域」的开关：左边是一个只依赖比值 $x/y$ 的围道积分，右边是<strong>单位阶跃（在跳点取一半）</strong>。它是 §3.1 那条 Mellin–Stieltjes 恒等式的逆。</p>
     <details class="ch1-proof" open><summary>展开完整证明：Perron 公式（围道闭合方向 + 留数 + 主值）</summary><div class="ch1-proof-body">
-      <p>记 $a=\log(x/y)$，则 $(x/y)^s=\ee^{as}$，被积函数是 $\frac{\ee^{as}}{s}$。因为 $\bigl|\ee^{as}\bigr|=\ee^{a\Ree s}$：</p>
-      <p><strong>第 1 步：往哪边闭合.</strong> 若 $y&lt;x$，则 $a&gt;0$，当 $\Ree s\to-\infty$ 时 $\ee^{a\Ree s}\to0$（指数衰减）；若 $y&gt;x$，则 $a&lt;0$，当 $\Ree s\to+\infty$ 时衰减。所以积分线 $\Ree s=c$ 要<strong>往使 $\ee^{as}$ 衰减的那一侧</strong>用大圆弧闭合（复变函数里叫 Jordan 型估计，<span class="ch1-tag">可跳过</span> 围道闭合 / 一致收敛，跳过不影响主线：只需承认「大圆弧贡献趋于 $0$」）。</p>
-      <p><strong>第 2 步：$s=0$ 在哪一侧.</strong> 被积函数唯一的极点来自 $\frac1s$，在 $s=0$。因为 $c&gt;0$，$s=0$ 落在积分线 $\Ree s=c$ 的<strong>左侧</strong>。</p>
-      <p><strong>第 3 步：$y&lt;x$（向左闭合，扫到 $s=0$）.</strong> 左闭合把 $s=0$ 包进围道，留数（<span class="ch1-tag">可跳过</span> 留数定义，跳过不影响主线）为</p>
-      <div class="math display" data-tex="\lim_{s\to0}s\cdot\frac{\ee^{as}}{s}=\ee^{0}=1,"></div>
-      <p>故积分 $=1$。<strong>第 4 步：$y&gt;x$（向右闭合）.</strong> 右半平面不含任何极点，大圆弧又趋于 $0$，故积分 $=0$。</p>
-      <p><strong>第 5 步：$y=x$ 的主值计算（完整）.</strong> 此时 $a=0$，积分是 $\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{\dd s}{s}$。令 $s=c+\iu t$、$\dd s=\iu\,\dd t$：</p>
-      <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{-\infty}^{\infty}\frac{\iu\,\dd t}{c+\iu t}=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{\dd t}{c+\iu t}=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{c-\iu t}{c^2+t^2}\dd t."></div>
-      <p>拆成实部与虚部：实部 $\int_{-\infty}^{\infty}\frac{c}{c^2+t^2}\dd t=\pi$（原函数是 $\arctan(t/c)$，当 $t\to\pm\infty$ 时趋于 $\pm\pi/2$）；虚部 $\int_{-\infty}^{\infty}\frac{-t}{c^2+t^2}\dd t=0$，因为被积函数是<strong>奇函数</strong>、积分区间关于 $0$ 对称。于是</p>
+      <p>记 $a=\log(x/y)\in\R$，由<strong>复指数模长公式</strong> $\bigl|\ee^{as}\bigr|=\ee^{a\Ree s}$，被积函数为 $g(s)=\frac{\ee^{as}}{s}$。</p>
+      <p><strong>第 1 步：往哪边闭合（Jordan 型围道估计）.</strong> <strong>Jordan 型大圆弧估计</strong> <span class="ch1-tag">可跳过</span> 指出：若 $a&gt;0$，则 $\frac{\ee^{as}}{s}$ 沿向左半平面延伸的半径 $R\to\infty$ 大圆弧积分趋于 $0$；若 $a&lt;0$，则沿向右半平面延伸的大圆弧积分趋于 $0$。这里当 $y&lt;x$ 时 $a&gt;0$，故在 $\Ree s=c$ 左侧闭合围道；当 $y&gt;x$ 时 $a&lt;0$，故在右侧闭合围道。</p>
+      <p><strong>第 2 步：定位极点.</strong> 被积函数 $g(s)=\frac{\ee^{as}}{s}$ 在 $\C\setminus\{0\}$ 上全纯，唯一极点是 $s=0$ 处的一阶极点。因为 $c&gt;0$，$s=0$ 落在竖线 $\Ree s=c$ 的<strong>左侧</strong>。</p>
+      <p><strong>第 3 步：$y&lt;x$（向左闭合，扫到 $s=0$）.</strong> <strong>柯西留数定理与一阶极点留数公式</strong> <span class="ch1-tag">可跳过</span> 指出：若 $g$ 在简单闭曲线 $\Gamma$ 内部（正向定向）除有限个孤立奇点外全纯，则 $\frac{1}{2\pi\iu}\oint_\Gamma g(s)\,\dd s=\sum\operatorname{Res}(g,s_k)$；且一阶极点 $s_0$ 的留数为 $\lim_{s\to s_0}(s-s_0)g(s)$。向左闭合的围道（正向）恰包围唯一极点 $s=0$，其留数为</p>
+      <div class="math display" data-tex="\operatorname{Res}\!\left(\frac{\ee^{as}}{s},\,0\right)=\lim_{s\to0}s\cdot\frac{\ee^{as}}{s}=\ee^{0}=1."></div>
+      <p>结合第 1 步大圆弧贡献趋于 $0$，根据留数定理得积分 $=1$。</p>
+      <p><strong>第 4 步：$y&gt;x$（向右闭合）.</strong> <strong>柯西积分定理</strong>指出：若 $g$ 在闭围道内部及边界处处全纯，则围道积分为 $0$。向右闭合的围道位于 $\Ree s\ge c&gt;0$ 内，不含极点 $s=0$，满足全纯条件；再结合大圆弧贡献趋于 $0$，得积分 $=0$。</p>
+      <p><strong>第 5 步：$y=x$ 的主值计算（完整）.</strong> 此时 $a=0$，按 <strong>Cauchy 主值定义</strong> $\mathrm{p.v.}\int_{c-\iu\infty}^{c+\iu\infty}=\lim_{T\to\infty}\int_{c-\iu T}^{c+\iu T}$，作换元 $s=c+\iu t$（$\dd s=\iu\,\dd t$）并将分母实数化 $\frac{1}{c+\iu t}=\frac{c-\iu t}{c^2+t^2}$：</p>
+      <div class="math display" data-tex="\frac{1}{2\pi\iu}\lim_{T\to\infty}\int_{-T}^{T}\frac{\iu\,\dd t}{c+\iu t}=\frac{1}{2\pi}\lim_{T\to\infty}\int_{-T}^{T}\frac{c-\iu t}{c^2+t^2}\dd t."></div>
+      <p>拆成实部与虚部：对实部，由<strong>基本积分公式</strong> $\int\frac{c}{c^2+t^2}\dd t=\arctan(t/c)$（$c&gt;0$）得 $\lim_{T\to\infty}\bigl[\arctan(t/c)\bigr]_{-T}^{T}=\frac\pi2-(-\frac\pi2)=\pi$；对虚部，<strong>奇函数在对称区间上的积分性质</strong>指出：若 $h(-t)=-h(t)$ 在 $[-T,T]$ 上连续，则 $\int_{-T}^{T}h(t)\,\dd t=0$，这里 $h(t)=\frac{-t}{c^2+t^2}$ 是连续奇函数，满足条件，故对任意 $T&gt;0$ 积分恒为 $0$。合并得</p>
       <div class="math display" data-tex="\frac{1}{2\pi}\left(\pi-\iu\cdot0\right)=\frac12.\qquad\square"></div>
       <p>这正好解释了 §3.1 里 $J_0$ 在跳点取左右极限平均的约定：$y=x$ 时开关给出 $\tfrac12$。</p>
     </div></details>
@@ -173,12 +173,12 @@
     <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/p^m)^s}{s}\dd s=1\ (p^m&lt;x),\quad \tfrac12\ (p^m=x),\quad 0\ (p^m&gt;x)."></div>
     <p>这正是「$p^m\le x$ 的指示函数，在等号处取一半」。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$J_0(x)=\frac{1}{2\pi\iu}\int\log\zeta(s)\frac{x^s}{s}\dd s$（逐项反演与换序）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：把 $x^s$ 拆到每一项.</strong> $\frac{x^s}{s}p^{-ms}=\frac{(x/p^m)^s}{s}$（幂的运算法则：$x^s p^{-ms}=(x/p^m)^s$）。</p>
-      <p><strong>第 2 步：对 $(p,m)$ 求和并换序.</strong> 取 $c&gt;1$ 使欧拉乘积绝对收敛，把 $\sum_p\sum_m\frac1m$ 与围道积分交换（绝对收敛 + 一致收敛，<span class="ch1-tag">可跳过</span> 逐项积分的合法性，跳过不影响主线）：</p>
-      <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\log\zeta(s)\frac{x^s}{s}\dd s=\sum_p\sum_{m\ge1}\frac1m\left[\frac{1}{2\pi\iu}\int\frac{(x/p^m)^s}{s}\dd s\right]."></div>
-      <p><strong>第 3 步：读右边的括号.</strong> 由引理 3.2，括号在 $p^m&lt;x$ 时为 $1$、$p^m=x$ 时为 $\tfrac12$、$p^m&gt;x$ 时为 $0$。于是</p>
+      <p><strong>第 1 步：合并幂次.</strong> <strong>复指数幂的运算法则</strong>指出：对正实数 $x,y&gt;0$ 与任意复数 $s$，有 $x^s y^{-s}=(x/y)^s$。这里取 $y=p^m&gt;0$，将 $\log\zeta(s)=\sum_p\sum_{m\ge1}\frac1m p^{-ms}$ 代入被积函数，得每一项为 $\frac1m\frac{x^s}{s}p^{-ms}=\frac1m\frac{(x/p^m)^s}{s}$。</p>
+      <p><strong>第 2 步：求和与积分换序.</strong> <strong>级数与有限围道积分的逐项积分定理</strong> <span class="ch1-tag">可跳过</span> 指出：若级数在积分路径的任意有限段上一致收敛，则有限截断积分可逐项交换（再配合截断余项估计令 $T\to\infty$）。这里取 $c&gt;1$，由 §3.2 知 $\sum_p\sum_{m\ge1}\frac1m p^{-ms}$ 在直线 $\Ree s=c$ 上一致绝对收敛，满足条件；交换求和与积分得</p>
+      <div class="math display" data-tex="\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\log\zeta(s)\frac{x^s}{s}\dd s=\sum_p\sum_{m\ge1}\frac1m\left[\frac{1}{2\pi\iu}\int_{c-\iu\infty}^{c+\iu\infty}\frac{(x/p^m)^s}{s}\dd s\right]."></div>
+      <p><strong>第 3 步：逐项套用引理 3.2.</strong> <strong>引理 3.2（Perron 公式）</strong>指出：对 $c&gt;0$、$y&gt;0$，括号内积分在 $y&lt;x$ 时为 $1$、$y=x$ 时为 $\tfrac12$、$y&gt;x$ 时为 $0$。这里 $c&gt;1&gt;0$ 且每项 $y=p^m&gt;0$ 均满足引理 3.2 的条件，代入并对照 §3.1 中 $J$ 与 $J_0$ 的定义，得</p>
       <div class="math display" data-tex="\sum_{p^m&lt;x}\frac1m+\frac12\sum_{p^m=x}\frac1m=\tfrac12(J(x+0)+J(x-0))=J_0(x).\qquad\square"></div>
-      <p>第二个等号就是 §3.1 里 $J$ 的定义加 $J_0$ 的约定：左边把「严格小于」的贡献全算上、「等于」的贡献算一半，恰好是跳点处左右极限的平均。至此「$\log\zeta$ 的 Dirichlet 级数 $\to$ $J_0$ 的阶梯」这一步写完，下一步就是把积分线往左移，把零点捡出来。</p>
+      <p>左边把「严格小于」的贡献全算上、「等于」的贡献算一半，恰好是跳点处左右极限的平均。至此「$\log\zeta$ 的 Dirichlet 级数 $\to$ $J_0$ 的阶梯」这一步写完，下一步就是把积分线往左移，把零点捡出来。</p>
     </div></details>
     <div class="ch1-note"><p><strong>本节的「结构证明」边界.</strong> 严格化需要把无限围道截断成 $[-T,T]$、估计截断误差与被积函数在圆弧上的衰减（附录 A 的分析工具）。这些是标准复分析技术，标 <span class="ch1-tag">可跳过</span>，跳过不影响主线：本章后面只用「把围道扫过的奇点贡献相加」这一条结论，而每一项都能在 §3.4 用实数积分或有限和重新验算。</p></div>
   </div>
@@ -202,26 +202,28 @@
       </tbody></table>
     </div>
     <details class="ch1-proof" open><summary>展开完整证明：$s=1$ 的极点为什么给出 $\Li(x)$（分部积分 + 夹逼）</summary><div class="ch1-proof-body">
-      <p>先说明 $\Li$ 的主项阶。把 $\int_2^x\frac{\dd t}{\log t}$ 分部积分：取 $u=\frac1{\log t}$、$\dd v=\dd t$，则 $\dd u=-\frac{\dd t}{t(\log t)^2}$、$v=t$：</p>
+      <p>先说明 $\Li$ 的主项阶。<strong>定积分的分部积分公式</strong>指出：若 $u,v$ 在 $[a,b]$ 上连续可导，则 $\int_a^b u\,\dd v=\bigl[uv\bigr]_a^b-\int_a^b v\,\dd u$。这里在 $[2,x]$（$x&gt;2$）上取 $u(t)=\frac1{\log t}$、$v(t)=t$，两者连续可导且 $\dd u=-\frac{\dd t}{t(\log t)^2}$、$\dd v=\dd t$，满足条件；套用分部积分公式得</p>
       <div class="math display" data-tex="\int_2^x\frac{\dd t}{\log t}=\left[\frac{t}{\log t}\right]_2^x+\int_2^x\frac{\dd t}{(\log t)^2}=\frac{x}{\log x}-\frac{2}{\log 2}+\int_2^x\frac{\dd t}{(\log t)^2}."></div>
-      <p><strong>夹逼估计余项.</strong> 把 $[2,x]$ 切成 $[2,\sqrt x]$ 与 $[\sqrt x,x]$：前一段被积函数 $\le1$、长度 $\sqrt x$，贡献 $\le\sqrt x$；后一段 $\frac{1}{(\log t)^2}\le\frac{4}{(\log x)^2}$（因 $t\ge\sqrt x\Rightarrow\log t\ge\frac12\log x$）、长度 $\le x$，贡献 $\le\frac{4x}{(\log x)^2}$。于是</p>
-      <div class="math display" data-tex="0\le\int_2^x\frac{\dd t}{(\log t)^2}\le\sqrt x+\frac{4x}{(\log x)^2}=o\!\left(\frac{x}{\log x}\right)."></div>
-      <p>故 $\Li(x)=\frac{x}{\log x}(1+o(1))$，即 $\Li(x)\sim x/\log x$。$\square$</p>
+      <p><strong>分段估值与夹逼定理.</strong> <strong>积分区间可加性与估值不等式</strong>指出：若 $0\le f(t)\le M$ 在 $[a,b]$ 上成立，则 $0\le\int_a^b f(t)\,\dd t\le M(b-a)$。对 $x\ge4$ 把 $[2,x]$ 切成 $[2,\sqrt x]$ 与 $[\sqrt x,x]$：前一段上 $\log t\ge\log 2$，故被积函数 $\frac{1}{(\log t)^2}\le\frac{1}{(\log 2)^2}&lt;3$、区间长度 $\le\sqrt x$，积分 $\le 3\sqrt x$；后一段上由对数单调性 $t\ge\sqrt x\Rightarrow\log t\ge\frac12\log x$，故 $\frac{1}{(\log t)^2}\le\frac{4}{(\log x)^2}$、区间长度 $\le x$，积分 $\le\frac{4x}{(\log x)^2}$。于是</p>
+      <div class="math display" data-tex="0\le\frac{\log x}{x}\int_2^x\frac{\dd t}{(\log t)^2}\le\frac{3\log x}{\sqrt x}+\frac{4}{\log x}\xrightarrow[x\to\infty]{}0."></div>
+      <p><strong>夹逼定理</strong>指出：若 $0\le a(x)\le b(x)$ 且 $\lim_{x\to\infty}b(x)=0$，则 $\lim_{x\to\infty}a(x)=0$。由此得 $\int_2^x\frac{\dd t}{(\log t)^2}=o(x/\log x)$；又 $\Li(x)$ 与 $\int_2^x\frac{\dd t}{\log t}$ 只差有限常数 $\mathrm{li}(2)$，故 $\Li(x)=\frac{x}{\log x}(1+o(1))$，即 $\Li(x)\sim x/\log x$。$\square$</p>
       <p><strong>与极点的联系.</strong> 由 §3.2，$-\zeta'/\zeta$ 在 $s=1$ 处留数 $+1$（$\zeta$ 的一阶极点）。把它代进反演积分，$\frac{x^s}{s}$ 在 $s=1$ 处给出 $\frac{x}{1}$；再对 $\log\zeta$ 的 $-\log(s-1)$ 型奇点积分（换元 $t=x^u$、用 $\int\frac{\dd u}{u}$ 的原函数），累积起来正是 $\int_2^x\frac{\dd t}{\log t}=\Li(x)$。换句话说：<strong>主项 $\Li(x)$ 是 $s=1$ 那个极点在时域的「直流分量」</strong>。</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：零点项的振幅 $x^{\Ree\rho}$ 与频率 $\Imm\rho$（欧拉公式 + 共轭）</summary><div class="ch1-proof-body">
-      <p>写 $\rho=\beta+\iu\gamma$（$\beta=\Ree\rho,\ \gamma=\Imm\rho$）。把 $x^{\rho}$ 写成指数（换元 $x=\ee^{\log x}$，幂的运算法则）：</p>
+      <p>写 $\rho=\beta+\iu\gamma$（$\beta=\Ree\rho,\ \gamma=\Imm\rho$）。<strong>复数幂定义与复指数加法法则</strong>指出：对正实数 $x&gt;0$ 与复数 $\rho$，$x^{\rho}:=\ee^{\rho\log x}$，且 $\ee^{z_1+z_2}=\ee^{z_1}\ee^{z_2}$。这里取 $z_1=\beta\log x$、$z_2=\iu\gamma\log x$，得</p>
       <div class="math display" data-tex="x^{\rho}=\ee^{\rho\log x}=\ee^{(\beta+\iu\gamma)\log x}=\ee^{\beta\log x}\cdot\ee^{\iu\gamma\log x}=x^{\beta}\,\ee^{\iu\gamma\log x}."></div>
-      <p>用欧拉公式（高数 / 线代里的复数）：$\ee^{\iu\theta}=\cos\theta+\iu\sin\theta$，取 $\theta=\gamma\log x$：</p>
+      <p><strong>欧拉公式与复数模长乘法性</strong>指出：对任意实数 $\theta$，有 $\ee^{\iu\theta}=\cos\theta+\iu\sin\theta$，且由三角恒等式 $\cos^2\theta+\sin^2\theta=1$ 得 $\abs{\ee^{\iu\theta}}=1$；又对任意复数 $w_1,w_2$ 有 $\abs{w_1 w_2}=\abs{w_1}\abs{w_2}$。这里取 $\theta=\gamma\log x\in\R$、$w_1=x^\beta&gt;0$、$w_2=\ee^{\iu\gamma\log x}$，满足条件，故</p>
       <div class="math display" data-tex="\ee^{\iu\gamma\log x}=\cos(\gamma\log x)+\iu\sin(\gamma\log x),\qquad \bigl|x^{\rho}\bigr|=x^{\beta}\cdot\bigl|\ee^{\iu\gamma\log x}\bigr|=x^{\Ree\rho}."></div>
-      <p>因为 $\bigl|\ee^{\iu\theta}\bigr|=1$（模长：$\cos^2\theta+\sin^2\theta=1$，三角恒等式）。所以 $\Li(x^{\rho})$ 作为 $x$ 的函数，<strong>振幅被 $x^{\beta}=x^{\Ree\rho}$ 控制、振荡频率由 $\gamma=\Imm\rho$ 决定</strong>（自变量是 $\log x$，故 $\cos(\gamma\log x)$ 关于 $\log x$ 是周期的）。共轭零点 $\bar\rho$ 给出 $\cos(\gamma\log x)-\iu\sin(\gamma\log x)$，两项相加虚部抵消、实部加倍——这就是「波」总是成对出现、求和按 $\bigl|\Imm\rho\bigr|$ 对称取极限的原因。$\square$</p>
+      <p>所以 $\Li(x^{\rho})$ 作为 $x$ 的函数，<strong>振幅被 $x^{\beta}=x^{\Ree\rho}$ 控制、振荡频率由 $\gamma=\Imm\rho$ 决定</strong>（自变量是 $\log x$，故 $\cos(\gamma\log x)$ 关于 $\log x$ 是周期的）。再由第二章定理 2.5 (ii)，非平凡零点成共轭对 $\rho,\bar\rho$ 出现；由复共轭运算得 $x^{\bar\rho}=\overline{x^{\rho}}=x^{\beta}\bigl(\cos(\gamma\log x)-\iu\sin(\gamma\log x)\bigr)$，两项相加虚部抵消、实部加倍——这就是「波」总是成对出现、求和按 $\bigl|\Imm\rho\bigr|$ 对称取极限的原因。$\square$</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：围道移项时四组奇点各贡献哪一项（留数清单逐项对照）</summary><div class="ch1-proof-body">
-      <p>把 $\log\zeta(s)=\sum_p\sum_m\frac1m p^{-ms}$ 用 Hadamard 乘积改写后，$\frac{x^s}{s}\log\zeta(s)$ 的奇点只可能在 $s=1,\ \rho,\ 0,\ -2,-4,\dots$（<span class="ch1-tag">可跳过</span> 留数计算，跳过不影响主线）。逐项对照：</p>
-      <p><strong>① $s=1$</strong>：$\zeta$ 的极点，$-\zeta'/\zeta$ 留数 $+1$，贡献主项 $\Li(x)$（上一块已验算其阶为 $x/\log x$）。</p>
+      <p><strong>Hadamard 乘积分解与柯西留数定理（围道左移）</strong> <span class="ch1-tag">可跳过</span> 指出：由第二章 §2.6 的 Hadamard 乘积 $\xi(s)=\frac12\prod_\rho(1-s/\rho)$ 取对数后，被积函数 $\frac{x^s}{s}\log\zeta(s)$ 的奇点（含对数支点）只位于 $s=1,\ \rho,\ 0,\ -2,-4,\dots$；将围道向左平移时，积分等于各奇点贡献之和。逐项对照：</p>
+      <p><strong>① $s=1$</strong>：$\zeta$ 的一阶极点，$-\zeta'/\zeta$ 留数 $+1$，贡献主项 $\Li(x)$（上一块已证其渐近阶为 $x/\log x$）。</p>
       <p><strong>② 每个非平凡零点 $\rho$</strong>：$\zeta$ 的零点，$-\zeta'/\zeta$ 留数 $-1$，贡献 $-\Li(x^{\rho})$（负号来自零点、指数 $x^{\rho}$ 来自 $\frac{x^s}{s}$ 在 $s=\rho$ 处的值，再对 $\rho$ 积分得到 $\operatorname{Ei}(\rho\log x)$）。</p>
-      <p><strong>③ $s=0$</strong>：$\zeta(0)=-\tfrac12$，$\log\zeta(0)=\log\tfrac12=-\log 2$，贡献常数 $-\log 2$。</p>
-      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：这里被积函数是 $\log\zeta$，故每个平凡零点贡献的是 $-\Li(x^{-2k})$（$k\ge1$），而<strong>不是</strong> $-\frac{x^{-2k}}{2k}$（那是 $\psi$ 的显式公式里的项，见第四章）。用 $\Li(x^{-2k})\approx\frac{x^{-2k}}{-2k\log x}$ 看出 $-\Li(x^{-2k})$ 约是 $+\frac{x^{-2k}}{2k\log x}$；逐项求和并用 $\frac{1}{t^2-1}=\sum_{k\ge1}t^{-2k}$ 换元，得 $-\sum_{k\ge1}\Li(x^{-2k})=+\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}$。对大 $x$ 它 $=\bigO(1/(x^2\log x))$。$\square$</p>
+      <p><strong>③ $s=0$</strong>：第二章定理 2.3 给出 $\zeta(0)=-\tfrac12$，故在 $s=0$ 处 $\frac{x^s}{s}\log\zeta(s)$ 的一阶极点留数（实部）贡献常数 $-\log 2$。</p>
+      <p><strong>④ 平凡零点 $s=-2,-4,\dots$</strong>：这里被积函数是 $\log\zeta$，故每个平凡零点贡献 $-\Li(x^{-2k})$（$k\ge1$），而<strong>不是</strong> $-\frac{x^{-2k}}{2k}$（那是 $\psi$ 的显式公式里的项，见第四章）。<strong>等比级数公式与非负项逐项积分（Tonelli 定理）</strong>指出：对 $t&gt;1$ 有 $t^{-2}\in(0,1)$，故 $\sum_{k=1}^{\infty}t^{-2k}=\frac{t^{-2}}{1-t^{-2}}=\frac{1}{t^2-1}$；且每项 $\frac{t^{-2k-1}}{\log t}&gt;0$（$t\ge x&gt;1$），可交换求和与积分。利用 $-\Li(x^{-2k})=\int_x^\infty\frac{t^{-2k-1}}{\log t}\,\dd t$（换元 $u=t^{-2k}$ 即可验证），逐项求和得</p>
+      <div class="math display" data-tex="-\sum_{k=1}^{\infty}\Li\!\left(x^{-2k}\right)=\sum_{k=1}^{\infty}\int_x^{\infty}\frac{t^{-2k-1}}{\log t}\,\dd t=\int_x^{\infty}\frac{\sum_{k=1}^{\infty}t^{-2k}}{t\log t}\,\dd t=\int_x^{\infty}\frac{\dd t}{t(t^2-1)\log t}."></div>
+      <p>对大 $x$，因 $\log t\ge\log x$ 且 $t^2-1\ge\frac12 t^2$（$t\ge2$），该积分 $=\bigO(1/(x^2\log x))$。$\square$</p>
       <p>四项的「地址」都在第二章的零点表上：极点 $1$、非平凡零点 $\rho$、$0$、负偶平凡零点。显式公式做的事，就是把这张表<strong>逐行翻译成时域的一项</strong>。</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>「谱分解」的读法.</strong> 把 $\pit$ 想成一个信号：</p>
@@ -249,32 +251,29 @@
     <p><strong>定理 3.3（Möbius 反演）.</strong></p>
     <div class="math display" data-tex="\pit=\sum_{n=1}^{\infty}\frac{\mu(n)}{n}\,J\!\left(x^{1/n}\right)."></div>
     <details class="ch1-proof" open><summary>展开完整证明：基本恒等式 $\sum_{d\mid k}\mu(d)=[k=1]$（二项式定理 + 子集计数）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：$\mu$ 是积性的.</strong> 若 $\gcd(a,b)=1$，则 $a,b$ 的素因子集合互不相交。若 $a$ 或 $b$ 含平方因子，则 $ab$ 也含，两边都为 $0$；否则 $a=p_1\cdots p_r$、$b=q_1\cdots q_s$（两组素数互异），$ab$ 有 $r+s$ 个互异素因子，故</p>
+      <p><strong>第 1 步：$\mu$ 是积性的.</strong> <strong>算术基本定理与指数运算法则</strong>指出：若 $\gcd(a,b)=1$，则 $a$ 与 $b$ 的素因子集合互不相交，且 $(-1)^r(-1)^s=(-1)^{r+s}$。若 $a$ 或 $b$ 含平方因子 $p^2$，则 $p^2\mid ab$，两侧均为 $0$；否则 $a=p_1\cdots p_r$、$b=q_1\cdots q_s$（两组素数互异），$ab$ 恰有 $r+s$ 个互异素因子，故</p>
       <div class="math display" data-tex="\mu(ab)=(-1)^{r+s}=(-1)^r(-1)^s=\mu(a)\mu(b)."></div>
-      <p>这一步只用乘法原理（概率统计里的「分步计数」）与指数运算法则。</p>
-      <p><strong>第 2 步：写出 $k$ 的因子中 $\mu\ne0$ 的那些.</strong> 设 $k&gt;1$ 的标准分解为 $k=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1$，$a_i\ge1$）。因子 $d\mid k$ 形如 $d=p_1^{b_1}\cdots p_r^{b_r}$，$0\le b_i\le a_i$。$\mu(d)\ne0$ 当且仅当每个 $b_i\in\{0,1\}$（否则有 $p_i^2\mid d$）。所以这样的 $d$ 与集合 $\{1,\dots,r\}$ 的<strong>子集</strong>一一对应：选 $j$ 个素数（$b_i=1$）就得到一个 $\mu(d)=(-1)^j$ 的因子，且恰有 $\binom{r}{j}$ 个。</p>
-      <p><strong>第 3 步：求和并用二项式定理.</strong></p>
-      <div class="math display" data-tex="\sum_{d\mid k}\mu(d)=\sum_{j=0}^{r}\binom{r}{j}(-1)^j=(1-1)^r."></div>
-      <p>这里 $(1-1)^r=\sum_{j=0}^r\binom rj 1^{r-j}(-1)^j$ 正是二项式定理（高数 / 概率统计里的二项分布归一化）。当 $k&gt;1$ 时 $r\ge1$，故 $(1-1)^r=0$；当 $k=1$ 时没有素因子（$r=0$），空和只有 $d=1$ 一项，$\sum_{d\mid1}\mu(d)=\mu(1)=1$。合起来就是</p>
+      <p><strong>第 2 步：写出 $k$ 的因子中 $\mu\ne0$ 的那些.</strong> <strong>算术基本定理与组合子集计数公式</strong>指出：每个 $k&gt;1$ 可唯一写成 $k=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1,\ a_i\ge1$），其正因子恰为 $d=p_1^{b_1}\cdots p_r^{b_r}$（$0\le b_i\le a_i$）；且从 $r$ 元集中选出 $j$ 个元素的子集恰有 $\binom{r}{j}$ 个。由 $\mu$ 的定义，$\mu(d)\ne0$ 当且仅当每个 $b_i\in\{0,1\}$（否则存在 $p_i^2\mid d$）。因此使 $\mu(d)\ne0$ 的因子 $d$ 与 $\{1,\dots,r\}$ 的子集一一对应：含 $j$ 个元素的子集对应 $\mu(d)=(-1)^j$ 的因子，恰有 $\binom{r}{j}$ 个。</p>
+      <p><strong>第 3 步：求和并用二项式定理.</strong> <strong>二项式定理</strong>指出：对任意数 $a,b$ 与非负整数 $r$，有 $(a+b)^r=\sum_{j=0}^{r}\binom{r}{j}a^{r-j}b^{j}$。这里对 $k&gt;1$（$r\ge1$），取 $a=1,\ b=-1$，满足定理条件；按第 2 步对 $j$ 分组求和并套用二项式定理，得</p>
+      <div class="math display" data-tex="\sum_{d\mid k}\mu(d)=\sum_{j=0}^{r}\binom{r}{j}(-1)^j=(1-1)^r=0."></div>
+      <p>当 $k=1$ 时只有因子 $d=1$，故 $\sum_{d\mid1}\mu(d)=\mu(1)=1$。合起来即得</p>
       <div class="math display" data-tex="\sum_{d\mid k}\mu(d)=[k=1]\quad\text{即}\quad 1\ (k=1),\ \ 0\ (k&gt;1).\qquad\square"></div>
       <p>另一种等价说法（线代类比）：记 $(f*g)(k)=\sum_{d\mid k}f(d)g(k/d)$ 为 Dirichlet 卷积，则上式就是 $\mu*1=\varepsilon$（$\varepsilon(1)=1$、其余为 $0$），即 $\mu$ 是常值函数 $1$ 的<strong>卷积逆</strong>——和上三角矩阵求逆完全平行。</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：Möbius 反演定理 3.3（二重求和换序，逐步写开）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：插入 $J$ 的定义.</strong> 由 $J(y)=\sum_{m\ge1}\frac1m\pi\!\left(y^{1/m}\right)$，取 $y=x^{1/n}$ 得 $J\!\left(x^{1/n}\right)=\sum_{m\ge1}\frac1m\pi\!\left(x^{1/(nm)}\right)$。于是</p>
+      <p><strong>第 1 步：插入 $J$ 的定义.</strong> 由 $J(y)=\sum_{m\ge1}\frac1m\pi\!\left(y^{1/m}\right)$，取 $y=x^{1/n}$ 并由<strong>幂的乘方法则</strong> $(x^{1/n})^{1/m}=x^{1/(nm)}$，得 $J\!\left(x^{1/n}\right)=\sum_{m\ge1}\frac1m\pi\!\left(x^{1/(nm)}\right)$。再由<strong>乘法分配律</strong>，得</p>
       <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\,\pi\!\left(x^{1/(nm)}\right)."></div>
-      <p>用了一次分配律：$\frac{\mu(n)}{n}\cdot\frac1m=\frac{\mu(n)}{nm}$。</p>
-      <p><strong>第 2 步：说明二重和其实是有限和.</strong> 对固定 $x&gt;1$，当 $x^{1/(nm)}&lt;2$ 即 $nm&gt;\frac{\log x}{\log 2}$ 时 $\pi\!\left(x^{1/(nm)}\right)=0$（最小的素数幂是 $2$）。所以只有有限多对 $(n,m)$ 有贡献，下面的重排只是<strong>有限和的加法交换律与结合律</strong>，<strong>不需要一致收敛</strong>——这正是本章敢说「完整证明」的原因。</p>
-      <p><strong>第 3 步：按 $k=nm$ 重标号.</strong> 把每一对 $(n,m)$ 用乘积 $k=nm$ 归类：固定 $k$，满足 $nm=k$ 的 $n$ 恰好是 $k$ 的正因子（$m=k/n$）。于是</p>
-      <div class="math display" data-tex="\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi\!\left(x^{1/(nm)}\right)=\sum_{k\ge1}\left(\sum_{n\mid k}\frac{\mu(n)}{k}\right)\pi\!\left(x^{1/k}\right)."></div>
-      <p>这里把 $\frac{\mu(n)}{nm}$ 换成了 $\frac{\mu(n)}{k}$（因为 $nm=k$），并把 $\pi\!\left(x^{1/(nm)}\right)$ 换成 $\pi\!\left(x^{1/k}\right)$。内层是对所有 $n\mid k$ 求和，$\pi$ 那一项与 $n$ 无关，可以提到内层外面（分配律）。</p>
-      <p><strong>第 4 步：代入基本恒等式.</strong> 内层 $=\frac1k\sum_{n\mid k}\mu(n)=\frac1k[k=1]$（上一块的结论）。所以除了 $k=1$，所有项都是 $0$。</p>
-      <p><strong>第 5 步：只剩 $k=1$.</strong> 此时 $n=1,m=1$，$\frac{\mu(1)}{1}=1$，$\pi\!\left(x^{1/1}\right)=\pit$。故</p>
+      <p><strong>第 2 步：说明二重和其实是有限和.</strong> <strong>对数函数的严格单调性</strong>指出：当 $nm&gt;\frac{\log x}{\log 2}$ 时，有 $\frac{\log x}{nm}&lt;\log 2$，即 $x^{1/(nm)}&lt;2$，而最小素数是 $2$，故此时 $\pi\!\left(x^{1/(nm)}\right)=0$。因此对固定 $x&gt;1$，非零项只落在有限指标集 $F=\{(n,m)\in\Z_{\ge1}^2: nm\le\frac{\log x}{\log 2}\}$ 上。</p>
+      <p><strong>第 3 步：按 $k=nm$ 重标号.</strong> <strong>有限和的分组重标号（加法交换律与结合律）</strong>指出：有限指标集上的求和可按任意满射分组，且组内公因子可由分配律提出。对固定 $k\ge1$，满足 $nm=k$ 的正整数对 $(n,m)$ 与 $k$ 的正因子 $n\mid k$ 一一对应（$m=k/n$）。因为指标集 $F$ 有限，满足重标号条件，于是按 $k=nm$ 分组并将与 $n$ 无关的 $\frac1k\pi(x^{1/k})$ 提到内层外面，得</p>
+      <div class="math display" data-tex="\sum_{n\ge1}\sum_{m\ge1}\frac{\mu(n)}{nm}\pi\!\left(x^{1/(nm)}\right)=\sum_{k\ge1}\left(\sum_{n\mid k}\frac{\mu(n)}{k}\right)\pi\!\left(x^{1/k}\right)=\sum_{k\ge1}\frac{\pi\!\left(x^{1/k}\right)}{k}\sum_{n\mid k}\mu(n)."></div>
+      <p><strong>第 4 步：代入基本恒等式.</strong> <strong>上一块已证的基本恒等式</strong>指出：对任意正整数 $k$，有 $\sum_{n\mid k}\mu(n)=[k=1]$。代入上式后，所有 $k&gt;1$ 的项系数均为 $0$，仅剩 $k=1$ 一项。</p>
+      <p><strong>第 5 步：只剩 $k=1$.</strong> 取 $k=1$，有 $\frac{\mu(1)}{1}=1$ 且 $\pi\!\left(x^{1/1}\right)=\pit$，故</p>
       <div class="math display" data-tex="\sum_{n\ge1}\frac{\mu(n)}{n}J\!\left(x^{1/n}\right)=\frac{\mu(1)}{1}\,\pi\!\left(x^{1/1}\right)=\pit.\qquad\square"></div>
       <p>全程只用了：$J$ 的定义、分配律、有限和重标号（加法交换律）、$\mu$ 的基本恒等式。没有任何复分析，也没有无穷级数收敛的麻烦。</p>
     </div></details>
     <details class="ch1-proof" open><summary>展开说明：$\pi(x)$ 反演是有限和，而 $R(x)$ 只是条件收敛的无穷级数</summary><div class="ch1-proof-body">
-      <p>先区分两件事：定理 3.3 中的 $\pi(x)=\sum_{n\ge1}\frac{\mu(n)}{n}J(x^{1/n})$ 在固定 $x$ 下是<strong>有限和</strong>（当 $x^{1/n}&lt;2$ 时 $J(x^{1/n})=0$），所以收敛性自动成立。但把 $J$ 换成 $\Li$ 得到的 $R(x)=\sum_{n\ge1}\frac{\mu(n)}{n}\Li(x^{1/n})$ 却是真正的<strong>无穷级数</strong>——当 $n\to\infty$ 时 $x^{1/n}\to1^+$，$\Li(x^{1/n})\sim-\log n$ 并不归零！</p>
-      <p>而且调和截断 $\sum_{n\le N}\frac{|\mu(n)|}{n}\le\sum_{n\le N}\frac1n\le1+\log N$ 是发散的，所以 $R(x)$ 并不绝对收敛；它只是<strong>条件收敛</strong>（其收敛性等价于素数定理中的 $\sum_{n\ge1}\frac{\mu(n)}{n}=0$）。实际数值计算通常改用绝对收敛的 Gram 级数：</p>
+      <p>先区分两件事：定理 3.3 中的 $\pi(x)=\sum_{n\ge1}\frac{\mu(n)}{n}J(x^{1/n})$ 在固定 $x$ 下是<strong>有限和</strong>（当 $x^{1/n}&lt;2$ 时 $J(x^{1/n})=0$），所以收敛性自动成立。但把 $J$ 换成 $\Li$ 得到的 $R(x)=\sum_{n\ge1}\frac{\mu(n)}{n}\Li(x^{1/n})$ 却是真正的<strong>无穷级数</strong>——当 $n\to\infty$ 时 $x^{1/n}=1+\frac{\log x}{n}+\bigO(n^{-2})\to1^+$，而 $\Li(1+\varepsilon)\sim\log\varepsilon$，故 $\Li(x^{1/n})\sim-\log n$ 并不归零！</p>
+      <p><strong>绝对收敛与条件收敛的定义</strong>指出：级数 $\sum a_n$ 绝对收敛当且仅当 $\sum\abs{a_n}&lt;\infty$；若 $\sum a_n$ 收敛而 $\sum\abs{a_n}=\infty$，则称条件收敛。因为无平方因子数的密度为 $6/\pi^2&gt;0$，由分部求和知 $\sum_{n\le N}\frac{|\mu(n)|}{n}\sim\frac{6}{\pi^2}\log N\to\infty$（更不用说再乘上 $|\Li(x^{1/n})|\sim\log n$），所以 $R(x)$ 并不绝对收敛；它只是<strong>条件收敛</strong>（其收敛性等价于素数定理中的 $\sum_{n\ge1}\frac{\mu(n)}{n}=0$）。实际数值计算通常改用绝对收敛的 Gram 级数：</p>
       <div class="math display" data-tex="R(x)=1+\sum_{k=1}^{\infty}\frac{(\log x)^k}{k\cdot k!\,\zeta(k+1)}."></div>
     </div></details>
     <p>把显式公式 (§3.4) 代入定理 3.3，得到常用的「主项 + 波动」写法：</p>
@@ -295,15 +294,14 @@
     <p>显式公式里零点求和的大小主要由 $\max_\rho\Ree\rho$ 决定，因为 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}$（§3.4 已证）。若 RH 成立，$\Ree\rho=\tfrac12$，粗略计数（用零点计数 $N(T)$）给出 $\sum_\rho\bigl|\Li(x^{\rho})\bigr|\lesssim\sqrt x\,\log x$，于是得到 <strong>von Koch 1901</strong> 的等价命题：</p>
     <div class="math display" data-tex="\mathrm{RH}\iff\pit=\Li(x)+\bigO\!\left(\sqrt{x}\log x\right)."></div>
     <details class="ch1-proof" open><summary>展开完整证明：RH 下 $\sum_\rho\bigl|\Li(x^\rho)\bigr|\lesssim\sqrt x\log x$ 的粗略计数（分部积分 + 比较）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：单点估计.</strong> RH 下 $\rho=\tfrac12+\iu\gamma$。把 $\Li(x^\rho)=\int_0^x\frac{t^{\rho-1}}{\log t}\dd t$ 分部积分（取 $u=\frac1{\log t}$、$\dd v=t^{\rho-1}\dd t$，则 $v=\frac{t^\rho}{\rho}$）：</p>
+      <p><strong>第 1 步：单点估计.</strong> <strong>分部积分公式</strong>指出：$\int u\,\dd v=uv-\int v\,\dd u$。RH 下每个非平凡零点形如 $\rho=\tfrac12+\iu\gamma$；对 $\Li(x^\rho)=\int_0^x\frac{t^{\rho-1}}{\log t}\dd t$（大 $x$ 处的主导渐近），取 $u=\frac1{\log t}$、$\dd v=t^{\rho-1}\dd t$（即 $v=\frac{t^\rho}{\rho}$），由分部积分并结合 §3.4 已证的 $\bigl|x^{\rho}\bigr|=x^{\Ree\rho}=x^{1/2}$，得</p>
       <div class="math display" data-tex="\Li(x^\rho)=\frac{x^\rho}{\rho\log x}+\bigO\!\left(\frac{x^{1/2}}{\bigl|\rho\bigr|(\log x)^2}\right),\qquad \bigl|\Li(x^\rho)\bigr|\lesssim\frac{x^{1/2}}{\bigl|\rho\bigr|\log x}."></div>
-      <p>用到 $\bigl|t^{\rho}\bigr|=t^{1/2}$（§3.4）与 $\bigl|\rho\bigr|\approx\bigl|\gamma\bigr|$。</p>
-      <p><strong>第 2 步：把零点按高度分组.</strong> 用第二章的 Riemann–von Mangoldt 计数</p>
-      <div class="math display" data-tex="N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T),"></div>
-      <p>故高度在 $[T,2T]$ 里的零点个数 $\approx N(2T)-N(T)\approx\frac{T}{2\pi}\log T$（对数函数为主项）。按等比区间 $T=2^j$ 分组，第 $j$ 组对 $\sum\frac{1}{\bigl|\rho\bigr|}$ 的贡献约 $\frac{N(2^{j+1})-N(2^j)}{2^j}\approx\frac{\log 2^j}{2\pi}\approx\frac{j}{2\pi}$。</p>
-      <p><strong>第 3 步：换成积分并夹逼（分部积分）.</strong> 把分组求和写成 Stieltjes 积分 $\sum_\rho\frac{1}{\bigl|\rho\bigr|}\approx\int_1^\infty\frac{\dd N(t)}{t}$，分部积分得 $\int_1^T\frac{N(t)}{t^2}\dd t\approx\int_1^T\frac{\log t}{2\pi t}\dd t=\frac{(\log T)^2}{4\pi}$。取截断 $T\approx x$（超过 $x$ 的零点贡献指数小，<span class="ch1-tag">可跳过</span> 截断估计，跳过不影响主线），得 $\sum_\rho\frac{1}{\bigl|\rho\bigr|}=\bigO(\log^2 x)$；代回第 1 步的 $\frac{\sqrt x}{\log x}$ 因子：</p>
-      <div class="math display" data-tex="\sum_\rho\bigl|\Li(x^\rho)\bigr|\lesssim\frac{\sqrt x}{\log x}\cdot\log^2 x=\sqrt x\,\log x.\qquad\square"></div>
-      <p>这就是 von Koch 里 $\bigO(\sqrt x\log x)$ 的来源：零点全部落在 $\Ree\rho=\tfrac12$ 时，所有「波」的振幅之和被压到 $\sqrt x$ 量级。</p>
+      <p><strong>第 2 步：把零点按高度分组.</strong> <strong>Riemann–von Mangoldt 零点计数公式</strong>（第二章 §2.6）指出：上半平面虚部不超过 $T$ 的零点个数满足</p>
+      <div class="math display" data-tex="N(T)=\bigl|\{\rho:\ 0&lt;\Imm\rho\le T\}\bigr|=\frac{T}{2\pi}\log\frac{T}{2\pi}-\frac{T}{2\pi}+\bigO(\log T)."></div>
+      <p>因此高度在 $[T,2T]$ 里的零点个数 $\approx N(2T)-N(T)\approx\frac{T}{2\pi}\log T$。按等比区间 $T=2^j$ 分组，第 $j$ 组中 $\abs{\rho}\ge 2^j$，对 $\sum\frac{1}{\bigl|\rho\bigr|}$ 的贡献约 $\frac{N(2^{j+1})-N(2^j)}{2^j}\approx\frac{\log 2^j}{2\pi}\approx\frac{j}{2\pi}$。</p>
+      <p><strong>第 3 步：Riemann–Stieltjes 分部积分.</strong> <strong>Riemann–Stieltjes 分部积分公式（Abel 分部求和）</strong>指出：若 $N(t)$ 单调递增且 $g(t)$ 连续可导，则 $\int_1^T g(t)\,\dd N(t)=\bigl[g(t)N(t)\bigr]_1^T-\int_1^T N(t)g'(t)\,\dd t$。这里取 $g(t)=1/t$（$g'(t)=-1/t^2$）与零点计数函数 $N(t)$，满足条件，故 $\sum_{0&lt;\gamma\le T}\frac{1}{\abs{\rho}}\approx\int_1^T\frac{\dd N(t)}{t}=\frac{N(T)}{T}+\int_1^T\frac{N(t)}{t^2}\dd t\approx\int_1^T\frac{\log t}{2\pi t}\dd t=\frac{(\log T)^2}{4\pi}$。取截断 $T\approx x$（超过 $x$ 的零点贡献可控，<span class="ch1-tag">可跳过</span> 截断估计，跳过不影响主线），得 $\sum_{|\gamma|\le T}\frac{1}{\bigl|\rho\bigr|}=\bigO(\log^2 x)$；代回第 1 步的 $\frac{\sqrt x}{\log x}$ 因子：</p>
+      <div class="math display" data-tex="\sum_{|\gamma|\le x}\bigl|\Li(x^\rho)\bigr|\lesssim\frac{\sqrt x}{\log x}\cdot\log^2 x=\sqrt x\,\log x.\qquad\square"></div>
+      <p>这就是 von Koch 里 $\bigO(\sqrt x\log x)$ 的来源：零点全部落在 $\Ree\rho=\tfrac12$ 时，所有「波」的振幅之和被压到 $\sqrt x\log x$ 量级。</p>
     </div></details>
     <p>不假设 RH 时，已知最好的<strong>无条件</strong>误差项来自 Korobov–Vinogradov 零自由区域：</p>
     <div class="math display" data-tex="\pit=\Li(x)+\bigO\!\left(x\exp\left\{-c(\log x)^{3/5}(\log\log x)^{-1/5}\right\}\right)."></div>
@@ -374,11 +372,11 @@ theorem mobiusInversionHolds : MobiusInversionHolds := by
       (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
   ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：为什么 <code>native_decide</code> 能判定 $\sum_{d\mid12}\mu(d)=0$</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步：列出 $12$ 的全部因子（有限枚举）.</strong> $12=2^2\cdot3$，因子是 $1,2,3,4,6,12$（共 $6$ 个，由指数 $b_1\in\{0,1,2\}, b_2\in\{0,1\}$ 组合得到，用乘法原理）。</p>
-      <p><strong>第 2 步：逐个算 $\mu$.</strong> 由定义：$\mu(1)=1$；$\mu(2)=-1,\ \mu(3)=-1$（单素数）；$\mu(4)=0$（因 $2^2\mid4$）；$\mu(6)=(-1)^2=1$（两互异素数）；$\mu(12)=0$（因 $2^2\mid12$）。</p>
-      <p><strong>第 3 步：求和（加法结合律）.</strong></p>
+      <p><strong>第 1 步：列出 $12$ 的全部因子（有限枚举）.</strong> <strong>算术基本定理与乘法原理</strong>指出：正整数 $n=\prod p_i^{a_i}$ 的正因子恰为 $\prod p_i^{b_i}$（$0\le b_i\le a_i$），总数为 $\prod(a_i+1)$。这里 $12=2^2\cdot3^1$，指数 $b_1\in\{0,1,2\}$、$b_2\in\{0,1\}$ 共有 $3\times2=6$ 种组合，恰给出全部正因子 $1,2,3,4,6,12$。</p>
+      <p><strong>第 2 步：逐个算 $\mu$.</strong> 对照 <strong>§3.5 Möbius 函数的定义</strong>：$\mu(1)=1$；$\mu(2)=-1,\ \mu(3)=-1$（单素数）；$\mu(4)=0$（因 $2^2\mid4$）；$\mu(6)=(-1)^2=1$（两互异素数）；$\mu(12)=0$（因 $2^2\mid12$）。</p>
+      <p><strong>第 3 步：求和与可判定性.</strong> 由<strong>整数加法结合律</strong>直接相加得</p>
       <div class="math display" data-tex="1+(-1)+(-1)+0+1+0=0."></div>
-      <p>每一步都是有限步的初等运算，命题是<strong>可判定的</strong>（<code>Decidable</code>），所以 <code>native_decide</code> 把这段代码编译后直接跑出 <code>true</code>，不需要任何证明脚本。$\square$</p>
+      <p><strong>可判定命题（<code>Decidable</code>）求值机制</strong>指出：若命题仅涉及有限集合上的可计算函数与相等判断，则其真值可由算法在有限步内确定。这里 <code>(12 : ℕ).divisors</code> 是有限集且 <code>μ</code> 可计算，满足可判定条件，所以 <code>native_decide</code> 编译求值后直接得到 <code>true</code>。$\square$</p>
     </div></details>
     <div class="ch1-note warn"><p><strong>诚实的边界.</strong> 本章的 Perron 反演、围道移项、Hadamard 乘积的严格形式、以及 von Koch 等价，<strong>都没有</strong>在本项目的 Lean 文件里重新证明：它们依赖复分析，mathlib 里也没有现成的「显式公式」定理。把「引用库定理」说成「我们证明了」是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。§3.5 的 Möbius 反演之所以能完整形式化，正因为它是纯离散、纯有限和的。</p></div>
     <h3 class="ch1-subhead">源码（切换标签）</h3>

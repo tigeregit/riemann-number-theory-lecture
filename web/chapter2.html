@@ -114,24 +114,24 @@
     <div class="math display" data-tex="\Gamma(s)=\int_0^\infty \ee^{-t}\,t^{s-1}\,\dd t."></div>
     <p>先说明它收敛：$t\to0$ 时 $t^{s-1}$ 可积（需要 $\Ree s&gt;0$），$t\to\infty$ 时 $\ee^{-t}$ 压倒任何幂次。这两点都是高数里反常积分的判别法。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$\Gamma(s+1)=s\Gamma(s)$ 与 $\Gamma(1/2)=\sqrt\pi$</summary><div class="ch1-proof-body">
-      <p><strong>(i) 递推 $\Gamma(s+1)=s\Gamma(s)$（分部积分）.</strong> 取 $u=t^{s}$、$\dd v=\ee^{-t}\dd t$，则 $\dd u=s\,t^{s-1}\dd t$、$v=-\ee^{-t}$：</p>
+      <p><strong>(i) 递推 $\Gamma(s+1)=s\Gamma(s)$.</strong> <strong>反常积分的分部积分公式</strong>指出：若 $u,v$ 在 $(0,\infty)$ 上连续可导，且边界极限 $\lim_{t\to0^+}u(t)v(t)$、$\lim_{t\to\infty}u(t)v(t)$ 均存在有限，则 $\int_0^\infty u\,\dd v=\bigl[uv\bigr]_0^\infty-\int_0^\infty v\,\dd u$。这里对 $\Ree s&gt;0$ 取 $u(t)=t^{s}$、$\dd v=\ee^{-t}\dd t$（即 $v(t)=-\ee^{-t}$），于是 $\dd u=s\,t^{s-1}\dd t$。检查边界项：在 $t\to\infty$ 时，由<strong>指数增长压倒幂增长</strong>（对任意 $\sigma\in\R$，$\lim_{t\to\infty}t^{\sigma}\ee^{-t}=0$）知 $\abs{-\ee^{-t}t^{s}}=\ee^{-t}t^{\Ree s}\to0$；在 $t\to0^+$ 时，因 $\Ree s&gt;0$ 知 $\abs{-\ee^{-t}t^{s}}=\ee^{-t}t^{\Ree s}\to0$。边界极限均为 $0$，满足分部积分条件，所以根据分部积分公式得</p>
       <div class="math display" data-tex="\Gamma(s+1)=\int_0^\infty \ee^{-t}t^{s}\dd t=\Bigl[-\ee^{-t}t^{s}\Bigr]_{0}^{\infty}+s\int_0^\infty \ee^{-t}t^{s-1}\dd t=s\,\Gamma(s)."></div>
-      <p>边界项在 $\infty$ 处因指数衰减为 $0$，在 $0$ 处因 $\Ree s&gt;0$ 为 $0$。于是 $\Gamma(n)=(n-1)!$（从 $\Gamma(1)=1$ 反复用递推），这就是阶乘的连续版本。</p>
-      <p><strong>(ii) $\Gamma(1/2)=\sqrt\pi$（高斯积分，概率统计里的正态分布归一化）.</strong> 令 $t=u^2$，$\dd t=2u\,\dd u$：</p>
+      <p>再由<strong>数学归纳法</strong>：$\Gamma(1)=\int_0^\infty\ee^{-t}\dd t=1=0!$，若 $\Gamma(n)=(n-1)!$ 则 $\Gamma(n+1)=n\Gamma(n)=n!$，故对一切正整数 $n$ 有 $\Gamma(n)=(n-1)!$，这就是阶乘的连续版本。</p>
+      <p><strong>(ii) $\Gamma(1/2)=\sqrt\pi$（高斯积分）.</strong> <strong>反常积分换元公式</strong>指出：若 $t=\varphi(u)$ 在 $(0,\infty)$ 上严格递增且连续可导，则 $\int_{\varphi(0)}^{\varphi(\infty)}f(t)\,\dd t=\int_0^\infty f(\varphi(u))\varphi'(u)\,\dd u$。这里取 $t=u^2$（$u&gt;0$），$\dd t=2u\,\dd u$，且被积函数 $\ee^{-u^2}$ 为偶函数，故根据换元公式与偶函数对称性得</p>
       <div class="math display" data-tex="\Gamma\!\left(\tfrac12\right)=\int_0^\infty \ee^{-t}t^{-1/2}\dd t=2\int_0^\infty \ee^{-u^2}\dd u=\int_{-\infty}^{\infty}\ee^{-u^2}\dd u."></div>
-      <p>记 $I=\int_{-\infty}^{\infty}\ee^{-u^2}\dd u$。用二重积分与极坐标（高数）：</p>
+      <p>记 $I=\int_{-\infty}^{\infty}\ee^{-u^2}\dd u&gt;0$。<strong>Fubini 定理（非负函数 Tonelli 定理）</strong>指出：非负可测函数在 $\R^2$ 上的二重积分等于其累次积分；<strong>平面极坐标换元公式</strong>指出：对 $\R^2$ 上的非负可积函数 $g(u,v)$，令 $u=r\cos\theta,\ v=r\sin\theta$（雅可比行列式为 $r$），有 $\iint_{\R^2}g(u,v)\,\dd u\,\dd v=\int_0^{2\pi}\!\!\int_0^\infty g(r\cos\theta,r\sin\theta)\,r\,\dd r\,\dd\theta$。这里 $g(u,v)=\ee^{-(u^2+v^2)}&gt;0$ 满足条件，因此先由 Tonelli 定理将 $I^2$ 写成二重积分，再用极坐标换元得</p>
       <div class="math display" data-tex="I^2=\iint_{\R^2}\ee^{-(u^2+v^2)}\dd u\,\dd v=\int_0^{2\pi}\!\!\int_0^\infty \ee^{-r^2}r\,\dd r\,\dd\theta=2\pi\cdot\frac12=\pi,"></div>
-      <p>其中 $\int_0^\infty \ee^{-r^2}r\,\dd r=\tfrac12$（换元 $w=r^2$）。故 $I=\sqrt\pi$，$\Gamma(1/2)=\sqrt\pi$。$\square$</p>
+      <p>其中内层积分对 $w=r^2$（$\dd w=2r\,\dd r$）再应用一次换元公式得 $\int_0^\infty \ee^{-r^2}r\,\dd r=\frac12\int_0^\infty\ee^{-w}\dd w=\frac12$。因 $I&gt;0$，故 $I=\sqrt\pi$，即 $\Gamma(1/2)=\sqrt\pi$。$\square$</p>
       <p><strong>还要用到的（标「可跳过」）.</strong> $\Gamma$ 可延拓到整个复平面，在 $s=0,-1,-2,\dots$ 有一阶极点、没有零点；还有反射公式 $\Gamma(z)\Gamma(1-z)=\pi/\sin\pi z$ 与倍元公式。这些用来把函数方程改写成课本常见形状（§2.4 末尾），不影响主线推导。</p>
     </div></details>
 
     <h3>关键换元：把 $n^{-s}$ 写成一个积分（完整计算）</h3>
-    <p>对整数 $n\ge1$ 与 $\Ree s&gt;0$，在积分 $\int_0^\infty t^{s/2-1}\ee^{-\pi n^2 t}\dd t$ 里令 $u=\pi n^2t$，即 $t=u/(\pi n^2)$、$\dd t=\dd u/(\pi n^2)$：</p>
+    <p><strong>反常积分换元公式</strong>指出：若 $t=\varphi(u)$ 在 $(0,\infty)$ 上严格递增且连续可导，则 $\int_0^\infty f(t)\,\dd t=\int_0^\infty f(\varphi(u))\varphi'(u)\,\dd u$。对正整数 $n\ge1$ 与 $\Ree s&gt;0$，取 $\varphi(u)=\frac{u}{\pi n^2}$（因 $\pi n^2&gt;0$，严格递增且 $\dd t=\frac{\dd u}{\pi n^2}$），满足换元条件，代入积分 $\int_0^\infty t^{s/2-1}\ee^{-\pi n^2 t}\dd t$ 得</p>
     <div class="math display" data-tex="\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\int_0^\infty \left(\frac{u}{\pi n^2}\right)^{s/2-1}\ee^{-u}\frac{\dd u}{\pi n^2}=(\pi n^2)^{-s/2}\int_0^\infty u^{s/2-1}\ee^{-u}\dd u=\pi^{-s/2}\Gamma\!\left(\frac s2\right)n^{-s}."></div>
     <p>逐项检查：<strong>①</strong> $\left(\frac{u}{\pi n^2}\right)^{s/2-1}=u^{s/2-1}(\pi n^2)^{1-s/2}$；<strong>②</strong> 再乘 $\frac1{\pi n^2}=(\pi n^2)^{-1}$，合起来是 $(\pi n^2)^{-s/2}$；<strong>③</strong> 剩下的积分按定义正是 $\Gamma(s/2)$；<strong>④</strong> $(\pi n^2)^{-s/2}=\pi^{-s/2}n^{-s}$。四步全是幂的运算法则，没有新工具。</p>
 
     <h3>对 $n$ 求和：得到 $\Lambda_0$ 的积分表示</h3>
-    <p>设 $\psi(t)=\sum_{n=1}^{\infty}\ee^{-\pi n^2t}$（$t&gt;0$）。当 $\Ree s&gt;1$ 时，把上式对 $n$ 求和并交换求和与积分（合法性来自绝对收敛 + 一致收敛，<span class="ch1-tag">可跳过</span>；直观是每一项都是正的，且 $\sum_n n^{-\sigma}$ 收敛）：</p>
+    <p>设 $\psi(t)=\sum_{n=1}^{\infty}\ee^{-\pi n^2t}$（$t&gt;0$）。<strong>Fubini–Tonelli 定理（求和与积分换序）</strong> <span class="ch1-tag">可跳过</span> 指出：若 $\sum_{n=1}^{\infty}\int_0^\infty\abs{f_n(t)}\,\dd t&lt;\infty$，则可交换求和与积分 $\sum_{n=1}^{\infty}\int_0^\infty f_n(t)\,\dd t=\int_0^\infty\bigl(\sum_{n=1}^{\infty}f_n(t)\bigr)\,\dd t$。这里当 $\sigma=\Ree s&gt;1$ 时，取 $f_n(t)=t^{s/2-1}\ee^{-\pi n^2 t}$，有 $\sum_{n\ge1}\int_0^\infty\abs{f_n(t)}\,\dd t=\sum_{n\ge1}\int_0^\infty t^{\sigma/2-1}\ee^{-\pi n^2 t}\,\dd t=\pi^{-\sigma/2}\Gamma(\sigma/2)\sum_{n\ge1}n^{-\sigma}&lt;\infty$，满足换序条件；因此将上式对 $n$ 求和并换序，得</p>
     <div class="math display" data-tex="\sum_{n\ge1}\int_0^\infty t^{s/2-1}\ee^{-\pi n^2t}\dd t=\int_0^\infty t^{s/2-1}\psi(t)\dd t=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)."></div>
     <p>把左边这个组合<strong>定义</strong>为</p>
     <div class="math display" data-tex="\boxed{\;\Lambda_0(s):=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\int_0^\infty t^{s/2-1}\psi(t)\dd t\;}\qquad(\Ree s&gt;1)."></div>
@@ -156,11 +156,11 @@
     <p>对一切 $t&gt;0$，</p>
     <div class="math display" data-tex="\boxed{\;\theta(t)=t^{-1/2}\,\theta(1/t)\;}."></div>
     <details class="ch1-proof" open><summary>展开证明（结构 + 可跳过的 Poisson 求和）</summary><div class="ch1-proof-body">
-      <p><strong>来源：Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span>. 设 $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\dd x$，则 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。它在高数里的类比是<strong>傅里叶级数</strong>：一个周期函数展开成 $\sum c_m\ee^{2\pi\iu mx}$，把周期趋于无穷就得到「整数点上的采样之和 = 频谱之和」。这里不作严格证明，只用它一次。</p>
-      <p><strong>第 1 步：算高斯函数的傅里叶变换.</strong> 取 $f(x)=\ee^{-\pi t x^2}$。配方（高数）：</p>
-      <div class="math display" data-tex="\int_{\R}\ee^{-\pi t x^2-2\pi\iu x\xi}\dd x=\ee^{-\pi\xi^2/t}\int_{\R}\ee^{-\pi t\left(x+\iu\xi/t\right)^2}\dd x=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
-      <p>最后一步用了 $\int_{\R}\ee^{-\pi t y^2}\dd y=t^{-1/2}$（正是 §2.2 的高斯积分）。特别地 $t=1$ 时 $\hat f=f$：<strong>高斯函数是傅里叶变换的不动点</strong>——这是整件事的核心。</p>
-      <p><strong>第 2 步：代入 Poisson 求和.</strong> 左边 $\sum_{n\in\Z}f(n)=\theta(t)$；右边 $\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$。故 $\theta(t)=t^{-1/2}\theta(1/t)$。$\square$</p>
+      <p><strong>引理所用的核心定理：Poisson 求和公式</strong> <span class="ch1-tag">可跳过</span> 指出：若 $f:\R\to\C$ 属于 Schwartz 空间（光滑且各阶导数比任何多项式衰减更快），定义其傅里叶变换 $\hat f(\xi)=\int_{\R}f(x)\ee^{-2\pi\iu x\xi}\,\dd x$，则有 $\sum_{n\in\Z}f(n)=\sum_{m\in\Z}\hat f(m)$。它在高数里的类比是<strong>傅里叶级数</strong>：把周期趋于无穷就得到「整数点上的采样之和 = 频谱之和」。</p>
+      <p><strong>第 1 步：算高斯函数的傅里叶变换.</strong> 对固定 $t&gt;0$，取 $f(x)=\ee^{-\pi t x^2}$。因高斯函数光滑且随 $|x|\to\infty$ 超指数衰减，它属于 Schwartz 空间，满足 Poisson 求和公式的条件。先对指数配方：$-\pi t x^2-2\pi\iu x\xi=-\pi t(x+\iu\xi/t)^2-\pi\xi^2/t$。<strong>柯西积分定理（围道平移）</strong>指出：若 $g(z)$ 是整函数且在水平带状区域两端 $|\Ree z|\to\infty$ 时一致趋于 $0$，则沿直线 $\Imm z=c$ 与沿实轴的积分相等。这里 $g(z)=\ee^{-\pi t z^2}$ 是整函数，在带状区域 $0\le\Imm z\le|\xi|/t$ 内当 $|\Ree z|\to\infty$ 时以 $\ee^{-\pi t(\Ree z)^2}$ 一致趋于 $0$，满足条件；故可将 $z=x+\iu\xi/t$ 的积分平移回实轴。再由 <strong>§2.2 高斯积分公式</strong>（换元 $u=\sqrt{\pi t}\,y$ 得 $\int_{\R}\ee^{-\pi t y^2}\,\dd y=(\pi t)^{-1/2}\int_{\R}\ee^{-u^2}\,\dd u=t^{-1/2}$），得到</p>
+      <div class="math display" data-tex="\hat f(\xi)=\int_{\R}\ee^{-\pi t x^2-2\pi\iu x\xi}\dd x=\ee^{-\pi\xi^2/t}\int_{\R}\ee^{-\pi t\left(x+\iu\xi/t\right)^2}\dd x=t^{-1/2}\ee^{-\pi\xi^2/t}."></div>
+      <p>特别地 $t=1$ 时 $\hat f=f$：<strong>高斯函数是傅里叶变换的不动点</strong>——这是整件事的核心。</p>
+      <p><strong>第 2 步：代入 Poisson 求和公式.</strong> 因为 $f$ 已验证满足 Poisson 求和公式的条件，将 $f(n)=\ee^{-\pi t n^2}$ 与 $\hat f(m)=t^{-1/2}\ee^{-\pi m^2/t}$ 代入，左边为 $\sum_{n\in\Z}\ee^{-\pi t n^2}=\theta(t)$，右边为 $\sum_{m\in\Z}t^{-1/2}\ee^{-\pi m^2/t}=t^{-1/2}\theta(1/t)$，所以根据 Poisson 求和公式立即得到 $\theta(t)=t^{-1/2}\theta(1/t)$。$\square$</p>
       <p><strong>不依赖 Poisson 的验证.</strong> 下面实验 B 直接数值计算两边，可以拖到任意 $t$ 看它们是否相等；这条恒等式本身就是一个可以「看见」的事实，即使暂时不接受它的证明，也不影响后面使用。</p>
     </div></details>
 
@@ -168,7 +168,7 @@
     <p>由 $\psi=(\theta-1)/2$ 与 $\theta(1/t)=1+2\psi(1/t)$：</p>
     <div class="math display" data-tex="\psi(t)=\frac{\theta(t)-1}{2}=\frac{t^{-1/2}\theta(1/t)-1}{2}=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}."></div>
     <details class="ch1-proof"><summary>展开逐项代数</summary><div class="ch1-proof-body">
-      <p>$t^{-1/2}\theta(1/t)=t^{-1/2}\bigl(1+2\psi(1/t)\bigr)=t^{-1/2}+2t^{-1/2}\psi(1/t)$。减去 $1$、除以 $2$：$t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$。证毕。</p>
+      <p><strong>引理 2.1（Jacobi 变换公式）</strong>指出：对一切 $t&gt;0$ 有 $\theta(t)=t^{-1/2}\theta(1/t)$；同时由定义 $\theta(u)=1+2\psi(u)$。这里 $t&gt;0$（故 $1/t&gt;0$）满足条件，将 $\theta(1/t)=1+2\psi(1/t)$ 代入并应用<strong>乘法分配律</strong>，得 $t^{-1/2}\theta(1/t)=t^{-1/2}\bigl(1+2\psi(1/t)\bigr)=t^{-1/2}+2t^{-1/2}\psi(1/t)$。两边减去 $1$ 再除以 $2$，即得 $\psi(t)=\frac{\theta(t)-1}{2}=t^{-1/2}\psi(1/t)+\frac{t^{-1/2}-1}{2}$。$\square$</p>
       <p>这项 $\frac12(t^{-1/2}-1)$ 看起来不起眼，但 §2.4 里 $\frac{1}{s(s-1)}$ 这个<strong>极点结构</strong>完全由它产生。</p>
     </div></details>
   </div>
@@ -190,9 +190,10 @@
 
     <h3>第 1 步：含 $\psi(1/t)$ 的那一项（换元 $u=1/t$，完整指数计算）</h3>
     <details class="ch1-proof" open><summary>展开完整证明（每一步的指数都写出来）</summary><div class="ch1-proof-body">
-      <p>令 $u=1/t$，则 $t=u^{-1}$、$\dd t=-u^{-2}\dd u$；当 $t:0\to1$ 时 $u:\infty\to1$。被积函数里</p>
+      <p>· <strong>反常积分换元公式</strong>指出：若 $t=\varphi(u)$ 在区间上单调且连续可导，则 $\int_{\varphi(a)}^{\varphi(b)}f(t)\,\dd t=\int_a^b f(\varphi(u))\varphi'(u)\,\dd u$；再由<strong>定积分上下限互换法则</strong> $\int_\infty^1 g(u)\,\dd u=-\int_1^\infty g(u)\,\dd u$。这里令 $u=1/t$，即 $t=\varphi(u)=u^{-1}$ 在 $(1,\infty)$ 上严格递减且连续可导，$\dd t=\varphi'(u)\,\dd u=-u^{-2}\dd u$；当 $t:0^+\to1$ 时 $u:\infty\to1$。</p>
+      <p>· <strong>复指数幂的运算法则</strong>指出：对正实数 $u&gt;0$ 与任意复数 $\alpha,\beta$，有 $u^\alpha\cdot u^\beta=u^{\alpha+\beta}$ 且 $(u^{-1})^\alpha=u^{-\alpha}$。对被积函数中的幂次应用该法则，得</p>
       <div class="math display" data-tex="t^{s/2-1}\cdot t^{-1/2}=t^{s/2-3/2}=\left(u^{-1}\right)^{s/2-3/2}=u^{(3-s)/2}."></div>
-      <p>再乘上 $\dd t=-u^{-2}\dd u$，并注意积分限翻转吃掉负号：</p>
+      <p>再乘上 $\dd t=-u^{-2}\dd u$，根据换元公式与上下限互换法则（负号与积分限翻转抵消），得</p>
       <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\psi(1/t)\dd t=\int_1^\infty u^{(3-s)/2}\,u^{-2}\,\psi(u)\dd u=\int_1^\infty u^{(3-s)/2-2}\psi(u)\dd u."></div>
       <p>而 $\frac{3-s}{2}-2=\frac{3-s-4}{2}=\frac{-1-s}{2}=\frac{1-s}{2}-1$，所以</p>
       <div class="math display" data-tex="=\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u."></div>
@@ -203,9 +204,9 @@
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
       <p>剩下的是</p>
       <div class="math display" data-tex="\frac12\int_0^1\left(t^{s/2-3/2}-t^{s/2-1}\right)\dd t."></div>
-      <p>用 $\int_0^1 t^{a-1}\dd t=\frac1a$（$\Ree a&gt;0$）：</p>
+      <p><strong>幂函数反常积分公式</strong>指出：当复数 $a$ 满足 $\Ree a&gt;0$ 时，原函数 $\frac{t^a}{a}$ 在 $t\to0^+$ 时趋于 $0$（因 $\abs{t^a}=t^{\Ree a}\to0$），故 $\int_0^1 t^{a-1}\dd t=\bigl[\frac{t^a}{a}\bigr]_0^1=\frac1a$。这里假设 $\Ree s&gt;1$，则两项对应的指数分别满足 $\Ree(\frac{s-1}{2})&gt;0$ 与 $\Ree(\frac s2)&gt;\frac12&gt;0$，均满足公式条件；由<strong>积分的线性性</strong>拆开并分别套用公式，得</p>
       <div class="math display" data-tex="\int_0^1 t^{s/2-3/2}\dd t=\frac{1}{s/2-1/2}=\frac{2}{s-1},\qquad \int_0^1 t^{s/2-1}\dd t=\frac{1}{s/2}=\frac{2}{s}."></div>
-      <p>于是</p>
+      <p>于是通分整理得</p>
       <div class="math display" data-tex="\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac{1}{s}=\frac{s-(s-1)}{s(s-1)}=\frac{1}{s(s-1)}."></div>
       <p>注意这里要求 $\Ree s&gt;1$ 才能让 $t^{s/2-3/2}$ 在 $0$ 处可积；但<strong>结果 $\frac{1}{s(s-1)}$ 本身对所有 $s\ne0,1$ 都有意义</strong>——这正是「延拓」发生的地方。$\square$</p>
     </div></details>
@@ -214,7 +215,7 @@
     <p>把两段放回一起：</p>
     <div class="math display" data-tex="\boxed{\;\Lambda_0(s)=\frac{1}{s(s-1)}+\int_1^\infty\left(t^{s/2-1}+t^{\frac{1-s}{2}-1}\right)\psi(t)\,\dd t\;}."></div>
     <details class="ch1-proof"><summary>展开合并的逐项检查</summary><div class="ch1-proof-body">
-      <p>原式 $=\underbrace{\int_1^\infty u^{\frac{1-s}{2}-1}\psi(u)\dd u}_{\text{第 1 步}}+\underbrace{\frac{1}{s(s-1)}}_{\text{第 2 步}}+\underbrace{\int_1^\infty t^{s/2-1}\psi(t)\dd t}_{\text{原来的第二段}}$。把两个积分合并（哑变量改名不影响值），得到盒中公式。</p>
+      <p><strong>定积分的哑变量无关性与线性性</strong>指出：积分值不依赖积分变量的名称，且两个收敛积分之和等于被积函数之和的积分。把第 1 步中的哑变量 $u$ 改记为 $t$，与原来的第二段积分 $\int_1^\infty t^{s/2-1}\psi(t)\dd t$ 合并，再加上第 2 步的 $\frac{1}{s(s-1)}$，即得原式 $=\underbrace{\int_1^\infty t^{\frac{1-s}{2}-1}\psi(t)\dd t}_{\text{第 1 步}}+\underbrace{\frac{1}{s(s-1)}}_{\text{第 2 步}}+\underbrace{\int_1^\infty t^{s/2-1}\psi(t)\dd t}_{\text{原来的第二段}}$，合并为盒中公式。$\square$</p>
     </div></details>
 
     <h3>定理 2.3（Riemann 1859：解析延拓与函数方程）</h3>
@@ -222,11 +223,12 @@
     <p><strong>(ii)</strong> 盒中公式右端在 $s\leftrightarrow1-s$ 下不变，所以</p>
     <div class="math display" data-tex="\Lambda_0(s)=\Lambda_0(1-s),\qquad \pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\pi^{-\frac{1-s}{2}}\Gamma\!\left(\frac{1-s}{2}\right)\zeta(1-s)."></div>
     <details class="ch1-proof" open><summary>展开 (ii) 的完整证明（对称性逐项验证）</summary><div class="ch1-proof-body">
-      <p>把盒中公式里的 $s$ 换成 $1-s$：</p>
+      <p><strong>解析延拓的唯一性原理（恒等定理）</strong>指出：若两个在连通开集 $D\subseteq\C$ 上亚纯的函数在非空开子集（此处为 $\Ree s&gt;1$）上相等，则它们在整个 $D$ 上恒等。盒中公式右端在 $\C\setminus\{0,1\}$ 上解析，且在 $\Ree s&gt;1$ 上等于 $\Lambda_0(s)$，因此给出 $\Lambda_0(s)$ 在 $\C\setminus\{0,1\}$ 上的唯一解析延拓。</p>
+      <p>现将盒中公式右端的 $s$ 替换为 $1-s$。对有理项，利用 $1-(1-s)=s$ 与乘法交换律得</p>
       <div class="math display" data-tex="\frac{1}{(1-s)((1-s)-1)}=\frac{1}{(1-s)(-s)}=\frac{1}{s(s-1)}."></div>
-      <p>积分里的两项交换位置：</p>
-      <div class="math display" data-tex="t^{\frac{1-s}{2}-1}+t^{\frac{1-(1-s)}{2}-1}=t^{\frac{1-s}{2}-1}+t^{s/2-1},"></div>
-      <p>与原来完全相同（加法交换律）。$\psi(t)$ 与积分限都没变。故 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
+      <p>对积分里的被积函数，利用 $1-(1-s)=s$ 与<strong>加法交换律</strong>（$A+B=B+A$），两项仅交换位置：</p>
+      <div class="math display" data-tex="t^{\frac{1-s}{2}-1}+t^{\frac{1-(1-s)}{2}-1}=t^{\frac{1-s}{2}-1}+t^{s/2-1}=t^{s/2-1}+t^{\frac{1-s}{2}-1}."></div>
+      <p>$\psi(t)$ 与积分限 $[1,\infty)$ 均未改变，故对一切 $s\in\C\setminus\{0,1\}$ 有 $\Lambda_0(1-s)=\Lambda_0(s)$。$\square$</p>
       <p><strong>为什么 (i) 里的极点只在 $s=1$.</strong> $\Lambda_0(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$。显式公式里 $\Lambda_0$ 的奇点只有 $\frac{1}{s(s-1)}$ 带来的 $s=0,1$。但 $\Gamma(s/2)$ 在 $s=0$ 已有极点，会把 $s=0$ 那个「抵消」掉（$\zeta(0)=-1/2\ne\infty$）；真正留给 $\zeta$ 的只有 $s=1$。这个「谁抵消谁」的论证在 §2.5 用 $\xi$ 写得最干净。</p>
     </div></details>
     <div class="ch1-note"><p><strong>课本常见形状</strong> <span class="ch1-tag">可跳过</span>. 用 $\Gamma$ 的反射公式与倍元公式，(ii) 可改写成 $\zeta(s)=2^{s}\pi^{s-1}\sin\!\left(\frac{\pi s}{2}\right)\Gamma(1-s)\zeta(1-s)$，或等价地</p>
@@ -257,27 +259,28 @@
     <h3>定理 2.4（$\xi$ 的性质，完整证明）</h3>
     <p>(i) $\xi$ 是整函数（处处有定义、可导）；(ii) $\xi(s)=\xi(1-s)$；(iii) $\xi$ 的零点恰好是 $\zeta$ 的非平凡零点。</p>
     <details class="ch1-proof" open><summary>展开完整证明</summary><div class="ch1-proof-body">
-      <p><strong>(i) 整函数.</strong> 上式右端只剩「常数 + $\int_1^\infty(\cdots)\psi(t)\dd t$」。积分上限 $\infty$ 处 $\psi(t)$ 指数衰减，被积函数中的 $t^{s/2-1}$ 虽随 $s$ 变化，但对<strong>任意固定</strong>的 $s$ 都只是 $t$ 的一个幂，指数衰减仍然压得住；积分下限是 $1$ 不是 $0$，所以没有 $t\to0$ 的麻烦。因此该积分对所有 $s\in\C$ 收敛，且可对 $s$ 求导（在紧集上一致收敛，<span class="ch1-tag">可跳过</span>）。故 $\xi$ 处处解析。<span class="ch1-tag">可跳过</span> 的严格化：把 $t^{s/2-1}$ 写成 $\ee^{(s/2-1)\log t}$，用 $\bigabs{\ee^{(s/2-1)\log t}}=t^{\Ree s/2-1}$ 控制，再用支配收敛；思路与高数里「含参变量积分求导」完全一样。</p>
-      <p><strong>(ii) 对称性.</strong> 由定理 2.3 的 $\Lambda_0(s)=\Lambda_0(1-s)$，以及 $s(s-1)=(1-s)((1-s)-1)$（展开：$s^2-s$ 与 $(1-s)(-s)=s^2-s$，相等）：</p>
+      <p><strong>(i) 整函数.</strong> 上式右端为 $\frac12+\frac12 s(s-1)\int_1^\infty\bigl(t^{s/2-1}+t^{\frac{1-s}{2}-1}\bigr)\psi(t)\,\dd t$。<strong>含参变量积分的解析性定理（控制收敛 + Morera / Weierstrass 定理）</strong> <span class="ch1-tag">可跳过</span> 指出：若 $F(s,t)$ 对每个 $t\in[1,\infty)$ 关于 $s\in\C$ 全纯，且在任意紧集 $|s|\le R$ 上存在与 $s$ 无关的可积控制函数 $g(t)$ 使 $\abs{F(s,t)}\le g(t)$，则 $I(s)=\int_1^\infty F(s,t)\,\dd t$ 是整个复平面上的整函数。这里对任意紧集 $|s|\le R$，因 $t\ge1$ 有 $\abs{t^{s/2-1}}=t^{\Ree s/2-1}\le t^{R/2-1}$、$\abs{t^{(1-s)/2-1}}\le t^{(1+R)/2-1}$，而 $\psi(t)=\sum_{n\ge1}\ee^{-\pi n^2t}\le\sum_{n\ge1}\ee^{-\pi nt}=\frac{\ee^{-\pi t}}{1-\ee^{-\pi t}}\le 2\ee^{-\pi t}$（$t\ge1$），故被积函数模长被 $g(t)=2\bigl(t^{R/2-1}+t^{(1+R)/2-1}\bigr)\ee^{-\pi t}$ 控制，且 $\int_1^\infty g(t)\,\dd t&lt;\infty$。满足定理条件，所以积分是整函数，再乘多项式 $\frac12 s(s-1)$ 加常数 $\frac12$ 仍为整函数。$\square$</p>
+      <p><strong>(ii) 对称性.</strong> <strong>定理 2.3 (ii)</strong> 指出：对一切 $s\in\C\setminus\{0,1\}$ 有 $\Lambda_0(1-s)=\Lambda_0(s)$。又对多项式因子直接展开得 $(1-s)((1-s)-1)=(1-s)(-s)=s^2-s=s(s-1)$。两者相乘（并在 $s=0,1$ 处由连续性补齐），即得</p>
       <div class="math display" data-tex="\xi(1-s)=\tfrac12(1-s)(-s)\Lambda_0(1-s)=\tfrac12 s(s-1)\Lambda_0(s)=\xi(s).\qquad\square"></div>
-      <p><strong>(iii) 零点.</strong> 把 $\xi=\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 逐因子看：
-      <br>· $s=0$ 与 $s=1$：因子 $s(s-1)$ 在这里为 $0$，但 $\Lambda_0$ 在这两点有极点，两者相乘得 $\tfrac12\ne0$（见上面归一化），所以不是零点；
-      <br>· $\Gamma(s/2)$ 在 $s=0,-2,-4,\dots$ 有极点、<strong>没有零点</strong>，所以不会制造 $\xi$ 的零点；
-      <br>· $\pi^{-s/2}$ 永远非零；
-      <br>· 于是 $\xi(s)=0$ 当且仅当 $\zeta(s)=0$ 且 $s$ 不是 $\Gamma$ 的极点、也不是 $0,1$。而 $\zeta(-2),\zeta(-4),\dots=0$ 恰好被 $\Gamma$ 的极点抵消（这叫<strong>平凡零点</strong>），剩下的零点就是<strong>非平凡零点</strong> $\rho$。$\square$</p>
+      <p><strong>(iii) 零点.</strong> 将 $\xi(s)=\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 逐因子核查。<strong>$\Gamma$ 函数与指数函数的零点/极点性质</strong>指出：$\exp(z)$ 在 $\C$ 上恒不为零；$\Gamma(z)$ 在 $\C$ 上恒不为零，且仅在非正整数 $z=0,-1,-2,\dots$ 处有一阶极点。对照当前各因子：
+      <br>· $s=0$ 与 $s=1$：由上面归一化式直接得 $\xi(0)=\xi(1)=\tfrac12\ne0$，故这两点不是 $\xi$ 的零点；
+      <br>· $\pi^{-s/2}=\exp(-\frac s2\log\pi)$ 满足指数函数非零性，恒不为零；
+      <br>· $\Gamma(s/2)$ 满足 $\Gamma$ 无零点性质，不会给 $\xi$ 制造新零点，且仅在 $s=0,-2,-4,\dots$ 处有一阶极点；
+      <br>· 在负偶数 $s=-2n$（$n\ge1$）处，$\Gamma(s/2)$ 有一阶极点而 $\zeta(-2n)=0$ 是一阶零点，乘积 $\Gamma(s/2)\zeta(s)$ 有限且非零（这由 $\Lambda_0(-2n)=\Lambda_0(1+2n)=\pi^{-(2n+1)/2}\Gamma(n+\frac12)\zeta(2n+1)&gt;0$ 直接看出），故平凡零点全被抵消；
+      <br>· 对其余所有 $s\in\C\setminus\{0,1,-2,-4,\dots\}$，因子 $\frac12 s(s-1)\pi^{-s/2}\Gamma(s/2)$ 均有限且非零，所以 $\xi(s)=0\iff\zeta(s)=0$，即 $\xi$ 的零点恰好是 $\zeta$ 的非平凡零点 $\rho$。$\square$</p>
     </div></details>
 
     <h3>定理 2.5（零点的位置与对称性，完整论证）</h3>
     <p>设 $\zeta(\rho)=0$ 且 $\rho$ 不是平凡零点。则：</p>
     <p><strong>(i) $0&lt;\Ree\rho&lt;1$（临界带）。</strong> 分三块：
-    <br>· $\Ree s&gt;1$：由第一章的欧拉乘积，每个因子 $(1-p^{-s})^{-1}\ne0$ 且乘积绝对收敛，故 $\zeta(s)\ne0$；
-    <br>· $\Ree s&lt;0$：由函数方程 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$，此时 $\Ree(1-s)&gt;1$ 故 $\zeta(1-s)\ne0$，$\Gamma$ 无零点，所以零点只能来自 $\sin(\pi s/2)=0$，即 $s=-2,-4,\dots$（平凡零点）；
-    <br>· $\Ree s=1$ 与 $\Ree s=0$：前者是 Hadamard / de la Vallée Poussin 1896 的深定理（第四章给完整证明），后者由 $\xi(s)=\xi(1-s)$ 从前者的结论推出。<span class="ch1-tag">可跳过</span>（这一步是本讲义中唯一一个「本章证不了、留到第四章」的环节，我们如实标出）。</p>
+    <br>· $\Ree s&gt;1$：<strong>第一章定理 1.6（欧拉乘积）与绝对收敛无穷乘积非零性</strong>指出：若 $\sum_p\abs{a_p}&lt;\infty$ 且每个因子 $1+a_p\ne0$，则无穷乘积 $\prod_p(1+a_p)\ne0$。这里对 $\Ree s&gt;1$，每个因子 $(1-p^{-s})^{-1}\ne0$ 且欧拉乘积绝对收敛，故 $\zeta(s)\ne0$；
+    <br>· $\Ree s&lt;0$：<strong>函数方程的三角形式</strong>指出 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$。当 $\Ree s&lt;0$ 时 $\Ree(1-s)&gt;1$，由前一条知 $\zeta(1-s)\ne0$；又 $2^s,\ \pi^{s-1}$ 恒非零，$\Gamma(1-s)$ 在右半平面解析且无零点，因此 $\zeta(s)=0$ 当且仅当 $\sin(\pi s/2)=0$，即 $s=-2,-4,\dots$（平凡零点）；
+    <br>· $\Ree s=1$ 与 $\Ree s=0$：<strong>Hadamard–de la Vallée Poussin 定理（1896，第四章给出完整证明）</strong>指出 $\zeta(1+\iu t)\ne0$（对一切 $t\in\R$），故 $\Ree s=1$ 上无零点；再由<strong>定理 2.4 (ii)</strong>（$\xi(s)=\xi(1-s)$），若 $\Ree\rho=0$ 则 $\Ree(1-\rho)=1$ 也应是 $\xi$（从而 $\zeta$）的零点，矛盾，故 $\Ree s=0$ 上亦无零点。<span class="ch1-tag">可跳过</span>（这一步是本讲义中唯一一个「本章证不了、留到第四章」的环节，我们如实标出）。</p>
     <p><strong>(ii) 零点成四元组：</strong> $\rho,\ 1-\rho,\ \bar\rho,\ 1-\bar\rho$。</p>
     <details class="ch1-proof" open><summary>展开完整证明（只用共轭与对称性）</summary><div class="ch1-proof-body">
-      <p>由 $\xi(s)=\xi(1-s)$：$\xi(\rho)=0\Rightarrow\xi(1-\rho)=0$，即 $1-\rho$ 也是零点。</p>
-      <p>又因为 $\zeta$ 的级数系数 $n^{-s}$ 是实数，$\overline{\zeta(s)}=\zeta(\bar s)$（逐项取共轭：$\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$）。故 $\zeta(\bar\rho)=\overline{\zeta(\rho)}=0$，即 $\bar\rho$ 也是零点。</p>
-      <p>再对 $\bar\rho$ 用一次 $\xi(s)=\xi(1-s)$，得 $1-\bar\rho$ 也是零点。四点可能重合：若 $\Ree\rho=\tfrac12$，则 $\rho=1-\bar\rho$、$\bar\rho=1-\rho$，四元组退化成一对共轭点。<strong>黎曼猜想说的就是：永远退化。</strong> $\square$</p>
+      <p>· <strong>定理 2.4 (ii) 与 (iii)</strong> 指出：$\xi(s)=\xi(1-s)$，且 $\xi$ 的零点恰为 $\zeta$ 的非平凡零点。因为 $\rho$ 是非平凡零点，故 $\xi(\rho)=0$，由对称性立即得 $\xi(1-\rho)=\xi(\rho)=0$，所以 $1-\rho$ 也是非平凡零点。</p>
+      <p>· <strong>Schwarz 反射原理（与解析延拓唯一性）</strong>指出：若函数 $f(s)$ 在关于实轴对称的区域上亚纯，且在某非空开子集上满足 $\overline{f(s)}=f(\bar s)$，则该等式在整个区域上成立。这里在 $\Ree s&gt;1$ 上，由复共轭的连续性与 $\overline{n^{-s}}=\overline{\ee^{-s\log n}}=\ee^{-\bar s\log n}=n^{-\bar s}$ 逐项取共轭，得 $\overline{\zeta(s)}=\sum_{n\ge1}\overline{n^{-s}}=\sum_{n\ge1}n^{-\bar s}=\zeta(\bar s)$；根据解析延拓唯一性，对一切 $s\in\C\setminus\{1\}$ 均有 $\zeta(\bar s)=\overline{\zeta(s)}$。代入 $s=\rho$，得 $\zeta(\bar\rho)=\overline{\zeta(\rho)}=0$，且 $\Ree\bar\rho=\Ree\rho\in(0,1)$，故 $\bar\rho$ 也是非平凡零点。</p>
+      <p>· 再对非平凡零点 $\bar\rho$ 应用一次<strong>定理 2.4 (ii)</strong>，得 $\xi(1-\bar\rho)=\xi(\bar\rho)=0$，故 $1-\bar\rho$ 也是非平凡零点。四点可能重合：若 $\Ree\rho=\tfrac12$，则 $\rho=1-\bar\rho$、$\bar\rho=1-\rho$，四元组退化成一对共轭点。<strong>黎曼猜想说的就是：永远退化。</strong> $\square$</p>
     </div></details>
     <div class="ch1-note"><p><strong>黎曼猜想（教科书形式）.</strong> 所有非平凡零点都满足 $\Ree\rho=\tfrac12$（<em>临界线</em>）。<br><strong>黎曼的原始记号.</strong> 他令 $s=\tfrac12+\iu t$，定义 $\Xi(t)=\xi(\tfrac12+\iu t)$。由 $\xi(s)=\xi(1-s)$ 知 $\Xi(t)=\Xi(-t)$ 是偶函数，且是 $t^2$ 的整函数。他写道 $\Xi(t)$ 的全部零点「很可能都是实数 $t$」——用现代语言，这恰恰就是 $\Ree\rho=\tfrac12$。</p></div>
   </div>

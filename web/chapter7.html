@@ -132,28 +132,27 @@
   </div>
   <div class="ch1-prose">
     <details class="ch1-proof" open><summary>展开完整证明：为什么 $p&gt;n$（把「显然」逐步拆开）</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（候选）.</strong> 令 $m=n!+1$，$p=\operatorname{minFac}(m)$。<code>minFac</code> 的定义是「$m$ 的大于等于 $2$ 的最小因子」，由 <code>Nat.minFac_dvd</code> 立刻有 $p\mid m$。这一步只用到阶乘与整除的定义。</p>
+      <p><strong>第 1 步（候选与整除）.</strong> 令 $m=n!+1$，$p=\operatorname{minFac}(m)$。<strong>库定理 <code>Nat.minFac_dvd</code></strong> 指出：对任意自然数 $k$，有 $\operatorname{minFac}(k)\mid k$。这里取 $k=m=n!+1$，无额外条件限制，所以根据 <code>Nat.minFac_dvd</code> 直接得到 $p\mid m$。</p>
       <div class="math display" data-tex="m=n!+1,\qquad p=\operatorname{minFac}(m)\ \Longrightarrow\ p\mid m."></div>
-      <p><strong>第 2 步（$p$ 真是素数）.</strong> $n!\ge1$（对 $n\ge0$ 用归纳：$0!=1$，$(n+1)!=(n+1)\,n!\ge n!\ge1$），所以 $m=n!+1\ge2$，即 $m\ne1$。库定理 <code>Nat.minFac_prime</code> 说：若 $m\ne1$，则 $\operatorname{minFac}(m)$ 是素数。这正是把「最小因子必为素数」这句常识变成可查引用。</p>
+      <p><strong>第 2 步（$p$ 真是素数）.</strong> 先用<strong>数学归纳法</strong>证 $n!\ge1$（即 <code>Nat.factorial_pos</code>）：若命题对 $n=0$ 成立，且由 $n$ 成立可推 $n+1$ 成立，则对一切 $n\in\N$ 成立。基例 $0!=1\ge1$；归纳步设 $n!\ge1$，因 $n+1\ge1$，由不等式乘法保序得 $(n+1)!=(n+1)\cdot n!\ge1\cdot1=1$，故对一切 $n\in\N$ 有 $n!\ge1$，进而 $m=n!+1\ge2$，即 $m\ne1$。<strong>库定理 <code>Nat.minFac_prime</code></strong> 指出：若自然数 $k\ne1$，则 $\operatorname{minFac}(k)$ 是素数。这里 $m=n!+1$ 满足条件 $m\ne1$，所以根据 <code>Nat.minFac_prime</code>，得到 $p$ 是素数（同时 <code>Nat.minFac_pos</code> 指出对任意 $k$ 有 $0&lt;\operatorname{minFac}(k)$，故 $0&lt;p$）。</p>
       <div class="math display" data-tex="n!\ge 1\ \Longrightarrow\ m=n!+1\ge 2\ \Longrightarrow\ m\ne 1\ \Longrightarrow\ p\ \text{是素数}."></div>
-      <p>其中 $n!\ge1$ 的归纳：$0!=1$；设 $n!\ge1$，则 $(n+1)!=(n+1)\cdot n!\ge 1\cdot 1=1$。用的是<strong>归纳法</strong>与 $n+1\ge1$。</p>
-      <p><strong>第 3 步（反设）.</strong> 要证 $n\le p$。用反证法（<code>by_contra</code>）：假设 $\neg(n\le p)$，在自然数上这等价于 $p+1\le n$，于是 $p\le n$；<code>omega</code> 把这句线性算术算掉。</p>
+      <p><strong>第 3 步（反设与线性序）.</strong> 要证 $n\le p$。<strong>反证法（<code>by_contra</code>）</strong>指出：若假设 $\neg(n\le p)$ 推出矛盾 $\mathrm{False}$，则 $n\le p$ 成立；<strong>自然数全序的否定法则</strong>指出：$\neg(a\le b)\iff b+1\le a$（从而 $b\le a$）。这里假设 $\neg(n\le p)$，根据全序法则（由 <code>omega</code> 自动验证）得到 $p+1\le n$，于是 $p\le n$。</p>
       <div class="math display" data-tex="\neg(n\le p)\ \Longleftrightarrow\ p+1\le n\ \Longrightarrow\ p\le n."></div>
-      <p><strong>第 4 步（$p\mid n!$）.</strong> 因为 $p\le n$ 且 $0&lt;p$，而 $n!=1\cdot2\cdots n$ 里含有因子 $p$，所以 $p\mid n!$。库定理 <code>Nat.dvd_factorial hpos hpn</code> 把这句话打包了。逐步看：$n!=p\cdot\bigl(1\cdot2\cdots(p-1)\cdot(p+1)\cdots n\bigr)$，用的是<strong>乘法结合律与交换律</strong>。</p>
+      <p><strong>第 4 步（$p\mid n!$）.</strong> <strong>库定理 <code>Nat.dvd_factorial</code></strong> 指出：若自然数 $p,n$ 满足 $0&lt;p$ 且 $p\le n$，则 $p\mid n!$（由乘法结合律与交换律可把因子 $p$ 从 $n!=1\cdot2\cdots n$ 中单独提到最前）。这里第 2 步给出 $0&lt;p$、第 3 步给出 $p\le n$，恰好满足两个条件；所以根据 <code>Nat.dvd_factorial</code>，得到 $p\mid n!$。</p>
       <div class="math display" data-tex="n!=1\cdot2\cdots n=p\cdot\Bigl(\prod_{1\le j\le n,\ j\ne p}j\Bigr)\ \Longrightarrow\ p\mid n!."></div>
-      <p><strong>第 5 步（$p\mid 1$）.</strong> 由第 1 步 $p\mid n!+1$ 与第 4 步 $p\mid n!$，用整除的减法引理（下面单独证）得 $p\mid(n!+1)-n!=1$。</p>
+      <p><strong>第 5 步（$p\mid 1$）.</strong> <strong>整除减法引理（库定理 <code>Nat.dvd_add_iff_right</code>，下证）</strong>指出：若 $p\mid a$，则 $p\mid(a+b)\iff p\mid b$。这里取 $a=n!,b=1$，第 4 步已给 $p\mid n!$ 且第 1 步已给 $p\mid n!+1$，满足该引理条件；所以根据反向蕴含（<code>.2</code>），得到 $p\mid 1$。</p>
       <div class="math display" data-tex="p\mid(n!+1),\ p\mid n!\ \Longrightarrow\ p\mid\bigl[(n!+1)-n!\bigr]=1."></div>
-      <p><strong>第 6 步（矛盾）.</strong> 素数 $p\ge2$，而 $p\mid1$ 意味着存在 $k$ 使 $1=pk\ge2k\ge2$，即 $1\ge2$，矛盾。库定理 <code>Nat.Prime.not_dvd_one</code> 就是这条。于是反设不成立，$n\le p$ 得证，进而 $\exists p\ge n$ 为素数。$\square$</p>
+      <p><strong>第 6 步（矛盾）.</strong> <strong>库定理 <code>Nat.Prime.not_dvd_one</code></strong> 指出：若 $p$ 是素数，则 $p\nmid 1$（因素数满足 $p\ge2$，若 $1=pk$ 且 $k\ge1$ 则 $1\ge2$，矛盾）。这里第 2 步已证 $p$ 是素数、第 5 步已得 $p\mid 1$，与该定理直接矛盾，故推出 $\mathrm{False}$。根据反证法，原结论 $n\le p$ 成立，进而 $\exists p\ge n$ 为素数。$\square$</p>
       <div class="math display" data-tex="p\mid 1\ \Rightarrow\ \exists k,\ 1=p k\ge 2 k\ge 2\ \Rightarrow\ 1\ge 2\ (\text{矛盾})."></div>
       <p>回头看：讲义里「取最小素因子，则显然 $p&gt;n$」这一句，被拆成了「阶乘归纳 → 整除定义 → 减法引理 → 素数不整除 $1$」四段，每段都能在纸上验算。<strong>跳过 <code>omega</code> 的内部，不影响这条主线。</strong></p>
     </div></details>
     <details class="ch1-proof" open><summary>展开完整证明：整除减法引理 $p\mid a,\ p\mid a+b\ \Rightarrow\ p\mid b$</summary><div class="ch1-proof-body">
       <p><strong>要证.</strong> 若 $p\mid a$ 且 $p\mid a+b$，则 $p\mid b$。</p>
-      <p><strong>第 1 步（写出整除的定义）.</strong> $p\mid a$ 表示 $\exists u,\ a=pu$；$p\mid a+b$ 表示 $\exists v,\ a+b=pv$。用的是整除的定义（把「$\mid$」翻译成等式）。</p>
+      <p><strong>第 1 步（写出整除的定义）.</strong> <strong>整除的定义</strong>指出：对整数 $p,m$，$p\mid m$ 当且仅当存在整数 $k$ 使 $m=pk$。这里已知 $p\mid a$ 与 $p\mid a+b$，分别满足定义条件，故存在整数 $u,v$ 使</p>
       <div class="math display" data-tex="a=p u,\qquad a+b=p v."></div>
-      <p><strong>第 2 步（相减）.</strong> 把两式相减：$b=(a+b)-a=pv-pu=p(v-u)$。用的是<strong>分配律</strong>（提取公因子 $p$）与等式两边同时减去 $a$。</p>
+      <p><strong>第 2 步（等式相减与乘法分配律）.</strong> <strong>等式减法性质与乘法分配律</strong>指出：若 $X=Y$ 且 $U=V$，则 $X-U=Y-V$，且 $pv-pu=p(v-u)$。把 $a+b=pv$ 与 $a=pu$ 对应相减再提取公因子 $p$，得到</p>
       <div class="math display" data-tex="b=(a+b)-a=pv-pu=p\,(v-u)."></div>
-      <p><strong>第 3 步（回到定义）.</strong> $v-u$ 是整数，故存在 $w=v-u$ 使 $b=pw$，即 $p\mid b$。$\square$</p>
+      <p><strong>第 3 步（回到整除定义）.</strong> <strong>整数减法封闭性</strong>指出：两个整数之差仍是整数（在自然数上，因 $pu=a\le a+b=pv$ 且 $p&gt;0$，有 $u\le v$，故 $v-u\in\N$）。令 $w=v-u$，则 $b=pw$ 满足整除定义，所以得到 $p\mid b$。$\square$</p>
       <p>把 $a=n!$、$b=1$ 代入，就得到上面第 5 步。mathlib 里对应的就是 <code>Nat.dvd_add_iff_right hpdvd_fact</code>：它把「$p\mid a$」当作已知，给出「$p\mid a+b\iff p\mid b$」。</p>
     </div></details>
     <div class="ch1-note"><p><strong>三个值得停下来的点.</strong> ① 每个「显然」都对应一个具名库定理（<code>Nat.factorial_pos</code>、<code>Nat.dvd_factorial</code>、<code>Nat.minFac_prime</code>、<code>Nat.Prime.not_dvd_one</code>）；形式化把「数学常识」变成「可查的引用」。② <code>omega</code> 只负责线性算术（把 $\neg(n\le p)$ 变成 $p\le n$），<strong>整除推理仍由人选择正确引理</strong>——战术替你算，不替你想。③ 文件末尾的 <code>euclid_library</code> 直接调用 <code>Nat.exists_infinite_primes</code>，是 mathlib 自己的版本，思路几乎相同；先自己写一遍，再对照库，是最好的学法。</p></div>
@@ -194,21 +193,20 @@
       rw [Finset.sum_range_succ, add_mul, ih]
       ring</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：geom_sum_mul 的归纳（sum_range_succ + rw[ih] + ring）</summary><div class="ch1-proof-body">
-      <p><strong>命题.</strong> 对一切 $n\in\N$，记 $S_n=\sum_{k&lt;n}x^k$，要证 $S_n(1-x)=1-x^n$。方法是<strong>对 $n$ 做数学归纳法</strong>。</p>
-      <p><strong>基例 $n=0$.</strong> <code>Finset.range 0</code> 是空集，故 $S_0=0$；而 $x^0=1$。于是</p>
+      <p><strong>命题.</strong> 对一切 $n\in\N$，记 $S_n=\sum_{k&lt;n}x^k$，要证 $S_n(1-x)=1-x^n$。<strong>自然数数学归纳法</strong>指出：若命题 $P(0)$ 成立，且对任意 $n\in\N$ 由 $P(n)$ 成立可推 $P(n+1)$ 成立，则对一切 $n\in\N$ 有 $P(n)$ 成立。下面逐一验证这两个条件。</p>
+      <p><strong>基例 $n=0$.</strong> <strong>空集求和与零次幂约定</strong>指出：空集上的有限和为 $0$，且 $x^0=1$。这里 <code>Finset.range 0</code> 是空集，故 $S_0=0$，代入得</p>
       <div class="math display" data-tex="S_0(1-x)=0\cdot(1-x)=0=1-1=1-x^0."></div>
-      <p>这正是代码里 <code>| zero =&gt; simp</code> 干的事：<code>simp</code> 把空和与 $x^0$ 化简掉。</p>
-      <p><strong>归纳假设.</strong> 设对某个 $n$ 已有 $S_n(1-x)=1-x^n$（代码里的 <code>ih</code>）。</p>
-      <p><strong>归纳步：拆掉最后一项.</strong> 库定理 <code>Finset.sum_range_succ</code> 说</p>
+      <p>这正是代码里 <code>| zero =&gt; simp</code> 干的事：<code>simp</code> 把空和与 $x^0$ 化简掉，基例成立。</p>
+      <p><strong>归纳假设.</strong> 设对某个 $n\in\N$ 已有 $S_n(1-x)=1-x^n$（代码里的 <code>ih</code>）。</p>
+      <p><strong>归纳步 ①（拆掉最后一项）.</strong> <strong>库定理 <code>Finset.sum_range_succ</code></strong> 指出：对任意函数 $f$ 与 $n\in\N$，有 $\sum_{k&lt;n+1}f(k)=\bigl(\sum_{k&lt;n}f(k)\bigr)+f(n)$。这里取 $f(k)=x^k$，得到</p>
       <div class="math display" data-tex="S_{n+1}=\sum_{k&lt;n+1}x^k=\Bigl(\sum_{k&lt;n}x^k\Bigr)+x^n=S_n+x^n."></div>
-      <p>这一步只是「把前 $n$ 项与第 $n$ 项分开」，用的是<strong>有限和的定义</strong>。</p>
-      <p><strong>归纳步：乘 $(1-x)$ 并分配.</strong> 两边乘 $(1-x)$，用<strong>分配律</strong> <code>add_mul</code>：</p>
+      <p><strong>归纳步 ②（乘法右分配律）.</strong> <strong>库定理 <code>add_mul</code>（右分配律）</strong>指出：$(a+b)c=ac+bc$。这里取 $a=S_n,b=x^n,c=1-x$，得到</p>
       <div class="math display" data-tex="S_{n+1}(1-x)=(S_n+x^n)(1-x)=S_n(1-x)+x^n(1-x)."></div>
-      <p><strong>归纳步：代入归纳假设.</strong> <code>rw [ih]</code> 把 $S_n(1-x)$ 换成 $1-x^n$：</p>
+      <p><strong>归纳步 ③（等式代换）.</strong> <strong>等式替换法则（<code>rw [ih]</code>）</strong>指出：若 $A=B$，则表达式中的 $A$ 可替换为 $B$。这里用归纳假设 $S_n(1-x)=1-x^n$ 替换第一项，得</p>
       <div class="math display" data-tex="S_{n+1}(1-x)=(1-x^n)+x^n(1-x)."></div>
-      <p><strong>归纳步：ring 收尾.</strong> 把 $x^n(1-x)=x^n-x^{n+1}$ 代进去（仍是分配律），再合并同类项：</p>
+      <p><strong>归纳步 ④（ring 收尾）.</strong> <strong>左分配律、幂的递推与加法逆元律</strong>指出：$x^n(1-x)=x^n-x^n\cdot x=x^n-x^{n+1}$ 且 $-x^n+x^n=0$。代入化简即得</p>
       <div class="math display" data-tex="(1-x^n)+(x^n-x^{n+1})=1-x^n+x^n-x^{n+1}=1-x^{n+1}."></div>
-      <p>这正是 <code>ring</code> 做的事：把式子展开成多项式、合并同类项。于是 $S_{n+1}(1-x)=1-x^{n+1}$，归纳完成。$\square$</p>
+      <p>这正是 <code>ring</code> 做的事：把式子展开成多项式、合并同类项。于是 $P(n+1)$ 成立；满足数学归纳法的全部条件，所以对一切 $n\in\N$ 有 $S_n(1-x)=1-x^n$。$\square$</p>
       <p>把这几步倒过来看，<code>rw [Finset.sum_range_succ, add_mul, ih]</code> 一行里塞了三件事：拆最后一项、分配律、代入归纳假设；最后 <code>ring</code> 把纯代数算完。<strong>整个证明只用归纳法、分配律、幂的运算法则</strong>，没有分析。</p>
     </div></details>
     <h3>把和写成闭式：eq_div_iff 为什么需要 hx</h3>
@@ -217,11 +215,11 @@
     (∑ k ∈ Finset.range n, x ^ k) = (1 - x ^ n) / (1 - x) := by
   exact (eq_div_iff hx).2 (geom_sum_mul x n)</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：为什么分母不为零是必须提供的参数</summary><div class="ch1-proof-body">
-      <p><strong>要证.</strong> 由 $S_n(1-x)=1-x^n$ 推出 $S_n=(1-x^n)/(1-x)$。</p>
-      <p><strong>第 1 步（把除法翻译成乘法）.</strong> 在有理数里，$A=B/C$ 等价于 $A\cdot C=B$，<strong>但前提是 $C\ne0$</strong>——否则 $B/C$ 没有定义，等价式不成立。这里 $C=1-x$。库定理 <code>eq_div_iff hx</code> 正是这条等价，且要求传入 $hx:1-x\ne0$。</p>
+      <p><strong>要证.</strong> 在前提 $1-x\ne0$ 下，由 $S_n(1-x)=1-x^n$ 推出 $S_n=(1-x^n)/(1-x)$。</p>
+      <p><strong>第 1 步（域上除法等价定理）.</strong> <strong>库定理 <code>eq_div_iff</code></strong> 指出：在任意域（这里是有理数域 $\Q$）中，若 $C\ne0$，则对任意 $A,B$ 有 $A=B/C\iff A\cdot C=B$。这里取 $A=S_n,B=1-x^n,C=1-x$，且参数 <code>hx : 1 - x ≠ 0</code> 恰好满足条件 $C\ne0$；所以根据 <code>eq_div_iff hx</code>，得到等价式</p>
       <div class="math display" data-tex="S_n=\frac{1-x^n}{1-x}\ \Longleftrightarrow\ S_n\,(1-x)=1-x^n\qquad(\text{要求 }1-x\ne0)."></div>
-      <p><strong>第 2 步（验证等价式右边）.</strong> 右边恰好是 <code>geom_sum_mul x n</code> 已经证过的恒等式，于是 <code>(eq_div_iff hx).2 (geom_sum_mul x n)</code> 直接得到结论。用的是<strong>等价命题的反向代入</strong>（$\Leftarrow$ 方向）。</p>
-      <p><strong>第 3 步（为什么纸面上「显然 $x\ne1$」不够）.</strong> 纸面上常写「显然 $x\ne1$」，机器里除法对全体 $x$ 都有定义（Lean 里 $a/0=0$ 是被定义好的），所以若不把 $1-x\ne0$ 写成显式参数 <code>hx</code>，<code>eq_div_iff</code> 这一步就无法通过类型检查。换句话说，<strong>纸面省略的前提，机器逼你写出来</strong>。</p>
+      <p><strong>第 2 步（等价反向消去与引用已证定理）.</strong> <strong>双蕴含反向消去规则（<code>Iff.mpr</code>，即 <code>.2</code>）</strong>指出：若 $P\iff Q$ 且 $Q$ 成立，则 $P$ 成立。这里上面已证 <code>geom_sum_mul x n</code> 给出 $S_n(1-x)=1-x^n$（即 $Q$ 成立），所以根据 <code>(eq_div_iff hx).2 (geom_sum_mul x n)</code> 直接得到 $S_n=(1-x^n)/(1-x)$。</p>
+      <p><strong>第 3 步（为什么纸面上「显然 $x\ne1$」不够）.</strong> 纸面上常写「显然 $x\ne1$」，机器里除法对全体 $x$ 都有定义（Lean 里约定 $a/0=0$），所以若不把 $1-x\ne0$ 写成显式参数 <code>hx</code>，就无法满足 <code>eq_div_iff</code> 的前提 $C\ne0$，类型检查必然失败。换句话说，<strong>纸面省略的前提，机器逼你写出来</strong>。</p>
       <div class="math display" data-tex="x=1\ \Longrightarrow\ 1-x=0\ \Longrightarrow\ \frac{1-x^n}{1-x}=\frac{0}{0}\ (\text{无定义});\quad\text{此时 }S_n=n\ne\text{右端}."></div>
       <p>例如 $x=1$ 时左边 $S_n=n$，右边是 $0/0$；只有补上 $hx$ 才把这种退化情形排除。$\square$</p>
     </div></details>
@@ -233,12 +231,12 @@
   native_decide</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：展开乘积 = 对因子求和（分配律 + 算术基本定理）</summary><div class="ch1-proof-body">
       <p><strong>要证.</strong> $\prod_{p\in\{2,3,5\}}\bigl(1+\frac1p\bigr)=\sum_{d\mid30}\frac1d$。</p>
-      <p><strong>第 1 步（展开乘积）.</strong> 用<strong>分配律</strong>：从每个括号里选 $\frac1p$ 或 $1$，把所有选法加起来：</p>
+      <p><strong>第 1 步（有限乘积展开）.</strong> <strong>有限乘积的乘法分配律</strong>指出：对任意有限集 $P$ 与函数 $a_p$，有 $\prod_{p\in P}(1+a_p)=\sum_{S\subseteq P}\prod_{p\in S}a_p$（对 $|P|$ 做归纳并用 $(A+B)(1+a)=A+B+Aa+Ba$ 即可验证）。这里取 $P=\{2,3,5\}$ 与 $a_p=\frac1p$，满足有限集条件，所以展开得到</p>
       <div class="math display" data-tex="\prod_{p\in P}\Bigl(1+\frac1p\Bigr)=\sum_{S\subseteq P}\ \prod_{p\in S}\frac1p\qquad(P=\{2,3,5\})."></div>
-      <p>$P$ 有 $3$ 个元素，故共有 $2^3=8$ 种选法，对应 $8$ 个乘积。</p>
-      <p><strong>第 2 步（把选法对应到因子）.</strong> 每个子集 $S$ 给出 $d_S=\prod_{p\in S}p$，它是 $30=2\cdot3\cdot5$ 的一个因子；<strong>算术基本定理</strong>（每个整数的素因子分解唯一）保证 $S\mapsto d_S$ 是 $\{2,3,5\}$ 的子集与 $30$ 的因子之间的一一对应。用的仍是「唯一分解」这一初等事实。</p>
+      <p>$P$ 有 $3$ 个元素，故共有 $2^3=8$ 个子集 $S$，对应 $8$ 项乘积。</p>
+      <p><strong>第 2 步（子集与 $30$ 的因子一一对应）.</strong> <strong>算术基本定理</strong>指出：每个正整数的素因子分解存在且唯一。这里 $30=2^1\cdot3^1\cdot5^1$ 是无平方因子数，故其正因子恰为 $d_S=\prod_{p\in S}p$（$S\subseteq\{2,3,5\}$）；由分解唯一性，不同子集 $S$ 给出不同的 $d_S$，因此 $S\mapsto d_S$ 是 $P$ 的幂集到 $\mathrm{divisors}(30)$ 的双射。再由<strong>有限和重标号法则</strong>（沿双射换元不改变有限和），并结合 $\prod_{p\in S}\frac1p=\frac1{d_S}$，立即得到原等式：</p>
       <div class="math display" data-tex="\prod_{p\in S}\frac1p=\frac1{d_S},\qquad \{d_S\}=\{1,2,3,5,6,10,15,30\}=\text{30 的因子}."></div>
-      <p><strong>第 3 步（两边都算出来）.</strong> 左边：</p>
+      <p><strong>第 3 步（两边直接数值核验）.</strong> 左边：</p>
       <div class="math display" data-tex="\Bigl(1+\frac12\Bigr)\Bigl(1+\frac13\Bigr)\Bigl(1+\frac15\Bigr)=\frac32\cdot\frac43\cdot\frac65=\frac{12}{5}."></div>
       <p>右边（通分到 $30$）：</p>
       <div class="math display" data-tex="1+\frac12+\frac13+\frac15+\frac16+\frac1{10}+\frac1{15}+\frac1{30}=\frac{30+15+10+6+5+3+2+1}{30}=\frac{72}{30}=\frac{12}{5}."></div>
@@ -274,35 +272,37 @@ example {f g : ℕ → ℤ} :
       (∀ n &gt; 0, ∑ x ∈ n.divisorsAntidiagonal, μ x.1 • g x.2 = f n) :=
   ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\mu*\mathbf{1}=\varepsilon$，即 $\sum_{d\mid n}\mu(d)=[n=1]$</summary><div class="ch1-proof-body">
-      <p><strong>先列出 $\mu$ 的取值.</strong> $\mu(1)=1$；若 $p$ 是素数，$\mu(p)=-1$；若 $n$ 含平方因子 $p^2\mid n$，$\mu(n)=0$；一般地 $\mu$ 是积性函数（$\gcd(a,b)=1\Rightarrow\mu(ab)=\mu(a)\mu(b)$）。这些取值由 <code>moebius_apply_one</code>、<code>moebius_apply_prime</code> 等库定理给出，其中 <code>Squarefree</code>（无平方因子）是定义的一部分。</p>
-      <p><strong>第 1 步（把求和拆成每个素数）.</strong> 设 $n&gt;1$，由<strong>算术基本定理</strong>写成 $n=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1$，$a_i\ge1$）。$n$ 的因子 $d$ 形如 $p_1^{b_1}\cdots p_r^{b_r}$，$0\le b_i\le a_i$。</p>
+      <p><strong>先列出 $\mu$ 的定义与积性.</strong> <strong>Möbius 函数的定义与积性定理</strong>（库定理 <code>moebius_apply_one</code>、<code>moebius_apply_prime</code>、<code>isMultiplicative_moebius</code>）指出：$\mu(1)=1$；对素数 $p$ 有 $\mu(p)=-1$，且对 $k\ge2$ 有 $\mu(p^k)=0$；若 $\gcd(a,b)=1$ 则 $\mu(ab)=\mu(a)\mu(b)$。</p>
+      <p><strong>第 1 步（素因子分解与因子刻画）.</strong> <strong>算术基本定理</strong>指出：任意整数 $n&gt;1$ 可唯一分解为互异素数幂之积 $n=p_1^{a_1}\cdots p_r^{a_r}$（$r\ge1,a_i\ge1$），且其正因子 $d$ 与指数组 $(b_1,\dots,b_r)$（$0\le b_i\le a_i$）通过 $d=\prod_{i=1}^r p_i^{b_i}$ 一一对应。这里 $n&gt;1$ 满足定理条件，故可将 $\sum_{d\mid n}$ 改写为对全部 $(b_1,\dots,b_r)$ 的多重有限和：</p>
       <div class="math display" data-tex="n=\prod_{i=1}^{r}p_i^{a_i},\qquad d=\prod_{i=1}^{r}p_i^{b_i}\ (0\le b_i\le a_i)."></div>
-      <p><strong>第 2 步（积性把和变成乘积）.</strong> 由 $\mu$ 的积性，$\mu(d)=\prod_i\mu(p_i^{b_i})$；而 $b_i\ge2$ 时 $\mu(p_i^{b_i})=0$，所以只有 $b_i\in\{0,1\}$ 的项留下。于是</p>
+      <p><strong>第 2 步（积性与有限和乘法分配律）.</strong> 因为不同素数的幂 $p_i^{b_i}$ 两两互素，满足 $\mu$ 的<strong>积性</strong>条件，故 $\mu(d)=\prod_{i=1}^r\mu(p_i^{b_i})$。又<strong>有限和的乘法分配律</strong>指出：$\sum_{0\le b_1\le a_1}\cdots\sum_{0\le b_r\le a_r}\prod_{i=1}^r c_{i,b_i}=\prod_{i=1}^r\bigl(\sum_{b_i=0}^{a_i}c_{i,b_i}\bigr)$。代入 $c_{i,b_i}=\mu(p_i^{b_i})$，并逐项代入 $\mu(1)=1,\mu(p_i)=-1,\mu(p_i^k)=0\ (k\ge2)$，因为每个 $a_i\ge1$，每个括号都等于 $1+(-1)+0+\cdots=0$，所以得到</p>
       <div class="math display" data-tex="\sum_{d\mid n}\mu(d)=\prod_{i=1}^{r}\Bigl(\mu(1)+\mu(p_i)+\mu(p_i^2)+\cdots\Bigr)=\prod_{i=1}^{r}(1-1+0+\cdots)=\prod_{i=1}^{r}0=0."></div>
-      <p>用的是<strong>乘法分配律</strong>把 $\sum_{b_1,\dots,b_r}\prod_i\mu(p_i^{b_i})$ 拆成 $\prod_i\sum_{b_i}\mu(p_i^{b_i})$，以及 $\mu(p)=-1$、$\mu(p^k)=0\ (k\ge2)$。</p>
-      <p><strong>第 3 步（$n=1$ 的情形）.</strong> $n=1$ 时只有一个因子 $d=1$，$\mu(1)=1$，故和为 $1$。合起来正是 $[\,n=1\,]$，也就是 $\mu*\mathbf{1}=\varepsilon$：$\mu$ 是常值函数 $\mathbf{1}$ 的<strong>卷积逆</strong>。$\square$</p>
+      <p><strong>第 3 步（$n=1$ 的情形）.</strong> 当 $n=1$ 时，唯一正因子是 $d=1$，由 $\mu(1)=1$ 得 $\sum_{d\mid1}\mu(d)=1$。合起来对所有正整数 $n$ 有 $\sum_{d\mid n}\mu(d)=[\,n=1\,]$；对照 Dirichlet 卷积定义 $(\mu*\mathbf{1})(n)=\sum_{d\mid n}\mu(d)\cdot 1$，即得 $\mu*\mathbf{1}=\varepsilon$（$\mu$ 是 $\mathbf{1}$ 的<strong>卷积逆</strong>）。$\square$</p>
     </div></details>
     <h3>反演定理本身：为什么用 divisorsAntidiagonal</h3>
     <div class="math display" data-tex="g(n)=\sum_{d\mid n}f(d)\quad\Longleftrightarrow\quad f(n)=\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right)."></div>
     <p><code>sum_eq_iff_sum_smul_moebius_eq</code> 用 <code>n.divisorsAntidiagonal</code>（因子对 $(d,\,n/d)$）而不是单边求和，是为了把 $d$ 与 $n/d$ <strong>同时</strong>摆进式子里；这正好对应卷积 $(f*g)(n)$ 的定义。</p>
     <details class="ch1-proof" open><summary>展开完整证明：Möbius 反演（代入 + 交换求和顺序 + 卷积）</summary><div class="ch1-proof-body">
       <p><strong>要证.</strong> 若对所有 $n&gt;0$ 有 $g(n)=\sum_{d\mid n}f(d)$，则 $f(n)=\sum_{d\mid n}\mu(d)g(n/d)$；反向同理。</p>
-      <p><strong>第 1 步（把 $g$ 的定义代进去）.</strong> 把 $g(n/d)=\sum_{e\mid n/d}f(e)$ 代入右端：</p>
+      <p><strong>第 1 步（代入已知条件）.</strong> 对任意 $d\mid n$，商 $n/d$ 仍是正整数，满足已知公式 $g(m)=\sum_{e\mid m}f(e)$ 的条件；取 $m=n/d$ 代入右端，得</p>
       <div class="math display" data-tex="\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right)=\sum_{d\mid n}\mu(d)\sum_{e\mid n/d}f(e)."></div>
-      <p><strong>第 2 步（交换两个有限求和的顺序）.</strong> 条件「$d\mid n$ 且 $e\mid n/d$」等价于「$de\mid n$」（因为 $n/d=e\cdot(n/(de))$ 是整数）。把求和变量从 $(d,e)$ 换成「配对 $(d,e)$ 使 $de\mid n$」，用的是<strong>有限和换序</strong>（Fubini，有限情形只是加法交换律与结合律）：</p>
+      <p><strong>第 2 步（有限和换序）.</strong> <strong>有限二重和换序法则（有限 Fubini / 加法交换结合律与分配律）</strong>指出：对任意有限指标集 $I\subseteq A\times B$，有 $\sum_{a}\sum_{b:(a,b)\in I}h(a,b)=\sum_{(a,b)\in I}h(a,b)=\sum_{b}\sum_{a:(a,b)\in I}h(a,b)$。这里条件「$d\mid n$ 且 $e\mid(n/d)$」与「$de\mid n$」等价，又与「$e\mid n$ 且 $d\mid(n/e)$」等价，且指标集 $I=\{(d,e)\in\N^2:de\mid n\}$ 是有限集，满足换序条件；所以根据有限和换序法则，提取不依赖 $d$ 的因子 $f(e)$ 后得到</p>
       <div class="math display" data-tex="=\sum_{de\mid n}\mu(d)\,f(e)=\sum_{e\mid n}f(e)\sum_{d\mid n/e}\mu(d)."></div>
-      <p><strong>第 3 步（用上一节的 delta 恒等式）.</strong> 内层 $\sum_{d\mid n/e}\mu(d)=[\,n/e=1\,]$，只有 $e=n$ 时等于 $1$，其余为 $0$。于是</p>
+      <p><strong>第 3 步（应用 $\mu*\mathbf{1}=\varepsilon$）.</strong> <strong>上面已证的 Möbius 求和恒等式</strong>指出：对任意正整数 $m$，有 $\sum_{d\mid m}\mu(d)=[m=1]$。这里对每个 $e\mid n$，商 $m=n/e$ 是正整数，满足条件，故内层和等于 $[n/e=1]=[e=n]$；于是求和里只有 $e=n$ 一项非零，得</p>
       <div class="math display" data-tex="=\sum_{e\mid n}f(e)\,[\,e=n\,]=f(n)."></div>
-      <p>这正是右端。反向（由 $f$ 的公式推回 $g$ 的公式）完全对称：把 $f(n/d)=\sum_{e\mid n/d}\mu(e)g(n/(de))$ 代入 $g(n)=\sum_{d\mid n}f(d)$，再用一次 $\sum\mu=[\,\cdot=1\,]$ 把内层压成 $\mu$ 与 $\mathbf{1}$ 的卷积 $=\varepsilon$。</p>
-      <p>整段只用了<strong>代入、交换有限求和顺序、以及刚证过的 $\sum_{d\mid m}\mu(d)=[m=1]$</strong>。代码里的 <code>n.divisorsAntidiagonal</code> 就是把「$de=n$ 的因子对」直接列出来，免得手写换元；<code>μ x.1 • g x.2</code> 里的 <code>x.1</code>、<code>x.2</code> 就是 $d$ 与 $n/d$。$\square$</p>
+      <p>反向（由 $f$ 的公式推回 $g$ 的公式）完全对称：把 $f(d)=\sum_{e\mid d}\mu(e)g(d/e)$ 代入 $\sum_{d\mid n}f(d)$，令 $k=d/e$ 并按同样有限和换序得 $\sum_{k\mid n}g(k)\sum_{e\mid n/k}\mu(e)=\sum_{k\mid n}g(k)[k=n]=g(n)$。</p>
+      <p>代码里的 <code>n.divisorsAntidiagonal</code> 就是把「$de=n$ 的因子对」直接列出来，免得手写换元；<code>μ x.1 • g x.2</code> 里的 <code>x.1</code>、<code>x.2</code> 就是 $d$ 与 $n/d$。$\square$</p>
     </div></details>
     <h3>练习：$\sum_{d\mid12}\mu(d)=0$</h3>
     <details class="ch1-proof" open><summary>展开完整证明：把 $\sum_{d\mid12}\mu(d)$ 逐项算出来</summary><div class="ch1-proof-body">
-      <p><strong>第 1 步（列出 12 的因子）.</strong> $12=2^2\cdot3$，因子为 $1,2,3,4,6,12$。</p>
-      <p><strong>第 2 步（逐个算 $\mu$）.</strong> 用 $\mu(p)=-1$、含平方因子则为 $0$、以及积性：</p>
+      <p><strong>第 1 步（列出 $12$ 的全部正因子）.</strong> <strong>算术基本定理</strong>指出：$12=2^2\cdot3^1$ 的正因子恰为 $2^a\cdot3^b$（$0\le a\le2,0\le b\le1$），共 $3\times2=6$ 个：$1,2,3,4,6,12$。</p>
+      <p><strong>第 2 步（对照 $\mu$ 的定义与积性逐项求值）.</strong> <strong>Möbius 函数的定义与积性</strong>指出：$\mu(1)=1$；素数 $p$ 有 $\mu(p)=-1$；含平方因子（存在素数 $p$ 使 $p^2\mid d$）时 $\mu(d)=0$；互素时 $\mu(ab)=\mu(a)\mu(b)$。逐一核对 $6$ 个因子：
+      <br>· $d=1$：由 $\mu(1)=1$；
+      <br>· $d=2,3$：均为素数，故 $\mu(2)=\mu(3)=-1$；
+      <br>· $d=4,12$：均满足 $2^2\mid d$（含平方因子），故 $\mu(4)=\mu(12)=0$；
+      <br>· $d=6=2\cdot3$：满足 $\gcd(2,3)=1$，由积性得 $\mu(6)=\mu(2)\mu(3)=(-1)(-1)=1$。</p>
       <div class="math display" data-tex="\mu(1)=1,\ \mu(2)=-1,\ \mu(3)=-1,\ \mu(4)=0,\ \mu(6)=1,\ \mu(12)=0."></div>
-      <p>逐个说明：$\mu(2)=\mu(3)=-1$（素数）；$\mu(4)=0$（$2^2\mid4$）；$\mu(6)=\mu(2)\mu(3)=(-1)(-1)=1$（积性，且不含平方因子）；$\mu(12)=0$（$2^2\mid12$）。</p>
-      <p><strong>第 3 步（相加）.</strong></p>
+      <p><strong>第 3 步（有限相加）.</strong> 把六个值代入求和：</p>
       <div class="math display" data-tex="\sum_{d\mid12}\mu(d)=1+(-1)+(-1)+0+1+0=0."></div>
       <p>与 $\mu*\mathbf{1}=\varepsilon$ 在 $12&gt;1$ 时给出 $0$ 一致。代码里把 <code>sorry</code> 换成 <code>by native_decide</code> 即可用编译后的本地代码逐个算这些 $\mu$ 值（若要由内核直接归约，可用 <code>by decide</code>）；<strong>跳过 <code>native_decide</code> 的实现不影响主线</strong>，主线是上面三步的逐项验算。$\square$</p>
     </div></details>
@@ -336,16 +336,16 @@ example {f g : ℕ → ℤ} :
     _ ≤ n := by simp</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：$\pi(n)\le n$（card 比较 + 夹逼）</summary><div class="ch1-proof-body">
       <p><strong>要证.</strong> $\pi(n)\le n$。直观：不超过 $n$ 的素数都是 $2,3,\dots,n$ 里的数，当 $n\ge1$ 时一共最多 $n-1&lt;n$ 个（$n=0$ 时两边都是 $0$）。下面把它写成逐步可查的不等式链。</p>
-      <p><strong>第 1 步（把 $\pi$ 换成集合的基数）.</strong> 库定理 <code>Nat.primesLE_card_eq_primeCounting</code> 说 $\pi(n)=(\text{primesLE }n).\text{card}$，其中 <code>primesLE n</code> 是「不超过 $n$ 的素数」这个有限集。<code>rw [← ...]</code> 把目标里的 $\pi(n)$ 换成 <code>card</code>。</p>
+      <p><strong>第 1 步（把 $\pi$ 换成集合基数）.</strong> <strong>库定理 <code>Nat.primesLE_card_eq_primeCounting</code></strong> 指出：对任意自然数 $n$，有 $(\mathrm{Nat.primesLE}\ n).\mathrm{card}=\pi(n)$，其中 <code>primesLE n</code> 是「不超过 $n$ 的素数」组成的有限集。这里对任意 $n\in\N$ 无额外条件，用 <code>rw [← ...]</code> 将目标中的 $\pi(n)$ 替换为基数：</p>
       <div class="math display" data-tex="\pi(n)=\bigl|\{\,p\le n:\ p\ \text{素数}\,\}\bigr|=(\mathrm{primesLE}\ n).\mathrm{card}."></div>
-      <p><strong>第 2 步（集合包含）.</strong> 每个 $p\in\mathrm{primesLE}\ n$ 满足 $2\le p$（素数至少为 $2$，库定理 <code>Nat.two_le_of_mem_primesLE</code>）与 $p\le n$（<code>Nat.le_of_mem_primesLE</code>），即 $p\in\{2,3,\dots,n\}=\mathrm{Icc}\ 2\ n$。于是</p>
+      <p><strong>第 2 步（集合包含）.</strong> <strong>闭区间成员判定 <code>Finset.mem_Icc</code></strong> 指出：$p\in\mathrm{Icc}\ a\ b\iff a\le p\land p\le b$；<strong>库定理 <code>Nat.two_le_of_mem_primesLE</code> 与 <code>Nat.le_of_mem_primesLE</code></strong> 分别指出：若 $p\in\mathrm{primesLE}\ n$，则 $2\le p$ 且 $p\le n$。这里任取 $p\in\mathrm{primesLE}\ n$，恰好满足 $2\le p\land p\le n$，所以根据 <code>Finset.mem_Icc.mpr</code> 得 $p\in\mathrm{Icc}\ 2\ n$，即</p>
       <div class="math display" data-tex="\mathrm{primesLE}\ n\ \subseteq\ \mathrm{Icc}\ 2\ n=\{2,3,\dots,n\}."></div>
-      <p><strong>第 3 步（基数单调）.</strong> 有限集包含关系下基数不减（<code>Finset.card_le_card</code>）：</p>
+      <p><strong>第 3 步（有限集基数的单调性）.</strong> <strong>库定理 <code>Finset.card_le_card</code></strong> 指出：对任意两个有限集 $A,B$，若 $A\subseteq B$，则 $A.\mathrm{card}\le B.\mathrm{card}$。这里 $A=\mathrm{primesLE}\ n$、$B=\mathrm{Icc}\ 2\ n$ 满足第 2 步证得的 $A\subseteq B$，所以根据 <code>Finset.card_le_card</code> 得到</p>
       <div class="math display" data-tex="(\mathrm{primesLE}\ n).\mathrm{card}\ \le\ (\mathrm{Icc}\ 2\ n).\mathrm{card}=\max(0,n-1)."></div>
-      <p>这里 $(\mathrm{Icc}\ 2\ n).\mathrm{card}=\max(0,n-1)$ 是「从 $2$ 数到 $n$ 的整数个数」（在 Lean 的自然数 <code>ℕ</code> 截断减法下直接写作 $n-1$，其中 $0-1=0$），<code>simp</code> 直接算掉。</p>
-      <p><strong>第 4 步（夹逼到 $n$）.</strong> $\max(0,n-1)\le n$，与第 1、3 步连起来：</p>
+      <p><strong>闭区间基数公式</strong>（<code>Nat.card_Icc</code>）指出：$(\mathrm{Icc}\ 2\ n).\mathrm{card}=\max(0,n-1)$（在 Lean 的自然数 <code>ℕ</code> 截断减法下直接写作 $n-1$，其中 $0-1=0$），<code>simp</code> 直接算掉。</p>
+      <p><strong>第 4 步（不等式传递性）.</strong> <strong>自然数序的传递性</strong>指出：若 $a\le b$ 且 $b\le c$，则 $a\le c$。因为对任意 $n\in\N$ 均有 $\max(0,n-1)\le n$，与第 1、3 步连起来，根据传递性得到</p>
       <div class="math display" data-tex="\pi(n)=(\mathrm{primesLE}\ n).\mathrm{card}\le \max(0,n-1)\le n."></div>
-      <p>用的是<strong>夹逼 / 传递性</strong>（$\le$ 的传递）。证毕 $\square$。整条链只用了集合包含、基数定义、以及 $2\le p\le n$ 这两个由素数定义直接给出的不等式。</p>
+      <p>证毕 $\square$。整条链只用了集合包含、基数单调性与传递性。</p>
     </div></details>
     <h3>素数定理：只「陈述」，不假装证明</h3>
     <div class="math display" data-tex="\pi(x)\sim\frac{x}{\log x}\qquad(x\to\infty),\qquad f\sim g\ \Longleftrightarrow\ \lim_{x\to\infty}\frac{f(x)}{g(x)}=1."></div>
@@ -358,14 +358,14 @@ example : (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop]
     <p>符号 <code>~[atTop]</code> 是 <code>Asymptotics.IsEquivalent</code>（渐近等价 <span class="ch1-tag">可跳过</span>），<code>⌊x⌋₊</code> 是实数到自然数的下取整，<code>Real.log</code> 是实对数。<code>atTop</code> 与 <code>Tendsto</code> 来自滤子 / 拓扑的语言（§7.0 已给类比：<code>atTop</code> 就是「$x$ 充分大」），<strong>跳过来不影响本章主线</strong>——本章只把这个事实写成一个类型正确的 <code>example</code> 并引用 mathlib 的定理，不进入它的证明。</p>
     <details class="ch1-proof" open><summary>展开完整证明：$f\sim g$ 的 $\varepsilon$ 语言与 $[atTop]$ 的读法</summary><div class="ch1-proof-body">
       <p><strong>要读的命题.</strong> $(\lambda x:\R,\ \pi\lfloor x\rfloor_+)\sim_{[\mathrm{atTop}]}(x/\log x)$，记号 $f\sim g$ 读作「$f$ 与 $g$ 渐近等价」。</p>
-      <p><strong>第 1 步（翻译成 $\varepsilon$ 语言）.</strong> 在高数里，$\lim_{x\to\infty}f(x)/g(x)=1$ 的意思是：对任意 $\varepsilon&gt;0$，存在 $X$，使 $x&gt;X$ 时 $\bigl|f(x)/g(x)-1\bigr|&lt;\varepsilon$。<code>atTop</code> 就是把「$x&gt;X$」这类尾部集合收集起来的滤子（<span class="ch1-tag">可跳过</span>），$[\mathrm{atTop}]$ 只是给 $\sim$ 标注「沿哪个滤子取极限」。</p>
+      <p><strong>第 1 步（渐近等价的 $\varepsilon$–$X$ 定义）.</strong> <strong>渐近等价的定义</strong>（<code>Asymptotics.IsEquivalent</code>，当 $g$ 最终非零时）指出：$f\sim_{[\mathrm{atTop}]} g$ 当且仅当 $\lim_{x\to\infty}f(x)/g(x)=1$，即对任意 $\varepsilon&gt;0$，存在 $X\in\R$，使得对一切 $x&gt;X$ 有 $\bigl|f(x)/g(x)-1\bigr|&lt;\varepsilon$。<code>atTop</code> 就是把「$x&gt;X$」这类尾部集合收集起来的滤子（<span class="ch1-tag">可跳过</span>），$[\mathrm{atTop}]$ 只是给 $\sim$ 标注「沿哪个滤子取极限」。</p>
       <div class="math display" data-tex="f\sim g\ \Longleftrightarrow\ \forall\varepsilon&gt;0,\ \exists X,\ \forall x&gt;X:\ \left|\frac{f(x)}{g(x)}-1\right|&lt;\varepsilon."></div>
-      <p><strong>第 2 步（看清两个函数）.</strong> 左边 $f(x)=(\pi\lfloor x\rfloor_+ : \R)$：先把实数 $x$ 下取整成自然数 $\lfloor x\rfloor_+$，数出不超过它的素数个数，再强制转成实数；右边 $g(x)=x/\log x$。</p>
+      <p><strong>第 2 步（对照两个函数）.</strong> 这里取 $f(x)=(\pi\lfloor x\rfloor_+ : \R)$（先把实数 $x$ 下取整成自然数 $\lfloor x\rfloor_+$，数出不超过它的素数个数，再强制转成实数）与 $g(x)=x/\log x$（当 $x&gt;1$ 时 $g(x)&gt;0$，满足最终非零条件）：</p>
       <div class="math display" data-tex="f(x)=\bigl(\pi\lfloor x\rfloor_+:\R\bigr),\qquad g(x)=\frac{x}{\log x}."></div>
       <p><strong>第 3 步（为什么用下取整）.</strong> $\pi$ 只定义在自然数上，而渐近等价要沿实数 $x\to\infty$ 取极限，于是用 $\lfloor x\rfloor_+$ 把实数「接」到自然数。$x$ 每跨过一个整数，$\pi\lfloor x\rfloor_+$ 才跳一次，是阶梯函数；这不影响 $x\to\infty$ 时的比值极限（夹在相邻整数之间，差一个 $\bigO(1)$）。</p>
-      <p><strong>第 4 步（当 $g\to\infty$ 时，$\sim$ 比「差趋于 $0$」弱）.</strong> 注意 $f\sim g$ 只要求<strong>比值</strong>趋于 $1$（相对误差趋于 $0$），不要求差 $f-g\to0$；事实上 $\pi(x)-x/\log x$ 通常是发散的。举一个可验算的例子：</p>
+      <p><strong>第 4 步（当 $g\to\infty$ 时，$\sim$ 比「差趋于 $0$」弱）.</strong> <strong>极限的加法法则与标准对数极限</strong>指出：若 $\lim_{x\to\infty}h(x)=L$，则 $\lim_{x\to\infty}(1+h(x))=1+L$；且 $\lim_{x\to\infty}\frac{\log x}{x}=0$。取反例 $f(x)=x/\log x+c$（$c\ne0$）、$g(x)=x/\log x$，则 $f(x)/g(x)=1+\frac{c\log x}{x}$，满足极限加法法则条件（$h(x)=c\log x/x\to0$），故比值趋于 $1$ 即 $f\sim g$，但差 $f(x)-g(x)=c\not\to0$：</p>
       <div class="math display" data-tex="\frac{x/\log x + c}{x/\log x}=1+\frac{c\log x}{x}\longrightarrow 1,\quad\text{但差}=c\not\to0."></div>
-      <p>用的是<strong>极限的商法则</strong>与 $\frac{\log x}{x}\to0$（高数里的标准极限）。$\square$</p>
+      <p>因此 $f\sim g$ 只刻画相对误差趋于 $0$，不蕴含绝对差趋于 $0$（事实上 $\pi(x)-x/\log x$ 通常是发散的）。$\square$</p>
       <p>把这几步合起来，<code>~[atTop]</code> 这串符号就被翻译成了高数里学过的 $\varepsilon$–$X$ 语言。<strong>跳过滤子 / 拓扑 / Tauberian 定理 <span class="ch1-tag">可跳过</span> 的严格定义，不影响本章主线</strong>：主线只是「把第一编的素数定理写成类型正确的 <code>example</code>」。</p>
     </div></details>
     <div class="ch1-note"><p><strong>一个好问题：这算「证明」了吗？</strong> <code>Nat.isEquivalent_primeCounting</code> 的证明在 mathlib 里是真实的、由内核检查过的（在 <code>WeakPNT.lean</code>，背景用到 Tauberian 定理 <span class="ch1-tag">可跳过</span>，类比 §7.0 给的「由变换还原原函数」；跳过它不影响本章）。但如果你只是 <code>exact</code> 它，你做的是<strong>引用</strong>，不是<strong>理解</strong>。形式化并不替你学数学，它保证你引用的东西没有悄悄出错。前面章节用过的全纯 / 亚纯、留数、Perron–Mellin 反演、一致收敛等复分析工具 <span class="ch1-tag">可跳过</span>，本章一步也用不到。</p></div>
@@ -402,11 +402,10 @@ example : (fun x : ℝ =&gt; (π ⌊x⌋₊ : ℝ)) ~[atTop]
   <div class="ch1-prose">
     <details class="ch1-proof" open><summary>展开完整证明：为什么大算子必须用 <code>∈</code> 而不是 <code>in</code></summary><div class="ch1-proof-body">
       <p><strong>要说明.</strong> 在 mathlib v4.36 里，<code>∑ k in s, f k</code> 会报 <code>unexpected token 'in'</code>，而 <code>∑ k ∈ s, f k</code> 能过。</p>
-      <p><strong>第 1 步（大算子是一条语法规则）.</strong> <code>∑</code> 不是函数，是一条 macro：它把后面按特定文法写的东西翻译成 <code>Finset.sum</code>。类比高数里 $\sum_{k=1}^{n}$ 这个记号本身有固定写法——写成 $\sum_{k\in[1,n]}$ 别人也懂，但编译器只认一种拼写。</p>
+      <p><strong>第 1 步（宏展开规则）.</strong> <strong>Lean 4 语法宏（macro）规则</strong>指出：大算子记号 <code>∑</code> 不是普通函数，而是一条把特定文法序列翻译为底层函数 <code>Finset.sum s f</code> 的语法规则；只有完全匹配该文法的记号串才会被解析器接受并展开。</p>
       <div class="math display" data-tex="\sum_{k\in s}f(k)\ \equiv\ \texttt{Finset.sum}\ s\ f."></div>
-      <p><strong>第 2 步（v4.36 的文法只接受成员关系）.</strong> 该版本把绑定符定为 <code>∈</code>（Unicode 成员关系），解析器读到 <code>∑ k</code> 之后期望 <code>∈</code> 或 <code>,</code>，读到单词 <code>in</code> 不在产生式里，于是报 <code>unexpected token</code>。这是<strong>语法层</strong>的判定，跟数学内容无关。</p>
-      <p><strong>第 3 步（旧写法为什么曾经能过）.</strong> 更早的 mathlib 把 <code>in</code> 作为另一条产生式；版本升级时这条被删掉了。所以报错不是「你写错了数学」，而是「你用的是上一个版本的拼写」。</p>
-      <p><strong>第 4 步（处理）.</strong> 把所有 <code>∑ k in s</code> / <code>∏ p in P</code> 机械替换成 <code>∑ k ∈ s</code> / <code>∏ p ∈ P</code> 即可，数学含义完全不变：<code>Finset.sum s f</code> 一个字都不差。$\square$</p>
+      <p><strong>第 2 步（对照 v4.36 的产生式）.</strong> <strong>mathlib v4.36 的 <code>BigOperators</code> 文法</strong>指出：<code>∑</code> 后的绑定符产生式只接受 <code>∈</code>（Unicode 成员关系）或无界形式 <code>,</code>，已移除旧版本的 <code>in</code> 产生式。这里输入 <code>∑ k in s, f k</code> 在读完 <code>∑ k</code> 后遇到词素 <code>in</code>，不满足当前版本的任何产生式，所以解析器立即报 <code>unexpected token 'in'</code>；而输入 <code>∑ k ∈ s, f k</code> 匹配 <code>∈</code> 产生式，成功展开为 <code>Finset.sum s f</code>。</p>
+      <p><strong>第 3 步（版本迁移的等价性）.</strong> 因为两种写法在各自版本中都展开到同一个底层表达式 <code>Finset.sum s f</code>，所以把旧代码中的 <code>∑ k in s</code> / <code>∏ p in P</code> 机械替换为 <code>∑ k ∈ s</code> / <code>∏ p ∈ P</code>，数学含义完全不变。$\square$</p>
       <p>同理，<code>π μ ζ</code> 与 <code>~[atTop]</code> 都是「需要打开对应命名空间 / scope 才能查到的名字」；<code>open</code> 的作用只是把名字放进当前查找表，<strong>跳过 <code>open scoped</code> 的底层机制 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p>
     </div></details>
     <ul class="ch1-timeline">
@@ -459,11 +458,10 @@ example : π 100 = 25 := by native_decide</code></pre></div>
       ring</code></pre></div>
     <details class="ch1-proof" open><summary>展开完整证明：为什么同一套 <code>induction</code>+<code>ring</code> 在 $\C$ 上逐字成立</summary><div class="ch1-proof-body">
       <p><strong>要证.</strong> 把 §7.2 的归纳证明里每个 $x\in\Q$ 换成 $z\in\C$，证明依旧成立。</p>
-      <p><strong>第 1 步（清点证明用了哪些运算）.</strong> §7.2 的每一步只用到：有限和的拆分 $S_{n+1}=S_n+z^n$、分配律 $(a+b)c=ac+bc$、幂的递推 $z^{n+1}=z^n\cdot z$、以及合并同类项。这些全是<strong>交换环的公理</strong>，没有用到「大小比较」「正性」「取整」。</p>
-      <p><strong>第 2 步（$\C$ 是交换环）.</strong> 复数对加法、乘法构成交换环（线代里已学过：$(a+\iu b)+(c+\iu d)$、乘法按 $\iu^2=-1$ 展开，满足结合、交换、分配）。$\Q$ 也是交换环。两者在这些公理上<strong>没有区别</strong>。</p>
+      <p><strong>第 1 步（清点每步依赖的代数结构）.</strong> <strong>交换环上的多项式恒等式与归纳引理</strong>指出：若一个类型 $R$ 构成交换环（具备 <code>CommRing R</code> 实例，满足加法/乘法结合律、交换律、分配律、$0$ 与 $1$ 单位元、加法逆元），则 <code>Finset.sum_range_succ</code>、<code>add_mul</code> 与战术 <code>ring</code> 均对 $R$ 适用（它们不依赖序关系、大小比较或取整）。</p>
+      <p><strong>第 2 步（对照 $\C$ 满足条件）.</strong> <strong>复数构成交换环</strong>（线代里已学过：$(a+\iu b)+(c+\iu d)$、乘法按 $\iu^2=-1$ 展开满足全部交换环公理，mathlib 中有 <code>CommRing ℂ</code> 实例）。因此 $\C$ 与 $\Q$ 一样满足第 1 步的全部条件。</p>
       <div class="math display" data-tex="(1-z^n)+z^n(1-z)=1-z^n+z^n-z^{n+1}=1-z^{n+1}\qquad(z\in\C)."></div>
-      <p><strong>第 3 步（ring 只看环公理）.</strong> <code>ring</code> 把等式两边当作某个交换环上的多项式，用分配律与合并同类项判定相等；它不关心这个环是 $\Q$、$\R$ 还是 $\C$。所以 <code>rw [Finset.sum_range_succ, add_mul, ih]</code> 之后 <code>ring</code> 一样收尾。</p>
-      <p><strong>第 4 步（逐项对照）.</strong> 基例 $S_0=0,z^0=1$；归纳步拆最后一项、分配、代入 <code>ih</code>、合并——四步与 $\Q$ 情形一字不差，只是把 $x$ 写成 $z$。$\square$</p>
+      <p><strong>第 3 步（逐项核对归纳）.</strong> 于是对任意 $z\in\C$，基例 $S_0=0,z^0=1$ 由 <code>simp</code> 闭合；归纳步依次应用 <code>Finset.sum_range_succ</code>、<code>add_mul</code> 与 <code>ih</code> 后，由 <code>ring</code> 在 <code>CommRing ℂ</code> 上展开并合并同类项即得 $1-z^{n+1}$。根据数学归纳法，同一套脚本逐字成立。$\square$</p>
       <p>这也解释了 §7.4 里 <code>π 100 = 25</code> 为什么用 <code>native_decide</code>：那个命题只涉及可计算的有限数据；而 <code>prime_number_theorem</code> 涉及实对数与极限，只能<strong>陈述 + 引用</strong>。<strong>跳过「环公理」的严格表述 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p>
     </div></details>
     <div class="ch1-note"><p><strong>诚实的边界.</strong> 本章没有在本项目里重新证明素数定理、也没有重新构造 $\zeta$ 的解析延拓；前者引用 mathlib，后者在别的文件以别的方式处理。把「引用库定理」说成「我们证明了」，是形式化里最容易犯的不诚实；本项目统一用 <code>#check</code> + 精确 <code>def</code> + 注明状态来处理。<strong>跳过内核 / 类型论的底层细节 <span class="ch1-tag">可跳过</span> 不影响本章主线</strong>。</p></div>
